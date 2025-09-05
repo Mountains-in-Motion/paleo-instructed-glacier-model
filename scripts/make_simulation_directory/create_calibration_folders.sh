@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip=(1.5 1 2)
+lgm_precip=(0.7 0.8 0.9)
 iflo_sliding=(0.0225 0.045 0.09)
 smb_melt=(1 1.2 1.1)
 polar_amplification_adjustment=0.5
