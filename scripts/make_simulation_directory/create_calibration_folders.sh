@@ -1,24 +1,24 @@
 #!/bin/bash
 
+# SET PARAMETER VALUES
+lgm_precip=(1.5 1 2)
+iflo_sliding=(0.0225 0.045 0.09)
+smb_melt=(1 1.2 1.1)
+polar_amplification_adjustment=0.5
+
 # Check if required arguments are provided
 if [ $# -lt 2 ]; then
-    echo "Usage: $0 <target_directory_name> <polar_amplification_adjustment>"
-    echo "Example: $0 central_andes_north_simple 0.57"
+    echo "REMEMBER TO SPECIFY PARAMETER VALUES IN THE SCRIPT BEFORE RUNNING"
+    echo "Usage: $0 <target_directory_name>"
+    echo "Example: $0 central_andes_north_simple"
     echo "This will create calibration folders based on the specified directory in igm_run/"
-    echo "with the specified polar amplification adjustment value"
+    echo "with the specified parameters"
     exit 1
 fi
 
 # Get the target directory name and polar amplification from command line arguments
 TARGET_DIR="$1"
 TARGET_DIR_NAME=$(basename "$TARGET_DIR")
-POLAR_AMP="$2"
-
-# Validate polar amplification argument is a number
-if ! [[ "$POLAR_AMP" =~ ^[0-9]+\.?[0-9]*$ ]]; then
-    echo "Error: polar_amplification_adjustment must be a number (e.g., 0.57)"
-    exit 1
-fi
 
 # Set paths relative to script location
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -33,17 +33,13 @@ if [ ! -d "$SOURCE_PATH" ]; then
     exit 1
 fi
 
-# Arrays for parameter values
-lgm_precip=(1.53 1 2)
-iflo_sliding=(0.0225 0.045 0.09)
-smb_melt=(1 1.2 1.1)
 
 # Load lapse rate from data/localised_lapse_rate.txt file
 if [ -f "$SOURCE_PATH/data/localised_lapse_rate.txt" ]; then
     lapserate=$(cat "$SOURCE_PATH/data/localised_lapse_rate.txt")
     echo "Loaded lapse rate: $lapserate from $TARGET_DIR/data/localised_lapse_rate.txt"
 else
-    lapserate=0.004
+    lapserate=-0.0065
     echo "Warning: $TARGET_DIR/data/localised_lapse_rate.txt not found, using default lapse rate: $lapserate"
 fi
 
@@ -97,14 +93,14 @@ for lgm in "${lgm_precip[@]}"; do
   "LGM_precip_adjustment" : $lgm,
   "iflo_init_slidingco" : $iflo,
   "smb_melt_factors_calibration": $smb,
-  "polar_amplification_adjustment" : $POLAR_AMP,
+  "polar_amplification_adjustment" : $polar_amplification_adjustment,
   "temp_default_gradient": $lapserate,
   "precipitation_scaling": 1,
   "temperature_scaling": 1 
 }
 EOF
             
-            echo "Created $CALIBRATION_DIR with LGM_precip=$lgm, iflo_sliding=$iflo, smb_melt=$smb, polar_amp=$POLAR_AMP"
+            echo "Created $CALIBRATION_DIR with LGM_precip=$lgm, iflo_sliding=$iflo, smb_melt=$smb, polar_amp=$polar_amplification_adjustment"
             ((counter++))
         done
     done
