@@ -149,8 +149,8 @@ def create_cliped_atmosphere(
         units="C",
     )
     ds.precipitation.attrs.update(
-        long_name="mean monthly precipitation rate",
-        standard_name="precipitation_flux",
+        long_name="mean monthly precipitation amount",
+        standard_name="precipitation_amount",
         units="kg m-2 month-1",
     )
     ds.elevation.attrs.update(

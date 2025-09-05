@@ -98,11 +98,17 @@ def initialize(params, state):
     params.smb_accpdd_melt_factor_snow *= params.smb_melt_factors_calibration
     params.smb_accpdd_melt_factor_ice *= params.smb_melt_factors_calibration
 
+def plot_stuff(z, name, index):
+   plt.figure()
+   plt.pcolormesh(z)
+   plt.colorbar()
+   plt.savefig("test_" + name + str(index))
+   plt.close()
 
 def update(params, state):
     #    mass balance forced by climate with accumulation and temperature-index melt model
-    #    Input:  state.precipitation [Unit: kg * m^(-2) * y^(-1)]
-    #            state.air_temp      [Unit: °C           ]
+    #    Input:  state.precipitation [Unit: kg * m^(-2) * year^(-1)]
+    #            state.air_temp      [Unit: °C     --> mean daily air temperature, per month. ]
     #    Output  state.smb           [Unit: m ice eq. / y]
 
     #   This mass balance routine implements the surface mass balance model of OGGM
@@ -115,12 +121,16 @@ def update(params, state):
             )
 
         state.tcomp_smb_paleo.append(time.time())
+
+
+        #plot_stuff(state.precipitation, "prec", 0)
+        #plot_stuff(state.air_temp, "air_temp", 0)
         
         # keep solid precipitation when temperature < thr_temp_snow
         # with linear transition to 0 between thr_temp_snow and thr_temp_rain
         accumulation = tf.where(
             state.air_temp <= params.thr_temp_snow,
-            state.precipitation,
+            state.precipitation, # yearly at this point
             tf.where(
                 state.air_temp >= params.thr_temp_rain,
                 0.0,
@@ -133,16 +143,12 @@ def update(params, state):
         pos_temp_year = tf.where(state.air_temp > 0.0, state.air_temp, 0.0)
         pos_temp_year /= pos_temp_year.shape[0] # This sets unit from [ °C ] to [ °C y]
 
-        accumulation /= accumulation.shape[0]  # unit to [ kg * m^(-2) * y^(-1) ] -> [ kg * m^(-2) water ]
-        accumulation /= params.smb_oggm_wat_density  # unit [ m water ]
+        # print(f"accumulation.shape before: {accumulation.shape}")
+        accumulation /= accumulation.shape[0]  # unit to [ kg * m^(-2) * month^(-1) ] 
+        # print(f"accumulation.shape: {accumulation.shape}")
+        #plot_stuff(accumulation[0],"accumulation", 0) 
 
-        # ablation = params.melt_f * tf.clip_by_value(
-        #     state.air_temp - params.temp_melt, 0, 10**10
-        # )  # unit: [ mm * day^(-1) water ]
-        #
-        # ablation *= 365.242198781 / 1000.0  # unit to [ m * y^(-1) water ]
-        #
-        # ablation /= ablation.shape[0]  # unit to [ m  water ]
+        accumulation /= params.smb_oggm_wat_density  # unit [ m water water eq. per month]
 
         ablation = []
         snow_depth = tf.zeros((state.air_temp.shape[1], state.air_temp.shape[2]))
@@ -178,11 +184,14 @@ def update(params, state):
 
 
         ablation = (1 - params.smb_accpdd_refreeze_factor) * tf.stack(ablation, axis=0)
+        
+        # At this point the accumulation and ablation is in per month. Both are in m water eq.
 
         # sum accumulation and ablation over the year, and conversion to ice equivalent
         state.smb = tf.math.reduce_sum(accumulation - ablation, axis=0) * (
             params.smb_oggm_wat_density / params.smb_oggm_ice_density
         )
+        # smb is now in meters of ice 
 
         if hasattr(state, "icemask"):
             state.smb = tf.where(

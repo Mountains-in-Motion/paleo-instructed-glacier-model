@@ -23,7 +23,8 @@
     "thk",
     "smb",
     "meantemp",
-    "meanprec"
+    "meanprec",
+    "air_temp"
   ],
   "time_start": -129050.0,
   "time_end": 1950.0,

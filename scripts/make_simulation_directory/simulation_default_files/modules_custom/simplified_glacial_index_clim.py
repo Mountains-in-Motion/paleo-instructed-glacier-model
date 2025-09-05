@@ -81,8 +81,8 @@ def initialize(params, state):
     # Load climate data from netcdf file present_day_observation_atmosphere.nc
     observed_atmosphere = Dataset( os.path.join("./data/", params.obs_atmosphere_file))
     observed_elevation = np.squeeze(observed_atmosphere.variables["elevation"]).astype("float32")  # CHELSA Elevation that includes present day ice elevation.
-    observed_precipitation = np.squeeze(observed_atmosphere.variables["precipitation"]).astype("float32")  # unit : kg * m^(-2) * month^(-1)
-    observed_temperature= np.squeeze(observed_atmosphere.variables["air_temp"]).astype("float32")  # unit : degree Celsius
+    observed_precipitation = np.squeeze(observed_atmosphere.variables["precipitation"]).astype("float32")  # unit : kg * m^(-2) * month^(-1). This is monthly amounts. 
+    observed_temperature= np.squeeze(observed_atmosphere.variables["air_temp"]).astype("float32")  # unit : degree Celsius. This is monthly data (mean daily air temp for the month).
     observed_atmosphere_time = np.squeeze(observed_atmosphere.variables["time"]).astype("float32") # unit: years, TODO:  this is a test
     observed_atmosphere.close()
 
@@ -95,10 +95,10 @@ def initialize(params, state):
     # Add the precipitation data to the state
     # fix the units of precipitation, IGM expects kg * m^(-2) * y^(-1) instead of kg * m^(-2) * month^(-1)
     # The CHELSA data for precipitation is in monthly *amount*, not a rate. So it is correct to sum the months:
-    # state.prec_obs = observed_precipitation.sum(axis=0) * params.precipitation_scaling # Optional scaling for testing
+    state.prec_obs = observed_precipitation.sum(axis=0) * params.precipitation_scaling # Optional scaling for testing
 
     # Skipping the above commented out sumation of the months to yearly.
-    state.prec_obs =  observed_precipitation * params.precipitation_scaling 
+    #state.prec_obs =  observed_precipitation * params.precipitation_scaling 
 
     # Load the paleo climate temperature series
     # Either (1) EPICA signal from the dT_epica.nc file, or (2) the Latitudinally weighted core composites.
@@ -151,11 +151,6 @@ def initialize(params, state):
     state.tlast_clim_oggm = tf.Variable(-(10**10), dtype="float32", trainable=False)
     state.tcomp_clim_oggm = []
 
-    # List all loggers after importing IGM
-    # print("THIS IS HERE")
-    # for name in logging.root.manager.loggerDict:
-    #     print(name)
-
 def update(params, state):
     if (state.t - state.tlast_clim_oggm) >= params.paleo_clim_update_freq:
         if hasattr(state, "logger"):
@@ -164,6 +159,7 @@ def update(params, state):
         try: 
             glacial_index_at_runtime = state.glacial_index_at_runtime(state.t.numpy())
             delta_temperature_at_runtime = state.dT_at_runtime(state.t.numpy())
+            current_time = state.t.numpy()
         except ValueError:
             logger.error("No more delta temperature data at this time value.")
             return
@@ -188,6 +184,14 @@ def update(params, state):
 
         state.meanprec = tf.math.reduce_mean(state.precipitation, axis=0)
         state.meantemp = tf.math.reduce_mean(state.air_temp, axis=0)
+        
+        # Add domain average temperature for debugging
+        if abs(current_time % 1000.0) < 0.5:
+            domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy() # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
+            domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() # single value representing the domain-wide average of annual mean monthly precipitation
+            if hasattr(state, "logger"):
+                state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month")
+            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month", flush=True)
 
         # Debug prints
         # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")

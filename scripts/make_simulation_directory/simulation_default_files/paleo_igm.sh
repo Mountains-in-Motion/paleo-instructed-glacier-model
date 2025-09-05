@@ -161,21 +161,32 @@ python3 post_process_scripts/post_process_igm.py -i "$result_folder/$TIF_OUTPUT_
 
 
 # Backup all the data to external storage. 
-if [ SYNC_TO_EXTERNAL_BACKUP ]; then
+if [ "$SYNC_TO_EXTERNAL_BACKUP" = true ]; then
     mkdir -p "$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder"
-    rsync -harP --log-file="$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/backup_progress.log" "$result_folder/" "$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder"
-
-
+    echo "Starting external backup sync..." | tee -a "$log_file"
+    rsync -harP --log-file="$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/backup_progress.log" "$result_folder/" "$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder" > /dev/null 2>&1
+    if [ $? -eq 0 ]; then
+        echo "External backup sync completed successfully." | tee -a "$log_file"
+    else
+        echo "External backup sync failed!" | tee -a "$log_file"
+    fi
 else 
     echo "No external backup sync was performed."
 fi
 
-if [ SYNC_TO_INTERNAL_BACKUP ]; then
+if [ "$SYNC_TO_INTERNAL_BACKUP" = true ]; then
     # Move result folder to internal storage and create a symlink for easy access
     mkdir -p "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder"
-    rsync -harP --log-file="$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/file_transfer.log" "$result_folder/" "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder"
+    echo "Starting internal backup sync..." | tee -a "$log_file"
+    rsync -harP --log-file="$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/file_transfer.log" "$result_folder/" "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder" > /dev/null 2>&1
+    if [ $? -eq 0 ]; then
+        echo "Internal backup sync completed successfully." | tee -a "$log_file"
+    else
+        echo "Internal backup sync failed!" | tee -a "$log_file"
+        exit 1
+    fi
 
-    log_file="$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/${result_folder}.log"  # Update path for continued logging
+    log_file="$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/$remote_result_folder.log"  # Update path for continued logging
     echo "Copied (rsync) files to interal storage:  $INTERNAL_STORAGE_PATH/$base_result_folder/$result_folder" | tee -a "$log_file"
 
     rm -rf "$result_folder"
@@ -184,13 +195,14 @@ if [ SYNC_TO_INTERNAL_BACKUP ]; then
     ln -s "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder" "$result_folder" 
     echo "Created symbolic link to result in local folder" | tee -a "$log_file"
 
-
-    # Move the symlink into the result_links folder
-    mv "$result_folder" "result_links/"
-
 else
   echo "No internal backup and symlink setup was performed."
 fi
 
-echo "All post-run steps completed." | tee -a "$log_file"
-echo "Resource usage metrics are available in: $result_folder/$(basename "$metrics_log")" | tee -a "$log_file"
+if [ "$SYNC_TO_INTERNAL_BACKUP" = true ]; then
+    echo "All post-run steps completed." | tee -a "$log_file"
+    echo "Resource usage metrics are available in: $INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/$(basename "$metrics_log")" | tee -a "$log_file"
+else
+    echo "All post-run steps completed." | tee -a "$log_file"
+    echo "Resource usage metrics are available in: $result_folder/$(basename "$metrics_log")" | tee -a "$log_file"
+fi
