@@ -178,7 +178,6 @@ data/raw/climate/global_lapse_rate/*
 data/raw/climate/climate_model_outputs/*.nc
 data/raw/climate/climate_model_outputs/*/*.nc
 data/raw/climate/climate_model_outputs/*/*.status
-data/processed/
 
 # Ignore files in pre_process/climate_model_outputs/ but keep directory structure
 pre_process/climate_model_outputs/*
