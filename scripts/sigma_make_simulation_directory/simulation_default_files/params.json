@@ -1,0 +1,37 @@
+{
+  "modules_preproc": [
+    "load_ncdf"
+  ],
+  "modules_process": ["simplified_glacial_index_clim",
+                      "paleo_smb",
+                      "iceflow",
+                      "time",
+                      "thk",
+                      "vert_flow",
+                      "avalanche"
+                     ],
+  "modules_postproc": ["write_ncdf",
+                       "write_tif",
+                       "write_ts",
+                       "print_info",
+                       "print_comp"
+                      ],
+  "lncd_input_file": "data/topography.nc",
+  "delta_temperature_file" : "dT_epica.nc",
+   "wncd_vars_to_save": [
+    "topg",
+    "thk",
+    "smb",
+    "meantemp",
+    "meanprec",
+    "air_temp"
+  ],
+  "time_start": -129050.0,
+  "time_end": 1950.0,
+  "time_save": 1000.0,
+  "LGM_precip_adjustment" : 0.5,
+  "polar_amplification_adjustment" : 0.5,
+  "temp_default_gradient" : 0.005,
+  "precipitation_scaling": 1,
+  "temperature_scaling": 1 
+}
