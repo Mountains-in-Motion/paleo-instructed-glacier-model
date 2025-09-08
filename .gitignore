@@ -159,6 +159,8 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
 
+CLAUDE.md
+
 pre_process/bounding_boxes/
 pre_process/shapefiles/
 pre_process/chelsa/
@@ -195,6 +197,7 @@ pre_process/core_composites/*
 
 igm_run/*
 !igm_run/example/
+
 run_scripts/paleo_igm.local.sh 
 run_scripts/paleo_post_interrupt.local.sh 
 
