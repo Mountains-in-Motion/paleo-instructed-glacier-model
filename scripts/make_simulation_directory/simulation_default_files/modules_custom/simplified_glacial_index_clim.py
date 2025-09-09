@@ -191,8 +191,8 @@ def update(params, state):
             domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy() # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
             domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() # single value representing the domain-wide average of annual mean monthly precipitation
             if hasattr(state, "logger"):
-                state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month")
-            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month", flush=True)
+                state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year")
+            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year", flush=True)
 
         # Debug prints
         # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")
