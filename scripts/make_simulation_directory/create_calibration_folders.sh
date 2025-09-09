@@ -4,15 +4,15 @@
 lgm_precip=(0.7 0.8 0.9)
 iflo_sliding=(0.0225 0.045 0.09)
 smb_melt=(1 1.2 1.1)
-polar_amplification_adjustment=0.5
+polar_amplification_adjustment=0.44
 
 # Check if required arguments are provided
-if [ $# -lt 2 ]; then
+if [ $# -lt 1 ]; then
     echo "REMEMBER TO SPECIFY PARAMETER VALUES IN THE SCRIPT BEFORE RUNNING"
     echo "Usage: $0 <target_directory_name>"
     echo "Example: $0 central_andes_north_simple"
     echo "This will create calibration folders based on the specified directory in igm_run/"
-    echo "with the specified parameters"
+    echo "with the specified parameters from the top of the script"
     exit 1
 fi
 
