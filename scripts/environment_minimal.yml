@@ -1,0 +1,6 @@
+name: new_gpu
+channels:
+  - defaults
+dependencies:
+  - python=3.10
+prefix: /home/sjur/anaconda3/envs/new_gpu
