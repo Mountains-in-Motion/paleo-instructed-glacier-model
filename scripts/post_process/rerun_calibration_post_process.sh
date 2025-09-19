@@ -2,6 +2,8 @@
 
 # Configuration - Change this variable for different calibration simulations
 SIMULATION_BASE_NAME="albertine_rift_ruwenzori"
+# TARGET_HARD_DRIVE_PATH="~/internal/paleo_results"
+TARGET_HARD_DRIVE_PATH="~/external/paleo_igm_result_backup"
 
 # Number of calibration simulations to process
 NUM_SIMULATIONS=27
@@ -15,7 +17,7 @@ for i in $(seq 1 $NUM_SIMULATIONS); do
     echo "Processing simulation ${i}/${NUM_SIMULATIONS}..."
     
     # Define paths for current simulation
-    SIMULATION_DIR="~/internal/paleo_results/${SIMULATION_BASE_NAME}_calibration_${i}_result/${SIMULATION_BASE_NAME}_calibration_${i}_result"
+    SIMULATION_DIR="${TARGET_HARD_DRIVE_PATH}/${SIMULATION_BASE_NAME}_calibration_${i}_result/${SIMULATION_BASE_NAME}_calibration_${i}_result"
     INPUT_PATH="${SIMULATION_DIR}/output_tif/"
     OUTPUT_PATH="${SIMULATION_DIR}/ice_extent_shape_files/"
     
