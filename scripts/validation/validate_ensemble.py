@@ -1,21 +1,22 @@
 import geopandas as gpd
 import pandas as pd
 import csv
-from typing import Dict, List, Any
+import os
+from typing import Dict, List, Tuple, Any
 from pyproj import CRS
 
 
 
 # CHANGE THESE PER VALIDATION:
-# OUTPUT_NAME="albertine_rift_ruwenzori"
-# VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
-# CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
+OUTPUT_NAME="albertine_rift_ruwenzori"
+VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
+CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
 
-OUTPUT_NAME="east_african_rift"
-VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
-CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="east_african_rift"
+# VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
+# CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
 # Specify the local LGM time 
 LOCAL_LGM_TIME = -21000
@@ -188,6 +189,12 @@ def main():
     This script takes a data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
 
     """
+
+    current_directory = os.getcwd()
+    local_save_directory = OUTPUT_NAME + '_calibration_rankings'
+    save_directory = os.path.join(current_directory, local_save_directory)    
+    if not os.path.exists(save_directory):
+        os.makedirs(save_directory)
   
     # convert times to file name convention:
     lgm_time_filename = convert_year_to_filename(LOCAL_LGM_TIME)
@@ -213,7 +220,6 @@ def main():
     averaged_area_difference = average_score_dicts(list_area_difference_lgm, list_area_difference_present_day)
 
     print("Combinded area difference Rankings:")
-    print_ranking_table(list_area_difference_lgm, list_area_difference_present_day, higher_is_better=False)
     print(combined_area_difference) 
 
     # Validate method 2: Confusion Matrix 
@@ -224,7 +230,6 @@ def main():
     averaged_confusion_matrix_score = average_score_dicts(lgm_scores, present_day_scores)
 
     print("Combinded Confusion Matrix Rankings:")
-    print_ranking_table(lgm_scores,present_day_scores, higher_is_better=True)
     print(combined_confusion_matrix_score)
 
     # Validate method 3: Volume
@@ -233,14 +238,15 @@ def main():
     volume_differences_list = combine_by_average_value(volume_differences, volume_differences, reverse_order=False)
 
     print("Volume Difference Rankings:")
-    print_ranking_table(volume_differences, volume_differences, higher_is_better=False)
     print(volume_differences)
 
-    # Quick test dictionary to print the validtion volume in the result table
+    # Get dictionary to print the validtion volume in the result table
     validation_volume_value = get_mountain_range_validation_volume()
-    print(f"VALIDATION VOLUME ------------------------------------------------------------------ {validation_volume_value}")
     validation_dict = {str(i): validation_volume_value for i in range(1, 28)}
     print(validation_dict)
+
+
+    # Get dictionary to print the validation area extent in the result table
 
 
 
@@ -250,76 +256,77 @@ def main():
     print(f"Final ranked list: {final_ranked_list}")
 
     # Output and print summary validation table
-    create_summary_validation_table(
-            dict1=averaged_area_difference,
-            dict2=averaged_confusion_matrix_score,
-            dict3=volume_differences,
-            ranking=final_ranked_list,
-            csv_filename=OUTPUT_NAME+"_summary_rankings.csv",
-            dict1_name="Area Difference (mean km^2 LGM/Present)",
-            dict2_name="Confusion Matrix (mean % score LGM/Present)",
-            dict3_name="Volume Difference (km^3)"
+    make_validation_table(
+            final_ranked_list,
+            (averaged_area_difference,"Area Difference (mean km^2 LGM/Present)"),
+            (averaged_confusion_matrix_score,"Confusion Matrix (mean % score LGM/Present)"),
+            (volume_differences,"Volume Difference (km^3)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv"
     )
 
     # Output and print a volume summary
-    create_full_validation_table(
-            dict1=averaged_area_difference,
-            dict2=averaged_confusion_matrix_score,
-            dict3=volume_differences,
-            dict4=simulation_volumes,
-            dict5=validation_dict,
-            ranking=final_ranked_list,
-            csv_filename=OUTPUT_NAME+"_summary_volume_rankings.csv",
-            dict1_name="Area Difference (mean km^2 LGM/Present)",
-            dict2_name="Confusion Matrix (mean % score LGM/Present)",
-            dict3_name="Volume Difference (km^3)",
-            dict4_name="Simulated Volume (km^3)",
-            dict5_name="Validation Volume (km^3)"
-    )
-    create_full_validation_table(
-            dict1=list_area_difference_lgm,
-            dict2=list_area_difference_present_day,
-            dict3=lgm_scores,
-            dict4=present_day_scores,
-            dict5=volume_differences,
-            ranking=final_ranked_list,
-            csv_filename=OUTPUT_NAME+"_full_rankings.csv",
-            dict1_name="Area Difference LGM (km^2)",
-            dict2_name="Area Difference Present Day (km^2)",
-            dict3_name="Confusion Matrix LGM (% score)",
-            dict4_name="Confusion Matrix Present Day (% score)",
-            dict5_name="Volume Difference (km^3)"
+    make_validation_table(
+            final_ranked_list,
+            (averaged_confusion_matrix_score, "Confusion Matrix (mean % score LGM/Present)"),
+            (volume_differences, "Volume Difference (km^3)"),
+            (simulation_volumes, "Simulated Volume (km^3)"),
+            (validation_dict, "Validation Volume (km^3)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_volume_rankings.csv"
     )
 
-    create_full_validation_table(
-            dict1=lgm_scores,
-            dict2=lgm_overestimation_km2,
-            dict3=lgm_underestiation_km2,
-            dict4=lgm_correct_presence_km2,
-            dict5=lgm_correct_absence_km2,
-            ranking=final_ranked_list,
-            csv_filename=OUTPUT_NAME+"_lgm_confusion_detail_rankings.csv",
-            dict1_name="LGM Confusion Matrix (%) Score",
-            dict2_name="LGM Overestimation (km^2)",
-            dict3_name="LGM Underestimation (km^2)",
-            dict4_name="LGM Correct Presence (km^2)",
-            dict5_name="LGM Correct Absence (km^2)"
+    # Output and print LGM details
+    make_validation_table(
+            final_ranked_list,
+            (lgm_scores, "LGM Confusion Matrix (%) Score"),
+            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
+            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
+            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv"
     )
     
-    create_full_validation_table(
-            dict1=present_day_scores,
-            dict2=present_day_overestimation_km2,
-            dict3=present_day_underestiation_km2,
-            dict4=present_day_correct_presence_km2,
-            dict5=present_day_correct_absence_km2,
-            ranking=final_ranked_list,
-            csv_filename=OUTPUT_NAME+"_present_day_confusion_detail_rankings.csv",
-            dict1_name="Present Day Confusion Matrix (%) Score",
-            dict2_name="Present Day Overestimation (km^2)",
-            dict3_name="Present Day Underestimation (km^2)",
-            dict4_name="Present Day Correct Presence (km^2)",
-            dict5_name="Present Day Correct Absence (km^2)"
+    # Output and print present day details
+    make_validation_table(
+            final_ranked_list,
+            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
+            (present_day_overestimation_km2, "Present Day Overestimation (km^2)"),
+            (present_day_underestiation_km2, "Present Day Underestimation (km^2)"),
+            (present_day_correct_presence_km2, "Present Day Correct Presence (km^2)"),
+            (present_day_correct_absence_km2, "Present Day Correct Absence (km^2)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_present_day_detail_rankings.csv"
     )
+
+    # Output and save complete scv table with all the parameters
+    make_validation_table(
+            final_ranked_list,
+
+            # Area Difference
+            (averaged_area_difference,"Simple Area Difference (mean km^2 LGM/Present)"),
+            #TODO: add validation area here
+
+            # Confusion matrix LGM:
+            (lgm_scores, "LGM Confusion Matrix (%) Score"),
+            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
+            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
+            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
+            #Confusion matrix Present Day:
+            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
+            (present_day_overestimation_km2,"Present Day Overestimation (km^2)"),
+            (present_day_underestiation_km2,"Present Day Underestimation (km^2)"),
+            (present_day_correct_presence_km2,"Present Day Correct Presence (km^2)"),
+            (present_day_correct_absence_km2,"Present Day Correct Absence (km^2)"),
+            #Confusion Matrix combinded score:
+            (averaged_confusion_matrix_score,"Mean Confusion Matrix (% score LGM & Present)"),
+
+            #Volume details
+            (volume_differences,"Volume Difference (km^3)"),
+            (simulation_volumes, "Simulated Volume (km^3)"),
+            (validation_dict, "Validation Volume (km^3)"),
+
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
+    )
+
 
 def validate_area_difference(simulation_filename, validation_data, utm_crs):
     area_differences = {}
@@ -422,69 +429,36 @@ def validate_volume_difference():
     return simulation_volume, volume_differences
 
 
-def create_summary_validation_table(dict1: Dict, dict2: Dict, dict3: Dict, ranking: List, 
-                          csv_filename: str = "simulation_results.csv",
-                          dict1_name: str = "Dict1", dict2_name: str = "Dict2", dict3_name: str = "Dict3"):
+def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str], 
+                          csv_filename: str = "full_validation_results.csv"):
     """
-    Create a table from three dictionaries and a ranking list.
+    Create a table from arbitrary number of dictionaries and a ranking list.
     
     Args:
-        dict1, dict2, dict3: Dictionaries with simulation numbers as keys
-        ranking: List of simulation numbers in desired order
+        ranking: List of simulation numbers in desired order (required)
+        *dict_pairs: Variable number of (dictionary, name) tuples
         csv_filename: Name for the output CSV file
-        dict1_name, dict2_name, dict3_name: Column headers for the dictionaries
+        
+    Example usage:
+        create_full_validation_table(
+            ranking=[1, 2, 3],
+            (dict1, "Method A"),
+            (dict2, "Method B"), 
+            (dict3, "Method C")
+        )
     """
+    if not dict_pairs:
+        raise ValueError("At least one dictionary pair must be provided")
     
     # Prepare headers
-    headers = ["Simulation", dict1_name, dict2_name, dict3_name]
+    headers = ["Simulation"] + [name for _, name in dict_pairs]
     
     # Prepare data rows
     rows = []
     for sim in ranking:
-        row = [
-            str(sim),
-            str(dict1.get(sim, "N/A")),
-            str(dict2.get(sim, "N/A")),
-            str(dict3.get(sim, "N/A"))
-        ]
-        rows.append(row)
-    
-    # Print table to terminal
-    print_table_to_terminal(headers, rows)
-    
-    # Save to CSV
-    save_table_to_csv(headers, rows, csv_filename)
-    
-    print(f"\nTable saved to '{csv_filename}'")
-
-def create_full_validation_table(dict1: Dict, dict2: Dict, dict3: Dict, dict4: Dict, dict5: Dict, ranking: List, 
-                          csv_filename: str = "full_validation_results.csv",
-                          dict1_name: str = "Dict1", dict2_name: str = "Dict2", dict3_name: str = "Dict3",
-                          dict4_name: str = "Dict4", dict5_name: str = "Dict5"):
-    """
-    Create a table from five dictionaries and a ranking list.
-    
-    Args:
-        dict1, dict2, dict3, dict4, dict5: Dictionaries with simulation numbers as keys
-        ranking: List of simulation numbers in desired order
-        csv_filename: Name for the output CSV file
-        dict1_name, dict2_name, dict3_name, dict4_name, dict5_name: Column headers for the dictionaries
-    """
-    
-    # Prepare headers
-    headers = ["Simulation", dict1_name, dict2_name, dict3_name, dict4_name, dict5_name]
-    
-    # Prepare data rows
-    rows = []
-    for sim in ranking:
-        row = [
-            str(sim),
-            str(dict1.get(sim, "N/A")),
-            str(dict2.get(sim, "N/A")),
-            str(dict3.get(sim, "N/A")),
-            str(dict4.get(sim, "N/A")),
-            str(dict5.get(sim, "N/A"))
-        ]
+        row = [str(sim)]
+        for dict_data, _ in dict_pairs:
+            row.append(str(dict_data.get(sim, "N/A")))
         rows.append(row)
     
     # Print table to terminal
