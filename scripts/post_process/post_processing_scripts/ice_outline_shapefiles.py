@@ -43,40 +43,33 @@ def extract_year_from_filename(filename):
         return match.group(1)
     return None
 
-def is_valid_year_difference(start_year, end_year=1950):
-    """
-    Check if the difference between end_year and start_year is a multiple of 1000.
-    """
-    if start_year is None:
-        return False
-    return (end_year - start_year) % 1000 == 0
 
 def convert_year_to_timestep(year):
     """Converts the year to time step format for the purpose of naming. e.g.:
-    - ICE0000.shp (present-day: the year 1950) 
-	- ICE0001.shp (100 years ago)
-	- ICE0010.shp (1000 years ago)
-	- ICE0100.shp (10.000 years ago) 
-	- ICE1300.shp (130.000 years ago) 
+    - ICE00000.shp (present-day: the year 2000) 
+	- ICE00001.shp (100 years ago)
+	- ICE00010.shp (1000 years ago)
+	- ICE00100.shp (10.000 years ago) 
+	- ICE01300.shp (130.000 years ago) 
 
-    This function requires that the data has a start year with a difference to end year being a multiplum of 1000.
-    E.g start year must be -128050 in stead of -130000. 
+    This function takes a year in BC format and converts it to the specific name
+    conventions listed above. 
     """
-    present_year = 1950
-    time_step_name_format = 0 
+    present_year = 2000
+    difference_to_present = 0 
     year = int(year)
     if year < 0:
-        time_step_name_format = abs(year) + present_year
+        difference_to_present = abs(year) + present_year
     else:
-        time_step_name_format = present_year - year
+        difference_to_present = (present_year - year )
 
-    timestep_number = time_step_name_format/100
+    timestep_number = difference_to_present / 100
     return timestep_number
 
 def set_name_with_timestep_format(time_step):
     """Takes the time_step string and creates a unique name with the timestep format: ICE0010"""
     time_step = int(time_step)
-    with_leading_zeros = ("{:04d}".format(time_step))
+    with_leading_zeros = ("{:05d}".format(time_step))
     time_step_format_new_name = "ICE" + with_leading_zeros
     return time_step_format_new_name
 
