@@ -60,8 +60,8 @@ def main():
     print(f"Result statistics saved to CSV in {output_folder}")
 
     # Plot the results 
-    plot_volume_extent_time(os.path.join(input_folder, "../glacier_extent_and_volume.csv"), save_path=os.path.join(input_folder, ".."))
-    print(f"Result volume and extent plotted and saved in {input_folder}")
+    plot_volume_extent_time(os.path.join(output_folder, "../glacier_extent_and_volume.csv"), save_path=os.path.join(input_folder, ".."))
+    print(f"Result volume and extent plotted and saved in {output_folder}")
 
 
 if __name__ == "__main__":

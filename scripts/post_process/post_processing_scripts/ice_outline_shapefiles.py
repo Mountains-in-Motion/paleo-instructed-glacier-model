@@ -63,7 +63,7 @@ def convert_year_to_timestep(year):
     else:
         difference_to_present = (present_year - year )
 
-    timestep_number = difference_to_present / 100
+    timestep_number = difference_to_present / 10
     return timestep_number
 
 def set_name_with_timestep_format(time_step):

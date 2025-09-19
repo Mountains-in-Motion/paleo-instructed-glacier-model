@@ -2,7 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-def plot_volume_extent_time(csv_path, time_resolution=1, polynomial_degree=3, 
+def plot_volume_extent_time(csv_path, time_resolution=1, 
                            figsize=(12, 8), save_path=None):
     """
     Plot volume and extent over time from CSV data with dual y-axes and polynomial trends.
@@ -69,27 +69,6 @@ def plot_volume_extent_time(csv_path, time_resolution=1, polynomial_degree=3,
     line2 = ax2.plot(time, extent, color=color2, linewidth=1.5, marker='o', 
                      markersize=3, label='Extent data')
     ax2.tick_params(axis='y', labelcolor=color2)
-    
-    # Fit and plot polynomial trends using numpy
-    if len(time) > polynomial_degree:
-        # Generate smooth curve for trends
-        time_smooth = np.linspace(time.min(), time.max(), 300)
-        
-        # Fit polynomial coefficients
-        volume_coeffs = np.polyfit(time, volume, polynomial_degree)
-        extent_coeffs = np.polyfit(time, extent, polynomial_degree)
-        
-        # Generate trend lines
-        volume_trend = np.polyval(volume_coeffs, time_smooth)
-        extent_trend = np.polyval(extent_coeffs, time_smooth)
-        
-        # Plot trend lines
-        ax1.plot(time_smooth, volume_trend, color=color1, linewidth=2, 
-                linestyle='--', alpha=0.8, label=f'Volume trend (poly {polynomial_degree})')
-        ax2.plot(time_smooth, extent_trend, color=color2, linewidth=2, 
-                linestyle='--', alpha=0.8, label=f'Extent trend (poly {polynomial_degree})')
-    else:
-        print(f"Warning: Not enough data points for polynomial degree {polynomial_degree}")
     
     # Formatting
     plt.title(f'Volume and Extent Over Time\n(Time resolution: every {time_resolution} point(s))', 
