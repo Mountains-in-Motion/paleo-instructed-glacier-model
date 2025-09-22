@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # Configuration - Change this variable for different calibration simulations
-SIMULATION_BASE_NAME="albertine_rift_ruwenzori"
-# TARGET_HARD_DRIVE_PATH="~/internal/paleo_results"
-TARGET_HARD_DRIVE_PATH="~/external/paleo_igm_result_backup"
+SIMULATION_BASE_NAME="east_african_rift"
+TARGET_HARD_DRIVE_PATH="~/internal/paleo_results"
+# TARGET_HARD_DRIVE_PATH="~/external/paleo_igm_result_backup"
 
 # Number of calibration simulations to process
 NUM_SIMULATIONS=27

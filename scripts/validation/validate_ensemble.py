@@ -248,8 +248,6 @@ def main():
 
     # Get dictionary to print the validation area extent in the result table
 
-
-
     # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
     final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.2, weight2=0.3, weight3=0.5)
 
