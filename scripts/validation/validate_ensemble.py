@@ -18,8 +18,11 @@ BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertin
 # CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
-# Specify the local LGM time 
-LOCAL_LGM_TIME = -21000
+# Specify the local LGM time range 
+LOCAL_LGM_RANGE_START = -30000
+LOCAL_LGM_RANGE_END = -20000
+LGM_RANGE_TIMESTEP = 100
+
 LOCAL_PRESENT_DAY_TIME = 2000
 
 # Keep these as is:
@@ -53,7 +56,6 @@ def get_mountain_range_validation_volume():
         volume_text = " ".join(line.rstrip() for line in file)
         volume = float(volume_text)
     return volume
-
 
 def convert_year_to_filename(year):
     """Converts the year to time step format for the purpose of naming. e.g.:
@@ -189,7 +191,6 @@ def main():
     This script takes a data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
 
     """
-
     current_directory = os.getcwd()
     local_save_directory = OUTPUT_NAME + '_calibration_rankings'
     save_directory = os.path.join(current_directory, local_save_directory)    
@@ -197,10 +198,8 @@ def main():
         os.makedirs(save_directory)
   
     # convert times to file name convention:
-    lgm_time_filename = convert_year_to_filename(LOCAL_LGM_TIME)
     present_day_filename = convert_year_to_filename(LOCAL_PRESENT_DAY_TIME)
 
-    print(f"Checking the filenames. LGM extent file: {lgm_time_filename}, and present day extent file: {present_day_filename}.")
 
     # ---- Loading validation data 
     # load files from calibration ensemble
@@ -211,11 +210,16 @@ def main():
     # Get the UTM projection of the validation data and the 
     local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
 
+    # Get the dictionary of local LGM year step and max extent area
+    print("Calibration Ensemble LGM area analysis:")
+    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP)
+    print(local_LGMs)
+
     # ---- Run validation methods to get indevidual ranked lists
     
     # Validate method 1: Area Difference
-    list_area_difference_lgm = validate_area_difference(lgm_time_filename, validation_lgm, local_mountain_range_utm_crs)
-    list_area_difference_present_day = validate_area_difference(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
+    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
+    list_area_difference_present_day = validate_area_difference_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
     combined_area_difference = combine_by_average_value(list_area_difference_lgm, list_area_difference_present_day, reverse_order=False)
     averaged_area_difference = average_score_dicts(list_area_difference_lgm, list_area_difference_present_day)
 
@@ -224,8 +228,8 @@ def main():
 
     # Validate method 2: Confusion Matrix 
     print("\nNext method:\n")
-    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix(lgm_time_filename, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
-    present_day_scores, present_day_correct_presence_km2, present_day_overestimation_km2, present_day_underestiation_km2, present_day_correct_absence_km2 = validate_confusion_matrix(present_day_filename, validation_present_day, bounding_box, local_mountain_range_utm_crs) 
+    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
+    present_day_scores, present_day_correct_presence_km2, present_day_overestimation_km2, present_day_underestiation_km2, present_day_correct_absence_km2 = validate_confusion_matrix_at_present(present_day_filename, validation_present_day, bounding_box, local_mountain_range_utm_crs) 
     combined_confusion_matrix_score = combine_by_average_value(lgm_scores, present_day_scores, reverse_order=True)
     averaged_confusion_matrix_score = average_score_dicts(lgm_scores, present_day_scores)
 
@@ -325,8 +329,30 @@ def main():
             csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
     )
 
+def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step):
+    local_lgm_year_per_calibration_simulation = {}
 
-def validate_area_difference(simulation_filename, validation_data, utm_crs):
+    #Loop through the 27 calibration simulations and get a max extent year for each
+    for simulation_index in range(1, 28):
+        simulation_number = str(simulation_index)
+
+        lgm_range_areas = {}
+
+        for lgm_year_step in range(start_lgm_range, end_lgm_range+1, time_step):
+            lgm_year_filename = convert_year_to_filename(lgm_year_step)
+            time_step_extent = load_spesific_calibration_simulation(simulation_number, lgm_year_filename)
+            time_step_area = time_step_extent.to_crs(utm_crs).area_km2.sum() # km^2    
+            lgm_range_areas[lgm_year_step] = time_step_area
+
+        lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
+        max_area = lgm_range_areas[lgm_year]
+
+        print(f"Simulation #{simulation_number}, LGM year: {lgm_year}, area: {max_area}")
+
+        local_lgm_year_per_calibration_simulation[simulation_number] = [lgm_year, max_area]
+    return local_lgm_year_per_calibration_simulation
+
+def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs):
     area_differences = {}
     validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
 
@@ -336,10 +362,28 @@ def validate_area_difference(simulation_filename, validation_data, utm_crs):
     # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
     for simulation_index in range(1, 28):
         simulation_number = str(simulation_index)
-        simulation_extent = load_spesific_calibration_simulation(simulation_number, simulation_filename)
-        simulation_area = simulation_extent.to_crs(utm_crs).area_km2.sum() # km^2    
 
-        #print(f"The area of data is {simulation_area}.")
+        local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
+
+        # compare area to validation data
+        area_difference = abs(local_lgm_area - validation_area)
+        area_differences[simulation_number] = area_difference
+
+    return area_differences
+
+def validate_area_difference_at_present(present_day_filename, validation_data, utm_crs):
+    area_differences = {}
+    validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
+
+    print("Performing area difference validation...")
+    print(f"Validation area {validation_area} km^2")
+
+    # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
+    for simulation_index in range(1, 28):
+        simulation_number = str(simulation_index)
+
+        simulation_extent = load_spesific_calibration_simulation(simulation_number, present_day_filename)
+        simulation_area = simulation_extent.to_crs(utm_crs).area_km2.sum() # km^2    
 
         # compare area to validation data
         area_difference = abs(simulation_area - validation_area)
@@ -347,7 +391,8 @@ def validate_area_difference(simulation_filename, validation_data, utm_crs):
 
     return area_differences
 
-def validate_confusion_matrix(simulation_filename, validation_shape, bounding_box, utm_crs):
+
+def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -368,7 +413,71 @@ def validate_confusion_matrix(simulation_filename, validation_shape, bounding_bo
 
     for simulation_index in range(1,28):
         simulation_number = str(simulation_index)
+
+
+        local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
+        simulation_filename = convert_year_to_filename(local_lgm_year)
+
         simulation_shape = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+        simulation_union = simulation_shape.geometry.union_all()
+
+        # Get intersect of simulation_shape and validation_shape 
+        correct_presence = simulation_union.intersection(validation_union) 
+        correct_presence = correct_presence.area / 1_000_000 # km^2
+        correct_presence_km2[simulation_number] = correct_presence
+
+        # Get simulation_shape - validation_shape
+        simulation_overestimate = simulation_union.difference(validation_union)
+        simulation_overestimate = simulation_overestimate.area / 1_000_000
+        overestimation_km2[simulation_number] = simulation_overestimate
+
+        # Get validation_shape - simulation_shape
+        simulation_underestimate = validation_union.difference(simulation_union) 
+        simulation_underestimate  = simulation_underestimate.area / 1_000_000
+        underestimation_km2[simulation_number] = simulation_underestimate
+
+        # Get the correct absence of ice by bounding box - uinion of validation and simulation
+        correct_absence = bounding_box_union.difference(simulation_union.union(validation_union))
+        correct_absence = correct_absence.area / 1_000_000
+        correct_absence_km2[simulation_number] = correct_absence
+
+        # Calculate the final score of the confusion matrix and add it to the dictionary
+        total_area = correct_presence + correct_absence + simulation_underestimate + simulation_overestimate
+        correct_area = correct_presence + correct_absence
+        accuracy_score = correct_area / total_area
+
+        # total_area = correct_presence + simulation_underestimate + simulation_overestimate
+        # correct_area = correct_presence
+        # accuracy_score = correct_area / total_area
+
+        simulation_scores[simulation_number] = accuracy_score
+
+    return simulation_scores, correct_presence_km2, overestimation_km2, underestimation_km2, correct_absence_km2
+
+
+
+def validate_confusion_matrix_at_present(present_day_filename, validation_shape, bounding_box, utm_crs):
+    """
+    This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
+    """
+    simulation_scores = {}
+    correct_presence_km2 = {}
+    overestimation_km2 = {}
+    underestimation_km2 = {}
+    correct_absence_km2 = {}
+
+    validation_shape = validation_shape.to_crs(utm_crs)
+    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
+
+    bounding_box = bounding_box.to_crs(utm_crs)
+    bounding_box_union = bounding_box.union_all()
+
+    print("Performing confusion matrix validation...")
+
+
+    for simulation_index in range(1,28):
+        simulation_number = str(simulation_index)
+        simulation_shape = load_spesific_calibration_simulation(simulation_number, present_day_filename).to_crs(utm_crs)
         simulation_union = simulation_shape.geometry.union_all()
 
         # Get intersect of simulation_shape and validation_shape 
@@ -426,6 +535,24 @@ def validate_volume_difference():
 
     return simulation_volume, volume_differences
 
+def find_last_glacial_maxima_area(simulation_number, utm_crs, start_lgm_range, end_lgm_range, time_step):
+    """
+    Loops through the LGM range and compares the extent area (km^2), returning the year containing the max.
+    """
+    lgm_range_areas = {}
+
+    for lgm_year_step in range(start_lgm_range, end_lgm_range+1, time_step):
+        lgm_year_filename = convert_year_to_filename(lgm_year_step)
+        time_step_extent = load_spesific_calibration_simulation(simulation_number, lgm_year_filename)
+        time_step_area = time_step_extent.to_crs(utm_crs).area_km2.sum() # km^2    
+        lgm_range_areas[lgm_year_step] = time_step_area
+
+    lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
+    max_area = lgm_range_areas[lgm_year]
+
+    print(f"year: {lgm_year}, and area: {max_area}")
+
+    return max_area, lgm_year
 
 def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str], 
                           csv_filename: str = "full_validation_results.csv"):
