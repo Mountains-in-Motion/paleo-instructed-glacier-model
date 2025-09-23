@@ -69,7 +69,7 @@ def params(parser):
     type=float,
         default=1.0,
         help="Development parameter:  scaling factor for temperature (e.g., 0.5 for 50% reduction, 1.5 for 50% increase)",
-)    
+    )    
     parser.add_argument(
         "--temperature_addition",
         type=float,
@@ -94,12 +94,7 @@ def initialize(params, state):
     state.temp_obs = (observed_temperature + params.temperature_addition) * params.temperature_scaling # Optional scaling/addition for testing
 
     # Add the precipitation data to the state
-    # fix the units of precipitation, IGM expects kg * m^(-2) * y^(-1) instead of kg * m^(-2) * month^(-1)
-    # The CHELSA data for precipitation is in monthly *amount*, not a rate. So it is correct to sum the months:
-    state.prec_obs = observed_precipitation.sum(axis=0) * params.precipitation_scaling # Optional scaling for testing
-
-    # Skipping the above commented out sumation of the months to yearly.
-    #state.prec_obs =  observed_precipitation * params.precipitation_scaling 
+    state.prec_obs = observed_precipitation * params.precipitation_scaling # Optional scaling for testing
 
     # Load the paleo climate temperature series
     # Either (1) EPICA signal from the dT_epica.nc file, or (2) the Latitudinally weighted core composites.
@@ -173,9 +168,7 @@ def update(params, state):
         # Set the temperature variable 
         state.air_temp = tf.convert_to_tensor(state.temp_obs + delta_temperature_at_runtime, dtype="float32")
 
-        # vertical correction (lapse rates)
-        # temp_corr_addi = params.temp_default_gradient * state.usurf
-        # temp_corr_addi = params.temp_default_gradient * state.thk
+        # vertical correction (lapse rates):
         temp_corr_addi = params.temp_default_gradient * (state.usurf - state.observed_elevation)
         temp_corr_addi = tf.expand_dims(temp_corr_addi, axis=0)
         temp_corr_addi = tf.tile(temp_corr_addi, (12, 1, 1))
@@ -187,25 +180,20 @@ def update(params, state):
         state.meantemp = tf.math.reduce_mean(state.air_temp, axis=0)
         
         # Add domain average temperature for debugging
-        if abs(current_time % 1000.0) < 0.5:
+        if abs(current_time % 100.0) < 0.5:
             domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy() # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
             domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() # single value representing the domain-wide average of annual mean monthly precipitation
             if hasattr(state, "logger"):
                 state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year")
             print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year", flush=True)
 
-        # Debug prints
-        # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")
-        # print(f"meantemp shape: {state.meantemp.shape}, dtype: {state.meantemp.dtype}")
-        # print(f"precipitation shape: {state.precipitation.shape}")
-        # print(f"air_temp shape: {state.air_temp.shape}")
-
-        # TODO: convert temperature and precipitation resulting data to correct output format for netcdf file for validation:
-        # ValueError: cannot reshape array of size 4095300 into shape (1,10,365,935)
-        # ValueError: operands could not be broadcast together with remapped shapes [original->remapped]: (12,365,935)  and requested shape (1,10,365,935)
-        state.out_temperature =  state.air_temp
-        state.out_precipitation =  state.precipitation
-        #This can then be output to the nc result file for quick lookup
+            # Debug prints
+            # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")
+            # print(f"meantemp shape: {state.meantemp.shape}, dtype: {state.meantemp.dtype}")
+            # print(f"precipitation shape: {state.precipitation.shape}")
+            # print(f"air_temp shape: {state.air_temp.shape}")
+            # print(f"DEBUG: meanprec min/max:{tf.reduce_min(state.meanprec).numpy():.3f}/{tf.reduce_max(state.meanprec).numpy():.3f}")
+            # print(f"DEBUG: meantemp min/max:{tf.reduce_min(state.meantemp).numpy():.3f}/{tf.reduce_max(state.meantemp).numpy():.3f}")
 
         state.tlast_clim_oggm.assign(state.t)
 

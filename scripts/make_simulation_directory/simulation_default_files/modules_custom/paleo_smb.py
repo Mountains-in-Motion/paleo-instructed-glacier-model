@@ -107,11 +107,16 @@ def plot_stuff(z, name, index):
 
 def update(params, state):
     #    mass balance forced by climate with accumulation and temperature-index melt model
-    #    Input:  state.precipitation [Unit: kg * m^(-2) * year^(-1)]
+    #    Input:  state.precipitation [Unit: kg * m^(-2) * month^(-1)]
     #            state.air_temp      [Unit: °C     --> mean daily air temperature, per month. ]
     #    Output  state.smb           [Unit: m ice eq. / y]
 
     #   This mass balance routine implements the surface mass balance model of OGGM
+
+
+    #TODO: convert precipitation to year first
+    #state.precipitation = state.precipitation.sum(axis=0) # Convert from month to year
+    #state.precipitation /= state.precipitation.shape[0] # Convert from month to year
 
     # update smb each X years
     if (state.t - state.tlast_mb) >= params.smb_paleo_update_freq:
@@ -122,19 +127,21 @@ def update(params, state):
 
         state.tcomp_smb_paleo.append(time.time())
 
+        # Sum the twelve months of precipitation to form a yearly precipitation set.
+        smb_precipitation = tf.math.reduce_sum(state.precipitation, axis=0) # Convert from monthly to yearly 
 
-        #plot_stuff(state.precipitation, "prec", 0)
+        # plot_stuff(state.precipitation, "prec", 0)
         #plot_stuff(state.air_temp, "air_temp", 0)
         
         # keep solid precipitation when temperature < thr_temp_snow
         # with linear transition to 0 between thr_temp_snow and thr_temp_rain
         accumulation = tf.where(
             state.air_temp <= params.thr_temp_snow,
-            state.precipitation, # yearly at this point
+            smb_precipitation, # yearly at this point
             tf.where(
                 state.air_temp >= params.thr_temp_rain,
                 0.0,
-                state.precipitation
+               smb_precipitation
                 * (params.thr_temp_rain - state.air_temp)
                 / (params.thr_temp_rain - params.thr_temp_snow),
             ),
@@ -143,9 +150,9 @@ def update(params, state):
         pos_temp_year = tf.where(state.air_temp > 0.0, state.air_temp, 0.0)
         pos_temp_year /= pos_temp_year.shape[0] # This sets unit from [ °C ] to [ °C y]
 
-        # print(f"accumulation.shape before: {accumulation.shape}")
+        #print(f"accumulation.shape before: {accumulation.shape}")
         accumulation /= accumulation.shape[0]  # unit to [ kg * m^(-2) * month^(-1) ] 
-        # print(f"accumulation.shape: {accumulation.shape}")
+        #print(f"accumulation.shape after: {accumulation.shape}")
         #plot_stuff(accumulation[0],"accumulation", 0) 
 
         accumulation /= params.smb_oggm_wat_density  # unit [ m water water eq. per month]
