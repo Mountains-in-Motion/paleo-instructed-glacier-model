@@ -1,5 +1,14 @@
+"""
+Validation procedure for IGM paleo glacier simulations. This script does:
+        1. Checks each calibration simulation for the largest exent within the LGM range
+        2. Runs three different validation methods
+        3. Prints the combined results and outputs .csv files describing the combined ranked validations results
+sjurbarndon@proton.me
+"""
+
 import geopandas as gpd
 import pandas as pd
+import json
 import csv
 import os
 from typing import Dict, List, Tuple, Any
@@ -38,6 +47,22 @@ def load_spesific_calibration_simulation(calibration_number, lgm_time_filename):
     # calibration number must be converted to two digit string (e.g. "08")
     ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
     return gpd.read_file(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/result_links/' + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp')
+
+def get_calibration_simulation_parameters(calibration_number):
+    """
+    Takes calibration number (as a string) and returns the calibration simulations key parameters. 
+    """
+    ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
+    with open(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/params.json', 'r') as file:
+        data  = json.load(file)
+    
+    # Get all the calibration paramters:
+    calibration_lgm_precipitation = data["LGM_precip_adjustment"]
+    calibration_sliding = data["iflo_init_slidingco"]
+    calibration_smb_melt_factor = data["smb_melt_factors_calibration"]
+    calibration_polar_amplification_adjustment = data["polar_amplification_adjustment"]
+    
+    return [calibration_lgm_precipitation, calibration_sliding, calibration_smb_melt_factor, calibration_polar_amplification_adjustment]
 
 # This method loads a csv file from the spesific result (calibration number) spesified
 def get_spesific_calibration_present_day_volume(calibration_number, year=2000):
@@ -256,6 +281,30 @@ def main():
     final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.2, weight2=0.3, weight3=0.5)
 
     print(f"Final ranked list: {final_ranked_list}")
+
+    # Make calibration paramters list 
+    calibration_lgm_precipitations = {} 
+    calibration_sliding_factors =  {}
+    calibration_smb_melt_factors = {}
+    calibration_polar_amplification_adjustments = {}
+
+    for simulation_number in final_ranked_list:  
+        calibration_parameters = get_calibration_simulation_parameters(simulation_number)
+
+        calibration_lgm_precipitations[simulation_number] = calibration_parameters[0]
+        calibration_sliding_factors[simulation_number] = calibration_parameters[1]
+        calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
+        calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
+
+    # Output and print ranked list table with the calibration paramters listed
+    make_validation_table(
+            final_ranked_list,
+            (calibration_lgm_precipitations, "LGM Precipitation Adjust"),
+            (calibration_sliding_factors, "Sliding Factor"),
+            (calibration_smb_melt_factors, "SMB Melt Factor"),
+            (calibration_polar_amplification_adjustments, "PAF"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_calibration_parameters_ranked.csv"
+    )
 
     # Output and print summary validation table
     make_validation_table(
