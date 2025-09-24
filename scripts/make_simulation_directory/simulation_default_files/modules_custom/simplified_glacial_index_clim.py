@@ -176,16 +176,20 @@ def update(params, state):
         # the final precipitation and temperature must have shape (12,ny,nx)
         state.air_temp = state.air_temp + temp_corr_addi
 
-        state.meanprec = tf.math.reduce_mean(state.precipitation, axis=0)
-        state.meantemp = tf.math.reduce_mean(state.air_temp, axis=0)
+        state.meanprec = tf.math.reduce_mean(state.precipitation, axis=0)  # mean of the 12 month amount values (still spatial)
+        state.meantemp = tf.math.reduce_mean(state.air_temp, axis=0)       # mean of the 12 month mean values (still spatial)  
         
         # Add domain average temperature for debugging
         if abs(current_time % 100.0) < 0.5:
-            domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy() # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
-            domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() # single value representing the domain-wide average of annual mean monthly precipitation
+
+            # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
+            domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy()             
+
+            # single value representing the domain-wide average of annual mean monthly precipitation
+            domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() 
             if hasattr(state, "logger"):
-                state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year")
-            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year", flush=True)
+                state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month")
+            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month", flush=True)
 
             # Debug prints
             # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")

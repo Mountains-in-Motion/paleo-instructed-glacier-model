@@ -1,3 +1,8 @@
+"""
+Takes a csv_path as input, temporal resolution, and creates a simple plot of ice volume and extent. 
+sjurbarndon@proton.me
+"""
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
@@ -13,8 +18,6 @@ def plot_volume_extent_time(csv_path, time_resolution=1,
         Path to the CSV file
     time_resolution : int, default=1
         Show every nth time point (1 = all points, 2 = every other point, etc.)
-    polynomial_degree : int, default=3
-        Degree of polynomial for trend lines
     figsize : tuple, default=(12, 8)
         Figure size (width, height)
     save_path : str, optional
