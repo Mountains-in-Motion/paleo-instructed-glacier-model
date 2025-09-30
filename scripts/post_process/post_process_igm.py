@@ -69,8 +69,7 @@ def main():
     save_results_as_csv(path_to_logfile=os.path.join(input_folder, ".."), shape_files_path=output_folder, output_folder=os.path.join(input_folder, ".."))
     print(f"Result statistics saved to CSV in {output_folder}")
 
-    #python3 post_process_scripts/post_process_igm.py -i "$result_folder/$TIF_OUTPUT_FOLDER" -o "$result_folder/ice_extent_shape_files" -c "$projection_file" -r "EPSG:4326" 
-    #make the PAF-adjusted epica CSV TODO: change 0.5 to some sort of PAF loading.
+    # Make the PAF-adjusted epica CSV TODO: change 0.5 to some sort of PAF loading.
     convert_netcdf_to_csv("data/dT_epica.nc", os.path.join(input_folder, "../paf_adjusted_epica.csv"), 0.5)
     
 
