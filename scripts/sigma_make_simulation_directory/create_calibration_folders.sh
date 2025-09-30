@@ -1,17 +1,17 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip=(0.7 0.8 0.9)
+lgm_precip=(0.6 0.7 0.8)
 iflo_sliding=(0.0225 0.045 0.09)
-smb_melt=(1 1.2 1.1)
+smb_melt=(1.1 1.2 1.3)
 polar_amplification_adjustment=0.5
 
 # Check if required arguments are provided
-if [ $# -lt 2 ]; then
+if [ $# -lt 1 ]; then
     echo "REMEMBER TO SPECIFY PARAMETER VALUES IN THE SCRIPT BEFORE RUNNING"
     echo "Usage: $0 <target_directory_name>"
     echo "Example: $0 central_andes_north_simple"
-    echo "This will create calibration folders based on the specified directory in igm_run/"
+    echo "This will create calibration folders based on the specified directory in run/"
     echo "with the specified parameters"
     exit 1
 fi
@@ -22,14 +22,14 @@ TARGET_DIR_NAME=$(basename "$TARGET_DIR")
 
 # Set paths relative to script location
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IGM_RUN_DIR="$SCRIPT_DIR/../../igm_run"
+IGM_RUN_DIR="$SCRIPT_DIR/../../run"
 SOURCE_PATH="$IGM_RUN_DIR/$TARGET_DIR"
 
 # Check if source directory exists
 if [ ! -d "$SOURCE_PATH" ]; then
     echo "Error: Source directory '$SOURCE_PATH' does not exist"
-    echo "Available directories in igm_run:"
-    ls -1 "$IGM_RUN_DIR" 2>/dev/null || echo "igm_run directory not found"
+    echo "Available directories in run:"
+    ls -1 "$IGM_RUN_DIR" 2>/dev/null || echo "run directory not found"
     exit 1
 fi
 
@@ -46,7 +46,7 @@ fi
 # Counter for folder numbering
 counter=1
 
-# Change to igm_run directory for operations
+# Change to run directory for operations
 cd "$IGM_RUN_DIR"
 
 # Generate all combinations

@@ -51,7 +51,7 @@ remote_result_folder="$base_result_folder"
 TIF_OUTPUT_FOLDER="output_tif"
 
 # Create results directory if it doesn't exist
-mkdir -p "results"
+mkdir -p "result_links"
 
 # Find a unique folder name
 counter=1
