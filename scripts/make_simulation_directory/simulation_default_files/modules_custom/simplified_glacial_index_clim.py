@@ -144,6 +144,7 @@ def initialize(params, state):
     # simulation_time is state.t, left and right values will be used beyond the time series data.
     state.glacial_index_at_runtime = lambda simulation_time: np.interp(simulation_time, calendar_years, glacial_index, left=glacial_index[0], right=glacial_index[-1] ) 
     state.dT_at_runtime = lambda simulation_time: np.interp(simulation_time, calendar_years, delta_T_data, left=delta_T_data[0], right=delta_T_data[-1] )
+    state.original_epica_dT_at_runtime = lambda simulation_time: np.interp(simulation_time, calendar_years, delta_T_raw, left=delta_T_raw[0], right=delta_T_raw[-1] )
 
     delta_temperature_signal.close()
    
@@ -172,6 +173,7 @@ def update(params, state):
         try: 
             glacial_index_at_runtime = state.glacial_index_at_runtime(state.t.numpy())
             delta_temperature_at_runtime = state.dT_at_runtime(state.t.numpy())
+            original_epica_delta_temperature_at_runtime = state.original_epica_dT_at_runtime(state.t.numpy())
             current_time = state.t.numpy()
         except ValueError:
             logger.error("No more delta temperature data at this time value.")
@@ -208,7 +210,7 @@ def update(params, state):
             if hasattr(state, "logger"):
                 state.logger.info(f"Time: {current_century:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month")
             print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month", flush=True)
-            save_climate_data('climate_output.csv', current_century, delta_temperature_at_runtime, glacial_index_at_runtime, domain_avg_temp, domain_avg_prec)
+            save_climate_data('climate_output.csv', current_century, original_epica_delta_temperature_at_runtime, delta_temperature_at_runtime, glacial_index_at_runtime, domain_avg_temp, domain_avg_prec)
 
             # Debug prints
             # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")
@@ -228,12 +230,12 @@ def finalize(params, state):
     pass
 
 
-def save_climate_data(filepath, current_time, delta_temp, glacial_index, avg_temp, avg_prec):
+def save_climate_data(filepath, current_time, orig_dt, delta_temp, glacial_index, avg_temp, avg_prec):
     """Append climate data to CSV file."""
     file_exists = os.path.isfile(filepath)
     
     with open(filepath, 'a', newline='') as f:
         writer = csv.writer(f)
         if not file_exists:
-            writer.writerow(['Time', 'Delta_Temp_C', 'Glacial_Index', 'Domain_Avg_Temp_C', 'Domain_Avg_Prec_kg_m_month'])
-        writer.writerow([current_time, delta_temp, glacial_index, avg_temp, avg_prec])
+            writer.writerow(['Time', 'original_dt', 'Delta_Temp_C', 'Glacial_Index', 'Domain_Avg_Temp_C', 'Domain_Avg_Prec_kg_m_month'])
+        writer.writerow([current_time, orig_dt, delta_temp, glacial_index, avg_temp, avg_prec])
