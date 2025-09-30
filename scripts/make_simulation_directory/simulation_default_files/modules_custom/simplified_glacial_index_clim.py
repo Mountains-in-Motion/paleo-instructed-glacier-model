@@ -6,6 +6,7 @@
 
 import numpy as np
 import os
+import csv
 import tensorflow as tf
 import time
 import logging
@@ -13,6 +14,8 @@ from netCDF4 import Dataset
 from scipy.interpolate import interp1d
 import scipy.ndimage
 import numpy as np
+
+last_printed_century = None
 
 def params(parser):
     # CLIMATE PARAMETERS
@@ -115,16 +118,27 @@ def initialize(params, state):
     #TODO: This should perhaps be set to a spesific LGM year e.g. 21000 BP
     minimum_temperature = np.nanmin(delta_T_data)
 
+    #DEBUG OUTPUTS
+    print("\n DEBUGGING")
+    print(f"minimum_temperature: {minimum_temperature}")
+
     # Find the closest index and value for the present(1950)/historical, corresponding to the 1 value in the glacial index
     # TODO: This should perhaps be 1850, i.e preindustrial
     closest_1950_index = np.argmin(np.abs(time_data - 0))
     temperature_1950 = delta_T_data[closest_1950_index]
 
+    print(f"closest_1950_index: {closest_1950_index}")
+    print(f"temperature_1950: {temperature_1950}")
+
     # Create normalized glacial index
     glacial_index = (delta_T_data - minimum_temperature) / (temperature_1950 - minimum_temperature)
 
+    print(f"glacial_index: {glacial_index}")
+
     # Convert time from "years before present (1950) / BP" to "calander years"
     calendar_years = time_data - params.year_0
+
+    print("DEBUG OVER\n")
 
     # Function to interpolate and set delta_T during update/simulation
     # simulation_time is state.t, left and right values will be used beyond the time series data.
@@ -147,7 +161,10 @@ def initialize(params, state):
     state.tlast_clim_oggm = tf.Variable(-(10**10), dtype="float32", trainable=False)
     state.tcomp_clim_oggm = []
 
+
+
 def update(params, state):
+    global last_printed_century
     if (state.t - state.tlast_clim_oggm) >= params.paleo_clim_update_freq:
         if hasattr(state, "logger"):
             state.logger.info("update climate at time : " + str(state.t.numpy()))
@@ -176,16 +193,22 @@ def update(params, state):
         # the final precipitation and temperature must have shape (12,ny,nx)
         state.air_temp = state.air_temp + temp_corr_addi
 
-        state.meanprec = tf.math.reduce_mean(state.precipitation, axis=0)
-        state.meantemp = tf.math.reduce_mean(state.air_temp, axis=0)
+        state.meanprec = tf.math.reduce_mean(state.precipitation, axis=0)  # mean of the 12 month amount values (still spatial)
+        state.meantemp = tf.math.reduce_mean(state.air_temp, axis=0)       # mean of the 12 month mean values (still spatial)  
         
         # Add domain average temperature for debugging
-        if abs(current_time % 100.0) < 0.5:
-            domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy() # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
-            domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() # single value representing the domain-wide average of annual mean monthly precipitation
+        current_century = int(current_time //100) * 100
+        if current_century != last_printed_century:
+            last_printed_century = current_century
+            # represents the mean annual temperature at each location - the average of all 12 monthly temperature values over the full year at each grid cell.
+            domain_avg_temp = tf.math.reduce_mean(state.meantemp).numpy()             
+
+            # single value representing the domain-wide average of annual mean monthly precipitation
+            domain_avg_prec = tf.math.reduce_mean(state.meanprec).numpy() 
             if hasattr(state, "logger"):
-                state.logger.info(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year")
-            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m year", flush=True)
+                state.logger.info(f"Time: {current_century:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month")
+            print(f"Time: {current_time:.1f}, delta_temp_at_runtime: {delta_temperature_at_runtime:.3f}°C, glacial_index: {glacial_index_at_runtime:.3f}, domain_avg_temp: {domain_avg_temp:.2f}°C, domain_avg_prec: {domain_avg_prec:.2f} kg m month", flush=True)
+            save_climate_data('climate_output.csv', current_century, delta_temperature_at_runtime, glacial_index_at_runtime, domain_avg_temp, domain_avg_prec)
 
             # Debug prints
             # print(f"meanprec shape: {state.meanprec.shape}, dtype: {state.meanprec.dtype}")
@@ -203,3 +226,14 @@ def update(params, state):
 
 def finalize(params, state):
     pass
+
+
+def save_climate_data(filepath, current_time, delta_temp, glacial_index, avg_temp, avg_prec):
+    """Append climate data to CSV file."""
+    file_exists = os.path.isfile(filepath)
+    
+    with open(filepath, 'a', newline='') as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(['Time', 'Delta_Temp_C', 'Glacial_Index', 'Domain_Avg_Temp_C', 'Domain_Avg_Prec_kg_m_month'])
+        writer.writerow([current_time, delta_temp, glacial_index, avg_temp, avg_prec])

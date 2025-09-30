@@ -140,6 +140,8 @@ mkdir "$result_folder/$TIF_OUTPUT_FOLDER"
     [ -f computational-pie.png ] && mv computational-pie.png "$result_folder/" && echo "Moved computational-pie.png" | tee -a "$log_file"
     [ -f memory-pie.png ] && mv memory-pie.png "$result_folder/" && echo "Moved memory-pie.png" | tee -a "$log_file"
     [ -f computational-statistics.txt ] && mv computational-statistics.txt "$result_folder/" && echo "Moved computational-statistics.txt" | tee -a "$log_file"
+    [ -f memory-statistics.txt ] && mv memory-statistics.txt "$result_folder/" && echo "Moved memory-statistics.txt" | tee -a "$log_file"
+    [ -f climate_output.csv ] && mv climate_output.csv "$result_folder/" && echo "Moved climate_output.csv" | tee -a "$log_file"
 
     # Move .tif files
     tif_files_found=$(find . -maxdepth 1 -type f -name "*.tif")
@@ -156,6 +158,9 @@ mkdir "$result_folder/$TIF_OUTPUT_FOLDER"
 mkdir -p "$result_folder/ice_extent_shape_files"
 projection_file=$(cat "data/projection.txt")
 echo "The projection file reads $projection_file"
+
+#TODO: paf_file=$(cat "data/paf_file.txt") #TODO: add the paf value below 
+echo "The PAF file reads $paf_file"
 python3 post_process_scripts/post_process_igm.py -i "$result_folder/$TIF_OUTPUT_FOLDER" -o "$result_folder/ice_extent_shape_files" -c "$projection_file" -r "EPSG:4326" 
 
 

@@ -1,20 +1,23 @@
+"""
+Takes a size_data_csv_path as input, temporal resolution, and creates a simple plot of ice volume and extent. 
+sjurbarndon@proton.me
+"""
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-def plot_volume_extent_time(csv_path, time_resolution=1, 
+def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_epica_scv_path, time_resolution=1, 
                            figsize=(12, 8), save_path=None):
     """
     Plot volume and extent over time from CSV data with dual y-axes and polynomial trends.
     
     Parameters:
     -----------
-    csv_path : str
+    size_data_csv_path : str
         Path to the CSV file
     time_resolution : int, default=1
         Show every nth time point (1 = all points, 2 = every other point, etc.)
-    polynomial_degree : int, default=3
-        Degree of polynomial for trend lines
     figsize : tuple, default=(12, 8)
         Figure size (width, height)
     save_path : str, optional
@@ -27,24 +30,62 @@ def plot_volume_extent_time(csv_path, time_resolution=1,
     
     # Read the CSV file
     try:
-        df = pd.read_csv(csv_path, index_col=0)
+        size_data = pd.read_csv(size_data_csv_path, index_col=0)
+        climate_data = pd.read_csv(climate_data_csv_path, index_col=0)
+        adjusted_epica_data = pd.read_csv(adjusted_epica_scv_path, index_col=0)
     except Exception as e:
         print(f"Error reading CSV file: {e}")
         return None, None
     
     # Apply time resolution filter
-    df_filtered = df.iloc[::time_resolution].copy()
+    size_data_filtered = size_data.iloc[::time_resolution].copy()
+    climate_data_filtered = climate_data.iloc[::time_resolution].copy()
+    adjusted_epica_data_filtered = adjusted_epica_data.iloc[::time_resolution].copy()
     
-    # Extract data
-    time = df_filtered['time'].values
-    volume = df_filtered['volume'].values
-    extent = df_filtered['extent'].values
+    # Extract size data
+    time = size_data_filtered['time'].values
+    volume = size_data_filtered['volume'].values
+    extent = size_data_filtered['extent'].values
+
+    # Extract climate data
+    delta_temperature = climate_data_filtered['Delta_Temp_C'].values
+    glacial_index = climate_data_filtered['Glacial_Index'].values  
+    mean_temperature = climate_data_filtered['Domain_Avg_Temp_C'].values  
+    mean_precipitation = climate_data_filtered['Domain_Avg_Prec_kg_m_month'].values  
+
+    # Extract adjusted epica data - align with simulation time range
+    epica_time = adjusted_epica_data_filtered.index.values
+    sim_start_time = time.min()
+    sim_end_time = time.max()
+    epica_mask = (epica_time >= sim_start_time) & (epica_time <= sim_end_time)
+    epica_data_aligned = adjusted_epica_data_filtered[epica_mask]
     
-    # Remove any NaN values
-    mask = ~(np.isnan(time) | np.isnan(volume) | np.isnan(extent))
+    #original_epica_delta_temp = epica_data_aligned.iloc[:, 0].values
+    #adjusted_epica_delta_temp = epica_data_aligned.iloc[:, 1].values
+    
+    # Ensure all arrays have the same length by taking minimum length
+    min_length = min(len(time), len(volume), len(extent), len(delta_temperature), 
+                     len(glacial_index), len(mean_temperature), len(mean_precipitation))
+    
+    time = time[:min_length]
+    volume = volume[:min_length]
+    extent = extent[:min_length]
+    delta_temperature = delta_temperature[:min_length]
+    glacial_index = glacial_index[:min_length]
+    mean_temperature = mean_temperature[:min_length]
+    mean_precipitation = mean_precipitation[:min_length]
+    
+    # Remove any NaN values - include all climate variables in mask
+    mask = ~(np.isnan(time) | np.isnan(volume) | np.isnan(extent) | 
+             np.isnan(delta_temperature) | np.isnan(glacial_index) | 
+             np.isnan(mean_temperature) | np.isnan(mean_precipitation))
     time = time[mask]
     volume = volume[mask]
     extent = extent[mask]
+    delta_temperature = delta_temperature[mask]
+    glacial_index = glacial_index[mask]
+    mean_temperature = mean_temperature[mask]
+    mean_precipitation = mean_precipitation[mask]
     
     if len(time) == 0:
         print("No valid data points found after filtering")
@@ -53,6 +94,7 @@ def plot_volume_extent_time(csv_path, time_resolution=1,
     # Create the plot with dual y-axes
     fig, ax1 = plt.subplots(figsize=figsize)
     ax2 = ax1.twinx()
+    ax3 = ax1.twinx()
     
     # Plot volume on left y-axis
     color1 = 'tab:blue'
@@ -69,6 +111,12 @@ def plot_volume_extent_time(csv_path, time_resolution=1,
     line2 = ax2.plot(time, extent, color=color2, linewidth=1.5, marker='o', 
                      markersize=3, label='Extent data')
     ax2.tick_params(axis='y', labelcolor=color2)
+
+    color3 = 'tab:green'
+    ax3.set_ylabel('Mean Temperature (°C)', color=color3, fontsize=12)
+    line3 = ax3.plot(time, mean_temperature, color=color3, linewidth=1.5, marker='o',
+                     markersize=3, label='Mean temperature')
+    ax3.tick_params(axis='y', labelcolor=color3)
     
     # Formatting
     plt.title(f'Volume and Extent Over Time\n(Time resolution: every {time_resolution} point(s))', 
@@ -80,7 +128,8 @@ def plot_volume_extent_time(csv_path, time_resolution=1,
     # Add legends
     lines1, labels1 = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, loc='upper left', framealpha=0.9)
+    lines3, labels3 = ax3.get_legend_handles_labels()
+    ax1.legend(lines1 + lines2 + lines3, labels1 + labels2 + labels3, loc='upper left', framealpha=0.9)
     
     # Adjust layout
     plt.tight_layout()
@@ -96,7 +145,7 @@ def plot_volume_extent_time(csv_path, time_resolution=1,
     print(f"Volume range: {volume.min():.2f} - {volume.max():.2f} km³")
     print(f"Extent range: {extent.min():.2f} - {extent.max():.2f} km²")
     
-    return fig, (ax1, ax2)
+    return fig, (ax1, ax2, ax3)
 
 # Example usage:
 if __name__ == "__main__":

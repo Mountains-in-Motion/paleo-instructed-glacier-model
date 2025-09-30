@@ -1,3 +1,7 @@
+"""
+Gets the ice volumes from the IGM-logfiles and returns an array.
+sjurbarndon@proton.me
+"""
 import glob
 import re
 import numpy as np

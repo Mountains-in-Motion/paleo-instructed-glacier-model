@@ -1,3 +1,7 @@
+"""
+Gets result data from the shapefiles (ice extent) and IGM log-files (ice volume) and saves as a csv-file.    
+sjurbarndon@proton.me
+"""
 from pathlib import Path
 import geopandas as gpd
 import pandas as pd
