@@ -8,24 +8,28 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_epica_scv_path, time_resolution=1, 
-                           figsize=(12, 8), save_path=None):
+                           figsize=(15, 12), save_path=None):
     """
-    Plot volume and extent over time from CSV data with dual y-axes and polynomial trends.
+    Plot comprehensive data including volume, extent, and all climate variables in a multi-panel layout.
     
     Parameters:
     -----------
     size_data_csv_path : str
-        Path to the CSV file
+        Path to the size data CSV file
+    climate_data_csv_path : str
+        Path to the climate data CSV file
+    adjusted_epica_scv_path : str
+        Path to the adjusted epica data CSV file
     time_resolution : int, default=1
         Show every nth time point (1 = all points, 2 = every other point, etc.)
-    figsize : tuple, default=(12, 8)
+    figsize : tuple, default=(15, 12)
         Figure size (width, height)
     save_path : str, optional
         Path to save the plot (if None, only displays)
     
     Returns:
     --------
-    fig, (ax1, ax2) : matplotlib figure and axes objects
+    fig, axes : matplotlib figure and axes objects
     """
     
     # Read the CSV file
@@ -48,6 +52,7 @@ def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_
     extent = size_data_filtered['extent'].values
 
     # Extract climate data
+    original_delta_temperature = climate_data_filtered['original_dt'].values
     delta_temperature = climate_data_filtered['Delta_Temp_C'].values
     glacial_index = climate_data_filtered['Glacial_Index'].values  
     mean_temperature = climate_data_filtered['Domain_Avg_Temp_C'].values  
@@ -64,12 +69,13 @@ def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_
     #adjusted_epica_delta_temp = epica_data_aligned.iloc[:, 1].values
     
     # Ensure all arrays have the same length by taking minimum length
-    min_length = min(len(time), len(volume), len(extent), len(delta_temperature), 
-                     len(glacial_index), len(mean_temperature), len(mean_precipitation))
+    min_length = min(len(time), len(volume), len(extent), len(original_delta_temperature),
+                     len(delta_temperature), len(glacial_index), len(mean_temperature), len(mean_precipitation))
     
     time = time[:min_length]
     volume = volume[:min_length]
     extent = extent[:min_length]
+    original_delta_temperature = original_delta_temperature[:min_length]
     delta_temperature = delta_temperature[:min_length]
     glacial_index = glacial_index[:min_length]
     mean_temperature = mean_temperature[:min_length]
@@ -77,11 +83,12 @@ def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_
     
     # Remove any NaN values - include all climate variables in mask
     mask = ~(np.isnan(time) | np.isnan(volume) | np.isnan(extent) | 
-             np.isnan(delta_temperature) | np.isnan(glacial_index) | 
+             np.isnan(original_delta_temperature) | np.isnan(delta_temperature) | np.isnan(glacial_index) | 
              np.isnan(mean_temperature) | np.isnan(mean_precipitation))
     time = time[mask]
     volume = volume[mask]
     extent = extent[mask]
+    original_delta_temperature = original_delta_temperature[mask]
     delta_temperature = delta_temperature[mask]
     glacial_index = glacial_index[mask]
     mean_temperature = mean_temperature[mask]
@@ -91,48 +98,63 @@ def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_
         print("No valid data points found after filtering")
         return None, None
     
-    # Create the plot with dual y-axes
-    fig, ax1 = plt.subplots(figsize=figsize)
-    ax2 = ax1.twinx()
-    ax3 = ax1.twinx()
+    # Create comprehensive multi-panel plot
+    fig, axes = plt.subplots(3, 2, figsize=figsize, sharex=True)
+    fig.suptitle(f'Glacier and climate data', 
+                 fontsize=16, y=0.98)
     
-    # Plot volume on left y-axis
-    color1 = 'tab:blue'
-    ax1.set_xlabel('Time (years)', fontsize=12)
-    ax1.set_ylabel('Volume (km³)', color=color1, fontsize=12)
-    line1 = ax1.plot(time, volume, color=color1, linewidth=1.5, marker='o', 
-                     markersize=3, label='Volume data')
-    ax1.tick_params(axis='y', labelcolor=color1)
-    ax1.grid(True, alpha=0.3)
+    # Define colors for each variable
+    colors = ['tab:blue', 'tab:red', 'tab:green', 'tab:orange', 'tab:purple', 'tab:brown']
     
-    # Plot extent on right y-axis
-    color2 = 'tab:red'
-    ax2.set_ylabel('Extent (km²)', color=color2, fontsize=12)
-    line2 = ax2.plot(time, extent, color=color2, linewidth=1.5, marker='o', 
-                     markersize=3, label='Extent data')
-    ax2.tick_params(axis='y', labelcolor=color2)
-
-    color3 = 'tab:green'
-    ax3.set_ylabel('Mean Temperature (°C)', color=color3, fontsize=12)
-    line3 = ax3.plot(time, mean_temperature, color=color3, linewidth=1.5, marker='o',
-                     markersize=3, label='Mean temperature')
-    ax3.tick_params(axis='y', labelcolor=color3)
+    # Plot 1: Volume
+    axes[0, 0].plot(time, volume, color=colors[0], linewidth=2, marker='o', markersize=4)
+    axes[0, 0].set_ylabel('Volume (km³)', fontsize=12)
+    axes[0, 0].set_title('Ice Volume', fontsize=12, fontweight='bold')
+    axes[0, 0].grid(True, alpha=0.3)
     
-    # Formatting
-    plt.title(f'Volume and Extent Over Time\n(Time resolution: every {time_resolution} point(s))', 
-              fontsize=14, pad=20)
+    # Plot 2: Extent
+    axes[0, 1].plot(time, extent, color=colors[1], linewidth=2, marker='o', markersize=4)
+    axes[0, 1].set_ylabel('Extent (km²)', fontsize=12)
+    axes[0, 1].set_title('Ice Extent', fontsize=12, fontweight='bold')
+    axes[0, 1].grid(True, alpha=0.3)
     
-    # Format x-axis for better readability
-    ax1.ticklabel_format(style='plain', axis='x')
+    # Plot 3: Mean Temperature
+    axes[1, 0].plot(time, mean_temperature, color=colors[2], linewidth=2, marker='o', markersize=4)
+    axes[1, 0].set_ylabel('Temperature (°C)', fontsize=12)
+    axes[1, 0].set_title('Mean Temperature', fontsize=12, fontweight='bold')
+    axes[1, 0].grid(True, alpha=0.3)
     
-    # Add legends
-    lines1, labels1 = ax1.get_legend_handles_labels()
-    lines2, labels2 = ax2.get_legend_handles_labels()
-    lines3, labels3 = ax3.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2 + lines3, labels1 + labels2 + labels3, loc='upper left', framealpha=0.9)
+    # Plot 4: Mean Precipitation
+    axes[1, 1].plot(time, mean_precipitation, color=colors[3], linewidth=2, marker='o', markersize=4)
+    axes[1, 1].set_ylabel('Precipitation (kg/m²/month)', fontsize=12)
+    axes[1, 1].set_title('Mean Precipitation', fontsize=12, fontweight='bold')
+    axes[1, 1].grid(True, alpha=0.3)
     
-    # Adjust layout
-    plt.tight_layout()
+    # Plot 5: Glacial Index
+    axes[2, 0].plot(time, glacial_index, color=colors[4], linewidth=2, marker='o', markersize=4)
+    axes[2, 0].set_ylabel('Glacial Index', fontsize=12)
+    axes[2, 0].set_title('Glacial Index', fontsize=12, fontweight='bold')
+    axes[2, 0].set_xlabel('Time (years)', fontsize=12)
+    axes[2, 0].grid(True, alpha=0.3)
+    
+    # Plot 6: Delta Temperature (both raw and adjusted)
+    axes[2, 1].plot(time, original_delta_temperature, color=colors[5], linewidth=2, marker='o', markersize=4, 
+                    label='Raw ΔT', alpha=0.7)
+    axes[2, 1].plot(time, delta_temperature, color='tab:cyan', linewidth=2, marker='s', markersize=4, 
+                    label='Adjusted ΔT', alpha=0.8)
+    axes[2, 1].set_ylabel('ΔTemperature (°C)', fontsize=12)
+    axes[2, 1].set_title('Delta Temperature Comparison', fontsize=12, fontweight='bold')
+    axes[2, 1].set_xlabel('Time (years)', fontsize=12)
+    axes[2, 1].grid(True, alpha=0.3)
+    axes[2, 1].legend(fontsize=10, framealpha=0.9)
+    
+    # Format x-axis for all subplots
+    for ax in axes.flat:
+        ax.ticklabel_format(style='plain', axis='x')
+        ax.tick_params(axis='both', labelsize=10)
+    
+    # Adjust layout with more spacing
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
     
     # Save if requested
     if save_path:
@@ -144,8 +166,13 @@ def plot_volume_extent_time(size_data_csv_path, climate_data_csv_path, adjusted_
     print(f"Time range: {time.min():.0f} - {time.max():.0f} years")
     print(f"Volume range: {volume.min():.2f} - {volume.max():.2f} km³")
     print(f"Extent range: {extent.min():.2f} - {extent.max():.2f} km²")
+    print(f"Temperature range: {mean_temperature.min():.2f} - {mean_temperature.max():.2f} °C")
+    print(f"Precipitation range: {mean_precipitation.min():.2f} - {mean_precipitation.max():.2f} kg/m²/month")
+    print(f"Glacial index range: {glacial_index.min():.2f} - {glacial_index.max():.2f}")
+    print(f"Raw delta temperature range: {original_delta_temperature.min():.2f} - {original_delta_temperature.max():.2f} °C")
+    print(f"Adjusted delta temperature range: {delta_temperature.min():.2f} - {delta_temperature.max():.2f} °C")
     
-    return fig, (ax1, ax2, ax3)
+    return fig, axes
 
 # Example usage:
 if __name__ == "__main__":
