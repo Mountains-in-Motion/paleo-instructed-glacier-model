@@ -1,3 +1,13 @@
+"""
+This completes all the post processing steps that should happen after a successfull IGM Paleo simulation.
+    1. Converts ice thickness to extent shape files
+    2. Gets the total area from shape files and saves in csv format.
+    3. Uses the IGM log files to extract and save volume in csv format.
+    4. Plots the scv data.
+
+sjurbarndon@proton.me
+"""
+
 import os
 import glob
 import re
@@ -13,6 +23,7 @@ from post_processing_scripts import (
     save_results_as_csv, 
     extract_outline_as_shapefile,
     plot_volume_extent_time,     
+    convert_netcdf_to_csv,
 )
 
 def parse_arguments():
@@ -50,7 +61,6 @@ def main():
         print(f"Created output directory: {output_folder}")
 
 
-    #TODO: fix path names to this local place in stead of inside the scripts so that they can be printed correctly here.
     # Generate shape files from the igm outputs
     extract_outline_as_shapefile(input_folder, output_folder, input_crs, target_crs, threshold)
     print(f"Ice extent outline extracted as shapefiles to {output_folder}")
@@ -59,8 +69,13 @@ def main():
     save_results_as_csv(path_to_logfile=os.path.join(input_folder, ".."), shape_files_path=output_folder, output_folder=os.path.join(input_folder, ".."))
     print(f"Result statistics saved to CSV in {output_folder}")
 
-    # Plot the results 
-    plot_volume_extent_time(os.path.join(output_folder, "../glacier_extent_and_volume.csv"), save_path=os.path.join(input_folder, ".."))
+    #python3 post_process_scripts/post_process_igm.py -i "$result_folder/$TIF_OUTPUT_FOLDER" -o "$result_folder/ice_extent_shape_files" -c "$projection_file" -r "EPSG:4326" 
+    #make the PAF-adjusted epica CSV TODO: change 0.5 to some sort of PAF loading.
+    convert_netcdf_to_csv("data/dT_epica.nc", os.path.join(input_folder, "../paf_adjusted_epica.csv"), 0.5)
+    
+
+    # Plot the results TODO: this needs testing for all the paths TODO: this needs updating and addit inside the plot func. TODO: 
+    plot_volume_extent_time(os.path.join(input_folder, "../glacier_extent_and_volume.csv"), os.path.join(input_folder, "../climate_output.csv"), os.path.join(input_folder, "../paf_adjusted_epica.csv"), save_path=os.path.join(input_folder, "../result_overview_plot.png"))
     print(f"Result volume and extent plotted and saved in {output_folder}")
 
 

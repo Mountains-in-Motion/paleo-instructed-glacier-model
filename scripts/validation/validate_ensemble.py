@@ -35,7 +35,8 @@ LGM_RANGE_TIMESTEP = 100
 LOCAL_PRESENT_DAY_TIME = 2000
 
 # Keep these as is:
-CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
+# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
+CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
 LGM_VALIDATION_PATH = VALIDATION_BASE_PATH + "lgm_validation.shp"
 PRESENT_DAY_VALIDATION_PATH = VALIDATION_BASE_PATH + "present_day_validation.shp"
 PRESENT_DAY_VOLUME_PATH = VALIDATION_BASE_PATH + "present_day_volume_km3.txt"
@@ -53,7 +54,7 @@ def get_calibration_simulation_parameters(calibration_number):
     Takes calibration number (as a string) and returns the calibration simulations key parameters. 
     """
     ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    with open(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/params.json', 'r') as file:
+    with open(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/params.json'), 'r') as file:
         data  = json.load(file)
     
     # Get all the calibration paramters:
