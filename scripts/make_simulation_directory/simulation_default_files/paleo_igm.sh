@@ -160,7 +160,7 @@ projection_file=$(cat "data/projection.txt")
 echo "The projection file reads $projection_file"
 
 #TODO: paf_file=$(cat "data/paf_file.txt") #TODO: add the paf value below 
-echo "The PAF file reads $paf_file"
+#echo "The PAF file reads $paf_file"
 python3 post_process_scripts/post_process_igm.py -i "$result_folder/$TIF_OUTPUT_FOLDER" -o "$result_folder/ice_extent_shape_files" -c "$projection_file" -r "EPSG:4326" 
 
 
