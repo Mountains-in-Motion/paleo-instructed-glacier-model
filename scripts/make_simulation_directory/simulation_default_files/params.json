@@ -24,7 +24,11 @@
     "smb",
     "meantemp",
     "meanprec",
-    "air_temp"
+    "velbar_mag", 
+    "velsurf_mag",
+    "uvelsurf",
+    "vvelsurf",
+    "wvelsurf"
   ],
   "time_start": -129050.0,
   "time_end": 1950.0,

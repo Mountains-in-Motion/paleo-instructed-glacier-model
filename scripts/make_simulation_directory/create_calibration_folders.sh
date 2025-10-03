@@ -85,7 +85,12 @@ for lgm in "${lgm_precip[@]}"; do
     "thk",
     "smb",
     "meantemp",
-    "meanprec"
+    "meanprec",
+    "velbar_mag", 
+    "velsurf_mag",
+    "uvelsurf",
+    "vvelsurf",
+    "wvelsurf"
   ],
   "time_start": -140000.0,
   "time_end": 2000.0,
