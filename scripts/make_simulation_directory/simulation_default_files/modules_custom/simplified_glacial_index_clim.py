@@ -115,18 +115,17 @@ def initialize(params, state):
     state.pr_adj_LGM = params.LGM_precip_adjustment
 
     # Find minimum temperature, corresponding to the 0 value in the glacial index
-    #TODO: This should perhaps be set to a spesific LGM year e.g. 21000 BP
     minimum_temperature = np.nanmin(delta_T_data)
     minimum_temperature_index = np.nanargmin(delta_T_data)
     minimum_temperature_year = 1950 + time_data[minimum_temperature_index]
 
     #DEBUG OUTPUTS
-    print("\n DEBUGGING")
+    print("\nDEBUGGING")
     print(f"minimum_temperature: {minimum_temperature}")
     print(f"minimum_temperature_year: {minimum_temperature_year}")
 
     # Find the closest index and value for the present(1950)/historical, corresponding to the 1 value in the glacial index
-    # TODO: This should perhaps be 1850, i.e preindustrial
+    # TODO: This should perhaps be 1850, i.e preindustrial. Or even the year 2000? Not sure the effect htis would have
     closest_1950_index = np.argmin(np.abs(time_data - 0))
     temperature_1950 = delta_T_data[closest_1950_index]
 
