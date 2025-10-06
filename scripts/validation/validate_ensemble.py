@@ -21,11 +21,15 @@ OUTPUT_NAME="albertine_rift_ruwenzori"
 VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
 CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
-
+ 
 # OUTPUT_NAME="east_african_rift"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
 # CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
+
+#Set input folder base
+CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -30000
@@ -34,9 +38,8 @@ LGM_RANGE_TIMESTEP = 100
 
 LOCAL_PRESENT_DAY_TIME = 2000
 
+
 # Keep these as is:
-# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
-CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
 LGM_VALIDATION_PATH = VALIDATION_BASE_PATH + "lgm_validation.shp"
 PRESENT_DAY_VALIDATION_PATH = VALIDATION_BASE_PATH + "present_day_validation.shp"
 PRESENT_DAY_VOLUME_PATH = VALIDATION_BASE_PATH + "present_day_volume_km3.txt"

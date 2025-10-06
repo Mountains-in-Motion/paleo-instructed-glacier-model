@@ -75,7 +75,7 @@ def main():
 
     # Plot the results TODO: this needs testing for all the paths TODO: this needs updating and addit inside the plot func. TODO: 
     plot_volume_extent_time(os.path.join(input_folder, "../glacier_extent_and_volume.csv"), os.path.join(input_folder, "../climate_output.csv"), os.path.join(input_folder, "../paf_adjusted_epica.csv"), save_path=os.path.join(input_folder, "../result_overview_plot.png"))
-    print(f"Result volume and extent plotted and saved in {output_folder}")
+    print(f"Result volume and extent plotted and saved in {input_folder}../result_overview_plot.png")
 
 
 if __name__ == "__main__":
