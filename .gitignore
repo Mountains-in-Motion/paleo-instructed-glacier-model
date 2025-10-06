@@ -198,7 +198,7 @@ pre_process/core_composites/*
 igm_run/*
 !igm_run/example/
 
-
+scripts/validation/*_rankings/
 
 run_scripts/paleo_igm.local.sh 
 run_scripts/paleo_post_interrupt.local.sh 
