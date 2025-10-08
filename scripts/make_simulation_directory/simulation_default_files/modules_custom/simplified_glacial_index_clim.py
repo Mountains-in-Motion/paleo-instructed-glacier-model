@@ -14,6 +14,7 @@ from netCDF4 import Dataset
 from scipy.interpolate import interp1d
 import scipy.ndimage
 import numpy as np
+import matplotlib.pyplot as plt
 
 last_printed_century = None
 
@@ -79,6 +80,11 @@ def params(parser):
         default=0.0,
         help="Development parameter: temperature additon (e.g., 5 for 5 degrees warming)",
     )
+def plot_an_array(array, name):
+   plt.figure()
+   plt.plot(array)
+   plt.savefig(name+".png")
+   plt.close()
 
 
 def initialize(params, state):
@@ -139,6 +145,11 @@ def initialize(params, state):
 
     # Convert time from "years before present (1950) / BP" to "calander years"
     calendar_years = time_data - params.year_0
+
+
+    # plot_an_array(glacial_index, "glacial_index_test")
+    # plot_an_array(delta_T_raw, "delta_raw_test")
+    # plot_an_array(delta_T_data, "delta_data_test")
 
     print("DEBUG OVER\n")
 
@@ -240,4 +251,7 @@ def save_climate_data(filepath, current_time, orig_dt, delta_temp, glacial_index
         writer = csv.writer(f)
         if not file_exists:
             writer.writerow(['Time', 'original_dt', 'Delta_Temp_C', 'Glacial_Index', 'Domain_Avg_Temp_C', 'Domain_Avg_Prec_kg_m_month'])
+            print(f"Created climate csv file at {filepath}")
+        else 
+            print(f"File {filepath} already exists. Appending new lines (#TODO: remove old data first)")
         writer.writerow([current_time, orig_dt, delta_temp, glacial_index, avg_temp, avg_prec])
