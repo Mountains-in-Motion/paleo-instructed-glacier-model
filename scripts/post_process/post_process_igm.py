@@ -70,7 +70,7 @@ def main():
     print(f"Result statistics saved to CSV in {output_folder}")
 
     # Make the PAF-adjusted epica CSV TODO: change 0.5 to some sort of PAF loading.
-    convert_netcdf_to_csv("data/dT_epica.nc", os.path.join(input_folder, "../paf_adjusted_epica.csv"), 0.5)
+    # convert_netcdf_to_csv("data/dT_epica.nc", os.path.join(input_folder, "../paf_adjusted_epica.csv"), 0.5)
     
 
     # Plot the results TODO: this needs testing for all the paths TODO: this needs updating and addit inside the plot func. TODO: 
