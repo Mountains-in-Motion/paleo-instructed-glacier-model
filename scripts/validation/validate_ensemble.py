@@ -17,19 +17,31 @@ from pyproj import CRS
 
 
 # CHANGE THESE PER VALIDATION:
-OUTPUT_NAME="albertine_rift_ruwenzori"
-VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
-CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="albertine_rift_ruwenzori"
+# VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
+# CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
  
 # OUTPUT_NAME="east_african_rift"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
 # CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
+OUTPUT_NAME="caucasus"
+VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+CURRENT_ENSEMBLE_NAME="caucasus_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+
+
 #Set input folder base
-CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
+# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
+CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_full_calibration/"
+
+
+# Specify if the results are linked or not (just the folder name):
+RESULT_LINK_FOLDER="/result_links/"
+RESULT_LINK_FOLDER="/results/"
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -30000
@@ -50,7 +62,7 @@ PRESENT_DAY_VOLUME_PATH = VALIDATION_BASE_PATH + "present_day_volume_km3.txt"
 def load_spesific_calibration_simulation(calibration_number, lgm_time_filename):
     # calibration number must be converted to two digit string (e.g. "08")
     ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    return gpd.read_file(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/result_links/' + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp')
+    return gpd.read_file(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp')
 
 def get_calibration_simulation_parameters(calibration_number):
     """
@@ -72,7 +84,7 @@ def get_calibration_simulation_parameters(calibration_number):
 def get_spesific_calibration_present_day_volume(calibration_number, year=2000):
     # calibration number must be converted to two digit string (e.g. "08")
     ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    result_csv_path = CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/result_links/' + ensemble_path + '_result' + '/glacier_extent_and_volume.csv'
+    result_csv_path = CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/glacier_extent_and_volume.csv'
     result_dataframe = pd.read_csv(result_csv_path)
 
     row_index_of_target_year = result_dataframe.index[result_dataframe['time']  == year][0]
