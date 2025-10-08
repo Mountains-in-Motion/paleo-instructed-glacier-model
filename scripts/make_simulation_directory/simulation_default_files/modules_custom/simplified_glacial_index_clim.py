@@ -252,6 +252,4 @@ def save_climate_data(filepath, current_time, orig_dt, delta_temp, glacial_index
         if not file_exists:
             writer.writerow(['Time', 'original_dt', 'Delta_Temp_C', 'Glacial_Index', 'Domain_Avg_Temp_C', 'Domain_Avg_Prec_kg_m_month'])
             print(f"Created climate csv file at {filepath}")
-        else 
-            print(f"File {filepath} already exists. Appending new lines (#TODO: remove old data first)")
         writer.writerow([current_time, orig_dt, delta_temp, glacial_index, avg_temp, avg_prec])
