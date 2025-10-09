@@ -9,14 +9,15 @@ sjurbarndon@proton.me
 """
 
 import os
-import glob
 import re
+import glob
+import json
 import argparse
 import rasterio
 import numpy as np
+import geopandas as gpd
 from pathlib import Path
 from rasterio import features
-import geopandas as gpd
 from shapely.geometry import shape
 
 from post_processing_scripts import (
@@ -70,7 +71,15 @@ def main():
     print(f"Result statistics saved to CSV in {output_folder}")
 
     # Make the PAF-adjusted epica CSV TODO: change 0.5 to some sort of PAF loading.
-    # convert_netcdf_to_csv("data/dT_epica.nc", os.path.join(input_folder, "../paf_adjusted_epica.csv"), 0.5)
+    used_paf_value = 0.5
+    paf_path = "params.json"
+    with open(paf_path, 'r') as params_json_file :
+        loaded_json_file = json.load(params_json_file)
+        used_paf_value = loaded_json_file["polar_amplification_adjustment"]
+        print(f"Loaded the params.json file and retrevied the e rate: ")
+
+    # Create paf-adjusted scv file (as a backup)
+    convert_netcdf_to_csv("data/dT_epica.nc", os.path.join(input_folder, "../paf_adjusted_epica.csv"), used_paf_value)
     
 
     # Plot the results TODO: this needs testing for all the paths TODO: this needs updating and addit inside the plot func. TODO: 

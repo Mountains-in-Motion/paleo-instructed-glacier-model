@@ -258,9 +258,10 @@ def main():
 
     # ---- Run validation methods to get indevidual ranked lists
     
-    # Validate method 1: Area Difference
+    # Validate method 1: Area Difference 
     list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
     list_area_difference_present_day = validate_area_difference_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
+
     combined_area_difference = combine_by_average_value(list_area_difference_lgm, list_area_difference_present_day, reverse_order=False)
     averaged_area_difference = average_score_dicts(list_area_difference_lgm, list_area_difference_present_day)
 
@@ -277,7 +278,7 @@ def main():
     print("Combinded Confusion Matrix Rankings:")
     print(combined_confusion_matrix_score)
 
-    # Validate method 3: Volume
+    # Validate method 3: Volume   
     print("\nNext method:\n")
     simulation_volumes, volume_differences = validate_volume_difference()
     volume_differences_list = combine_by_average_value(volume_differences, volume_differences, reverse_order=False)
@@ -294,7 +295,8 @@ def main():
     # Get dictionary to print the validation area extent in the result table
 
     # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
-    final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.2, weight2=0.3, weight3=0.5)
+    # final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.33, weight2=0.33, weight3=0.33)
+    final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list)
 
     print(f"Final ranked list: {final_ranked_list}")
 
