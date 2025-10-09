@@ -49,15 +49,30 @@ counter=1
 # Change to igm_run directory for operations
 cd "$IGM_RUN_DIR"
 
+# Make ensemble directory and cd
+ENSEMBLE_DIR="${TARGET_DIR_NAME}_full_calibration_ensemble"
+mkdir "$ENSEMBLE_DIR"
+cd "$ENSEMBLE_DIR"
+
 # Generate all combinations
 for lgm in "${lgm_precip[@]}"; do
     for iflo in "${iflo_sliding[@]}"; do
         for smb in "${smb_melt[@]}"; do
             # Create directory with preserved symlinks, excluding result_links/
-            CALIBRATION_DIR="${TARGET_DIR_NAME}_calibration_$counter"
-            cp -a "$TARGET_DIR" "$CALIBRATION_DIR"
+            CALIBRATION_DIR="${TARGET_DIR_NAME}_full_calibration_$counter"
+            cp -a "../$TARGET_DIR" "$CALIBRATION_DIR"
             rm -rf "$CALIBRATION_DIR/result_links"
             
+            # Fix symlinks - they need an extra ../ since we're now one directory deeper
+            find "$CALIBRATION_DIR" -type l | while read -r symlink; do
+                target=$(readlink "$symlink")
+                if [[ "$target" == ../../* ]]; then
+                    # Remove the symlink and create a new one with updated path
+                    rm "$symlink"
+                    ln -s "../$target" "$symlink"
+                fi
+            done
+
             # Update params.json with current parameter combination
             cat > "$CALIBRATION_DIR/params.json" << EOF
 {
@@ -92,6 +107,9 @@ for lgm in "${lgm_precip[@]}"; do
     "vvelsurf",
     "wvelsurf"
   ],
+  "wtif_vars_to_save": [
+   "thk"
+  ],
   "time_start": -140000.0,
   "time_end": 2000.0,
   "time_save": 100.0,
@@ -112,7 +130,7 @@ EOF
 done
 
 # Create cleanup script
-CLEANUP_SCRIPT="clean_${TARGET_DIR_NAME}_calibration.sh"
+CLEANUP_SCRIPT="clean_${TARGET_DIR_NAME}_full_calibration.sh"
 TOTAL_FOLDERS=$((counter-1))
 
 cat > "$CLEANUP_SCRIPT" << EOF
@@ -122,9 +140,9 @@ echo "Removing all ${TARGET_DIR_NAME} calibration directories..."
 
 # Remove all calibration directories
 for i in {1..$TOTAL_FOLDERS}; do
-    if [ -d "${TARGET_DIR_NAME}_calibration_\$i" ]; then
-        rm -rf "${TARGET_DIR_NAME}_calibration_\$i"
-        echo "Removed ${TARGET_DIR_NAME}_calibration_\$i"
+    if [ -d "${TARGET_DIR_NAME}_full_calibration_\$i" ]; then
+        rm -rf "${TARGET_DIR_NAME}_full_calibration_\$i"
+        echo "Removed ${TARGET_DIR_NAME}_full_calibration_\$i"
     fi
 done
 
