@@ -62,6 +62,7 @@ for lgm in "${lgm_precip[@]}"; do
             CALIBRATION_DIR="${TARGET_DIR_NAME}_full_calibration_$counter"
             cp -a "../$TARGET_DIR" "$CALIBRATION_DIR"
             rm -rf "$CALIBRATION_DIR/result_links"
+            rm -rf "$CALIBRATION_DIR/results"
             
             # Fix symlinks - they need an extra ../ since we're now one directory deeper
             find "$CALIBRATION_DIR" -type l | while read -r symlink; do

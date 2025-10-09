@@ -21,8 +21,9 @@ TARGET_DIR_NAME=$(basename "$TARGET_DIR")
 
 # Set paths relative to script location
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-IGM_RUN_DIR="$SCRIPT_DIR/../run"
+IGM_RUN_DIR="$SCRIPT_DIR/../../run"
 SOURCE_PATH="$IGM_RUN_DIR/$TARGET_DIR"
+echo "Using source path: $SOURCE_PATH"
 
 # Check if source directory exists
 if [ ! -d "$SOURCE_PATH" ]; then
@@ -61,6 +62,7 @@ for lgm in "${lgm_precip_values[@]}"; do
             CALIBRATION_DIR="${TARGET_DIR_NAME}_pre_calibration_$counter"
             cp -a "../$TARGET_DIR" "$CALIBRATION_DIR"
             rm -rf "$CALIBRATION_DIR/result_links"
+            rm -rf "$CALIBRATION_DIR/results"
             
             # Fix symlinks - they need an extra ../ since we're now one directory deeper
             find "$CALIBRATION_DIR" -type l | while read -r symlink; do
