@@ -181,4 +181,4 @@ cd data/
 rsync -avz ./processed/ saga:/cluster/projects/nn12060k/igm-paleo-glacier/data/processed/
 ```
 
-Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc.
+Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. 
