@@ -155,14 +155,15 @@ cython_debug/
 
 
 # Paleo IGM Folder structure ignore rules
-data/raw/climate/chelsa/
-data/raw/climate/gebco/
-data/raw/climate/pbcor/
-data/raw/climate/epica/
+data/raw/climate/chelsa/*
+!data/raw/climate/chelsa/.gitkeep
+data/raw/climate/gebco/*
+!data/raw/climate/gebco/.gitkeep
 data/raw/climate/global_lapse_rate/*
-data/raw/climate/climate_model_outputs/*.nc
-data/raw/climate/climate_model_outputs/*/*.nc
-data/raw/climate/climate_model_outputs/*/*.status
+!data/raw/climate/global_lapse_rate/.gitkeep
+
+data/raw/climate/climate_model_outputs
+data/raw/climate/core_composites
 
 data/processed/*
 !data/processed/.gitkeep
