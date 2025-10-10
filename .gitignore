@@ -181,6 +181,8 @@ data/raw/climate/climate_model_outputs/*.nc
 data/raw/climate/climate_model_outputs/*/*.nc
 data/raw/climate/climate_model_outputs/*/*.status
 
+data/raw/processed/*
+
 # Ignore files in pre_process/climate_model_outputs/ but keep directory structure
 pre_process/climate_model_outputs/*
 
