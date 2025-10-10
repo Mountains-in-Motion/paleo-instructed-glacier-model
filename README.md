@@ -29,9 +29,6 @@ IGM is well suited to grab glacier data from the Randolph Glacier Inventory and 
 - [**Chelsa**](https://chelsa-climate.org): Paleo climate data
 - [**GEBCO**](https://www.gebco.net/): Topography data
 - [**EPICA**](https://doi.pangaea.de/10.1594/PANGAEA.683655): Ice core data and delta T as a proxy for temperature
-- [CMIP6 / MPI-ESM1-2](https://catalogue.ceda.ac.uk/uuid/65edc10dc0664aeda89dec81f2c6426e/): Modeled climate data for anomaly calculation.
-- [Greenland Core Composite](https://doi.pangaea.de/10.1594/PANGAEA.957135): Ice core data and delta temperature
-- [Antarctica Core Composite](https://doi.pangaea.de/10.1594/PANGAEA.810188): Ice core data and delta temperature
 
 ## 3. Prerequisites
 - Python 3.10 (>3.11)
@@ -148,6 +145,7 @@ The `modules_custom` directory contains custom modules that are used by IGM to l
 - `paleo_smb.py`: A module for calculating surface mass balance.  
 
 ### 7.1 Climate module: `paleo_clim.py`
+TODO: Update this with "simplified glaciel index"
 
 #### The Glacial Index Method
 The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.  
@@ -173,3 +171,14 @@ The Greenland core composite data ends at 129.081 ka BP, while Antarctica has da
 
 ### 7.2 Surface Mass Balance: `paleo_smb.py`
 //TODO
+
+## 8. Running on remote cluster
+A dedicated make and run directory is created intended for running Paleo IGM on a remote cluster: `scripts/sigma_make_simulation_directory/`. 
+
+First, to copy the processed data to the cluster, run (swap out path for project): 
+```
+cd data/
+rsync -avz ./processed/ saga:/cluster/projects/nn12060k/igm-paleo-glacier/data/processed/
+```
+
+Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. 
