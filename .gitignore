@@ -169,6 +169,7 @@ data/processed/*
 !data/processed/.gitkeep
 
 igm_run/*
+run/
 !igm_run/example/
 
 scripts/validation/*
