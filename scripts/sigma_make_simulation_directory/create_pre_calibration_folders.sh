@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(0.3 0.5)
-paf_values=(0.4 0.5 0.6)
-smb_melt_values=(1.4 1.5)
+lgm_precip_values=(0.3 0.4 0.5)
+paf_values=(0.45 0.5 0.55)
+smb_melt_values=(1.2)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -53,6 +53,45 @@ cd "$IGM_RUN_DIR"
 ENSEMBLE_DIR="${TARGET_DIR_NAME}_pre_calibration_ensemble"
 mkdir "$ENSEMBLE_DIR"
 cd "$ENSEMBLE_DIR"
+
+# Make a submit slurm sbatch array file
+cat << EOF > submit_pre_calibration_${TARGET_DIR_NAME}.sh
+#!/bin/bash
+#SBATCH --account=nn12060k
+#SBATCH --job-name=pre_calibration_${TARGET_DIR_NAME}
+#SBATCH --partition=accel
+#SBATCH --gpus=1
+#SBATCH --cpus-per-gpu=4
+#SBATCH --array=1-9
+#SBATCH --time=8:00:00
+#SBATCH --mem=8G
+#SBATCH --output=\$SLURM_SUBMIT_DIR/logs/job_%A_%a.out
+#SBATCH --error=\$SLURM_SUBMIT_DIR/logs/job_%A_%a.err
+
+module purge
+module load Anaconda3/2022.10
+module load CUDA/12.1.1
+
+# Re-initialize conda for this session
+eval "\$(conda shell.bash hook)"
+conda activate glacier-simulation
+
+export OMP_NUM_THREADS=\$SLURM_CPUS_PER_GPU
+
+# Create logs directory in project area
+mkdir -p \${SLURM_SUBMIT_DIR}/logs
+
+# go to next job directory
+cd \${SLURM_SUBMIT_DIR}/${TARGET_DIR_NAME}_pre_calibration_\${SLURM_ARRAY_TASK_ID}
+
+echo "Working in: \$(pwd)"
+echo "now processing task id:  \${SLURM_ARRAY_TASK_ID}"
+
+# Run the simulation job
+./sigma_igm.sh
+
+echo "Task \${SLURM_ARRAY_TASK_ID} completed successfully"
+EOF
 
 # Generate all combinations
 for lgm in "${lgm_precip_values[@]}"; do
@@ -111,8 +150,8 @@ for lgm in "${lgm_precip_values[@]}"; do
    "wtif_vars_to_save": [
     "thk"
    ],
-  "time_start": -35000.0,
-  "time_end": -18000.0,
+  "time_start": -30000.0,
+  "time_end": -24000.0,
   "time_save": 1000.0,
   "LGM_precip_adjustment" : $lgm,
   "iflo_init_slidingco" : 0.0225,

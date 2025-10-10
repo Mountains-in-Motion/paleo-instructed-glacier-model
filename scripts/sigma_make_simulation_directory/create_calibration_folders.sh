@@ -4,7 +4,7 @@
 lgm_precip=(0.6 0.7 0.8)
 iflo_sliding=(0.0225 0.045 0.09)
 smb_melt=(1.1 1.2 1.3)
-polar_amplification_adjustment=0.5
+polar_amplification_adjustment=0.44
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
