@@ -64,6 +64,8 @@ echo "Attempting to salvage and organize run files..." >> "$log_file"
     [ -f computational-pie.png ] && mv computational-pie.png "$result_folder/" && echo "Moved computational-pie.png" | tee -a "$log_file"
     [ -f memory-pie.png ] && mv memory-pie.png "$result_folder/" && echo "Moved memory-pie.png" | tee -a "$log_file"
     [ -f computational-statistics.txt ] && mv computational-statistics.txt "$result_folder/" && echo "Moved computational-statistics.txt" | tee -a "$log_file"
+    [ -f memory-statistics.txt ] && mv memory-statistics.txt "$result_folder/" && echo "Moved memory-statistics.txt" | tee -a "$log_file"
+    [ -f climate_output.csv ] && mv climate_output.csv "$result_folder/" && echo "Moved climate_output.csv" | tee -a "$log_file"
 
     # Move .tif files
     tif_files_found=$(find . -maxdepth 1 -type f -name "*.tif")
@@ -81,40 +83,64 @@ echo "Attempting to salvage and organize run files..." >> "$log_file"
     fi
 } || echo "Some files were not found or could not be moved." | tee -a "$log_file"
 
-# Generate summary plots if possible
-if command -v gnuplot &> /dev/null; then
-    metrics_log=$(find "$result_folder" -type f -name "*_metrics.log" | head -n 1)
-    
-    if [ -n "$metrics_log" ]; then
-        echo "Generating resource usage plots..." | tee -a "$log_file"
-        
-        # Extract GPU memory usage data from metrics log for plotting
-        grep -E "GPU:" "$metrics_log" | awk -F'[(/)]' '{print $1}' | sed 's/.*GPU: //g' > "$result_folder/gpu_mem.dat"
-        
-        # Create basic gnuplot script for GPU memory usage
-        cat > "$result_folder/plot_gpu.gnu" << 'EOL'
-set terminal png size 1200,600
-set output "gpu_usage.png"
-set title "GPU Memory Usage During Interrupted IGM Run"
-set xlabel "Sample"
-set ylabel "Memory Usage (MB)"
-set grid
-plot "gpu_mem.dat" using 1 with lines title "GPU Memory"
-EOL
-        
-        # Run gnuplot if data file exists and has content
-        if [ -s "$result_folder/gpu_mem.dat" ]; then
-            (cd "$result_folder" && gnuplot plot_gpu.gnu)
-            echo "Created GPU memory usage plot" | tee -a "$log_file"
-        else
-            echo "Not enough GPU data to create plot" | tee -a "$log_file"
-        fi
+# Run post-processing, creating tiff outline shape file_transfer
+mkdir -p "$result_folder/ice_extent_shape_files"
+projection_file=$(cat "data/projection.txt")
+echo "The projection file reads $projection_file"
+
+python3 post_process_scripts/post_process_igm.py -i "$result_folder/$TIF_OUTPUT_FOLDER" -o "$result_folder/ice_extent_shape_files" -c "$projection_file" -r "EPSG:4326" 
+
+
+
+# Backup all the data to external storage. 
+if [ "$SYNC_TO_EXTERNAL_BACKUP" = true ]; then
+    mkdir -p "$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder"
+    echo "Starting external backup sync..." | tee -a "$log_file"
+    rsync -harP --log-file="$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/backup_progress.log" "$result_folder/" "$EXTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder" > /dev/null 2>&1
+    if [ $? -eq 0 ]; then
+        echo "External backup sync completed successfully." | tee -a "$log_file"
     else
-        echo "No metrics log found for plotting" | tee -a "$log_file"
+        echo "External backup sync failed!" | tee -a "$log_file"
     fi
-else
-    echo "gnuplot not found - skipping plot generation" | tee -a "$log_file"
+else 
+    echo "No external backup sync was performed."
 fi
+
+if [ "$SYNC_TO_INTERNAL_BACKUP" = true ]; then
+    # Move result folder to internal storage and create a symlink for easy access
+    mkdir -p "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder"
+    echo "Starting internal backup sync..." | tee -a "$log_file"
+    rsync -harP --log-file="$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/file_transfer.log" "$result_folder/" "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder" > /dev/null 2>&1
+    if [ $? -eq 0 ]; then
+        echo "Internal backup sync completed successfully." | tee -a "$log_file"
+    else
+        echo "Internal backup sync failed!" | tee -a "$log_file"
+        exit 1
+    fi
+
+    log_file="$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/$remote_result_folder.log"  # Update path for continued logging
+    echo "Copied (rsync) files to interal storage:  $INTERNAL_STORAGE_PATH/$base_result_folder/$result_folder" | tee -a "$log_file"
+
+    rm -rf "$result_folder"
+    echo "Deleted local result_folder" | tee -a "$log_file"
+
+    ln -s "$INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder" "$result_folder" 
+    echo "Created symbolic link to result in local folder" | tee -a "$log_file"
+
+else
+  echo "No internal backup and symlink setup was performed."
+fi
+
+if [ "$SYNC_TO_INTERNAL_BACKUP" = true ]; then
+    echo "All post-run steps completed." | tee -a "$log_file"
+    echo "Resource usage metrics are available in: $INTERNAL_STORAGE_PATH/$base_result_folder/$remote_result_folder/$(basename "$metrics_log")" | tee -a "$log_file"
+else
+    echo "All post-run steps completed." | tee -a "$log_file"
+    echo "Resource usage metrics are available in: $result_folder/$(basename "$metrics_log")" | tee -a "$log_file"
+fi
+
 
 echo "Post-interrupt file organization completed." | tee -a "$log_file"
 echo "Interrupted run files are available in: $result_folder" | tee -a "$log_file"
+
+
