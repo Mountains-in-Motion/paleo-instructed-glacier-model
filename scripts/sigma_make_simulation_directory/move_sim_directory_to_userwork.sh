@@ -10,17 +10,26 @@ ONLY_COPY_SUBSET=true
 SUBSET_RANGE=(13 27)
 
 if [ "$ONLY_COPY_SUBSET" = true ] ; then
-	printf "Copying calibration simulations ${SUBSET_RANGE} from: \n\t${CALIBRATION_ENSEMBLE_PATH}"
+	printf "\nCopying calibration simulations ${SUBSET_RANGE[0]} to ${SUBSET_RANGE[1]} from: \n\t${ENSEMBLE_NAME}\n"
 	cd ${CALIBRATION_ENSEMBLE_PATH}
 	mkdir -p ${USERWORK}/${ENSEMBLE_NAME}
-        cp -r ${SUBSET_BASE_NAME}{${SUBSET_RANGE[0]}..${SUBSET_RANGE[1]}} ${USERWORK}/${ENSEMBLE_NAME}	
+	
+	# Loop though the subsets
+	for i in $(seq ${SUBSET_RANGE[0]} ${SUBSET_RANGE[1]}); do
+	    if [ -d "${SUBSET_BASE_NAME}${i}" ]; then
+                #cp -r ${SUBSET_BASE_NAME}${i} ${USERWORK}/${ENSEMBLE_NAME}/
+		printf "Copying simulation: ${SUBSET_BASE_NAME}${i} (excluding result* folders)\n"
+		rsync -a --exclude='result*' ${SUBSET_BASE_NAME}${i}/ ${USERWORK}/${ENSEMBLE_NAME}/${SUBSET_BASE_NAME}${i}/
+            fi
+	done
 else
-	printf "Copying full ensemble from: \n\t${CALIBRATION_ENSEMBLE_PATH}" 
+	printf "\nCopying full ensemble from: \n\t${ENSEMBLE_NAME} (excluding result* folders)\n" 
 	mkdir -p ${USERWORK}/${ENSEMBLE_NAME}
-	cp -r ${CALIBRATION_ENSEMBLE_PATH}/* ${USERWORK}/${ENSEMBLE_NAME} 
+	#cp -r ${CALIBRATION_ENSEMBLE_PATH}/* ${USERWORK}/${ENSEMBLE_NAME}/ 
+	rsync -a --exclude='result*' ${CALIBRATION_ENSEMBLE_PATH}/ ${USERWORK}/${ENSEMBLE_NAME}/
 fi
 
-printf "Copy to $USERWORK complete."
+printf "\nCopy to $USERWORK complete. Now updating symlinks..."
 
 # Convert symbolic links to absolute path
 cd ${USERWORK}/${ENSEMBLE_NAME}
@@ -46,4 +55,5 @@ for dir in ${SUBSET_BASE_NAME}*; do
     fi
 done
 
-printf "Done! Symlinks are updated in ${USERWORK}/${ENSEMBLE_NAME}"
+printf "\nDone! Symlinks are updated in user work area for ${ENSEMBLE_NAME}"
+printf "\nEnsemble ready for dispatch.\n"
