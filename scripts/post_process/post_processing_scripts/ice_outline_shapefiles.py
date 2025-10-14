@@ -74,7 +74,7 @@ def set_name_with_timestep_format(time_step):
     return time_step_format_new_name
 
 
-def process_tif_file(file_path, output_folder, input_crs, threshold=2, target_crs="EPSG:4326"):
+def process_tif_file(file_path, output_folder, input_crs, threshold=1, target_crs="EPSG:4326"):
     """
     Process a single GeoTIFF file to extract ice thickness outlines.
     
@@ -83,6 +83,7 @@ def process_tif_file(file_path, output_folder, input_crs, threshold=2, target_cr
         output_folder: Folder where to save the output shapefile
         input_crs: Source CRS from the data files.
         target_crs: Target CRS for the output shapefile. If None, use the CRS from the input file
+        threshold: The minimum ice thickness threshold to include in the extent.
     """
     # Extract the base filename and year
     base_name = os.path.basename(file_path)

@@ -100,12 +100,7 @@ for lgm in "${lgm_precip[@]}"; do
     "thk",
     "smb",
     "meantemp",
-    "meanprec",
-    "velbar_mag", 
-    "velsurf_mag",
-    "uvelsurf",
-    "vvelsurf",
-    "wvelsurf"
+    "meanprec"
   ],
   "wtif_vars_to_save": [
    "thk"
