@@ -28,11 +28,12 @@ from pyproj import CRS
 # CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
-OUTPUT_NAME="caucasus"
+OUTPUT_NAME="caucasus_pre_calibration"
 VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-CURRENT_ENSEMBLE_NAME="caucasus_calibration" # the folder name used in the `igm_run/` directory 
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
 
+#TODO: change this? not sure what this shoulc pint to
+CURRENT_ENSEMBLE_NAME="caucasus_pre_calibration_ensemble" # the folder name used in the `igm_run/` directory 
 
 #Set input folder base
 # CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
@@ -245,7 +246,7 @@ def main():
 
     """
     current_directory = os.getcwd()
-    local_save_directory = OUTPUT_NAME + '_calibration_rankings'
+    local_save_directory = OUTPUT_NAME + '_rankings'
     save_directory = os.path.join(current_directory, local_save_directory)    
     if not os.path.exists(save_directory):
         os.makedirs(save_directory)
