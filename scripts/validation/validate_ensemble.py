@@ -56,6 +56,205 @@ LGM_VALIDATION_PATH = VALIDATION_BASE_PATH + "lgm_validation.shp"
 PRESENT_DAY_VALIDATION_PATH = VALIDATION_BASE_PATH + "present_day_validation.shp"
 PRESENT_DAY_VOLUME_PATH = VALIDATION_BASE_PATH + "present_day_volume_km3.txt"
 
+def main():
+    """
+    This script takes a data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
+
+    """
+    current_directory = os.getcwd()
+    local_save_directory = OUTPUT_NAME + '_calibration_rankings'
+    save_directory = os.path.join(current_directory, local_save_directory)    
+    if not os.path.exists(save_directory):
+        os.makedirs(save_directory)
+  
+    # convert times to file name convention:
+    present_day_filename = convert_year_to_filename(LOCAL_PRESENT_DAY_TIME)
+
+
+    # ---- Loading validation data 
+    # load files from calibration ensemble
+    bounding_box = gpd.read_file(BOUNDING_BOX_PATH)
+    validation_present_day = gpd.read_file(PRESENT_DAY_VALIDATION_PATH)
+    validation_lgm = gpd.read_file(LGM_VALIDATION_PATH)
+
+    # Get the UTM projection of the validation data and the 
+    local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
+
+    # Get the dictionary of local LGM year step and max extent area
+    print("Calibration Ensemble LGM area analysis...")
+    local_LGMs = load_dict_from_csv(save_directory + "/" + OUTPUT_NAME+"_lgm_year.csv")
+    if local_LGMs == None: 
+        # Perform analysis if scv does not exist yet
+        print("\nFinding local LGM year for " + OUTPUT_NAME + ":")
+        local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP)
+        save_dict_to_csv(local_LGMs, save_directory + "/" + OUTPUT_NAME+"_lgm_year.csv")
+
+    # ---- Run validation methods to get indevidual ranked lists
+    print("\nStarting Validation...\n")
+    
+    # Validate method 1: Area Difference 
+    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
+    list_area_difference_present_day = validate_area_difference_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
+
+    combined_area_difference = combine_by_average_value(list_area_difference_lgm, list_area_difference_present_day, reverse_order=False)
+    averaged_area_difference = average_score_dicts(list_area_difference_lgm, list_area_difference_present_day)
+    #TODO: don't average this it makes no sense i think
+
+    # Get validation area sum #TODO: don't do this inside the function later
+    validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
+    validation_area_present_day = validation_present_day.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
+
+    # Get dictionary to print the validtion area in the result table
+    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
+    validation_area_present_day_dict = {str(i): validation_area_present_day for i in range(1, 28)}
+ 
+    percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in list_area_difference_lgm.items()}
+    percentage_area_diff_present_day = {key: value / validation_area_present_day * 100 for key, value in list_area_difference_present_day.items()}
+
+    print("Combinded area difference Rankings:")
+    print(combined_area_difference) 
+
+    print("\nAveraged_area_difference:")
+    print(averaged_area_difference)
+
+    # Validate method 2: Confusion Matrix 
+    print("\nNext method:\n")
+    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
+    present_day_scores, present_day_correct_presence_km2, present_day_overestimation_km2, present_day_underestiation_km2, present_day_correct_absence_km2 = validate_confusion_matrix_at_present(present_day_filename, validation_present_day, bounding_box, local_mountain_range_utm_crs) 
+    combined_confusion_matrix_score = combine_by_average_value(lgm_scores, present_day_scores, reverse_order=True)
+    averaged_confusion_matrix_score = average_score_dicts(lgm_scores, present_day_scores)
+
+    print("Combinded Confusion Matrix Rankings:")
+    print(combined_confusion_matrix_score)
+
+    # Validate method 3: Volume   
+    print("\nNext method:\n")
+    simulation_volumes, volume_differences = validate_volume_difference()
+    volume_differences_list = combine_by_average_value(volume_differences, volume_differences, reverse_order=False)
+
+    print("Volume Difference Rankings:")
+    print(volume_differences)
+
+    # Get dictionary to print the validtion volume in the result table
+    validation_volume_value = get_mountain_range_validation_volume()
+    validation_dict = {str(i): validation_volume_value for i in range(1, 28)}
+    print(validation_dict)
+
+
+    # Get dictionary to print the validation area extent in the result table
+
+    # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
+    # final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.33, weight2=0.33, weight3=0.33)
+    final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list)
+
+    print(f"Final ranked list: {final_ranked_list}")
+
+    # Make calibration paramters list 
+    calibration_lgm_precipitations = {} 
+    calibration_sliding_factors =  {}
+    calibration_smb_melt_factors = {}
+    calibration_polar_amplification_adjustments = {}
+
+    for simulation_number in final_ranked_list:  
+        calibration_parameters = get_calibration_simulation_parameters(simulation_number)
+
+        calibration_lgm_precipitations[simulation_number] = calibration_parameters[0]
+        calibration_sliding_factors[simulation_number] = calibration_parameters[1]
+        calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
+        calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
+
+    # Output and print ranked list table with the calibration paramters listed
+    make_validation_table(
+            final_ranked_list,
+            (calibration_lgm_precipitations, "LGM Precipitation Adjust"),
+            (calibration_sliding_factors, "Sliding Factor"),
+            (calibration_smb_melt_factors, "SMB Melt Factor"),
+            (calibration_polar_amplification_adjustments, "PAF"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_calibration_parameters_ranked.csv"
+    )
+
+    # Output and print summary validation table
+    make_validation_table(
+            final_ranked_list,
+            (averaged_area_difference,"Area Difference (mean km^2 LGM & Present)"),
+            (averaged_confusion_matrix_score,"Confusion Matrix (mean % score LGM/Present)"),
+            (volume_differences,"Volume Difference (km^3)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv"
+    )
+    # Output and print summary validationtable for percentages
+    make_validation_table(
+            final_ranked_list,
+            (list_area_difference_lgm,"Area difference LGM (km^2)"),
+            (list_area_difference_present_day,"Area difference present day (km^2)"),
+            (percentage_area_diff_lgm, "Area Diff LGM (%)"),        
+            (percentage_area_diff_present_day, "Area diff present day (%)"),
+            (validation_area_lgm_dict, "Validation Area LGM (km^2)"),
+            (local_LGMs, "LGM simulated areas [year, km^2]"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_percentage_rankings.csv"
+    )
+    # Output and print a volume summary
+    make_validation_table(
+            final_ranked_list,
+            (averaged_confusion_matrix_score, "Confusion Matrix (mean % score LGM/Present)"),
+            (volume_differences, "Volume Difference (km^3)"),
+            (simulation_volumes, "Simulated Volume (km^3)"),
+            (validation_dict, "Validation Volume (km^3)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_volume_rankings.csv"
+    )
+
+    # Output and print LGM details
+    make_validation_table(
+            final_ranked_list,
+            (lgm_scores, "LGM Confusion Matrix (%) Score"),
+            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
+            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
+            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv"
+    )
+    
+    # Output and print present day details
+    make_validation_table(
+            final_ranked_list,
+            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
+            (present_day_overestimation_km2, "Present Day Overestimation (km^2)"),
+            (present_day_underestiation_km2, "Present Day Underestimation (km^2)"),
+            (present_day_correct_presence_km2, "Present Day Correct Presence (km^2)"),
+            (present_day_correct_absence_km2, "Present Day Correct Absence (km^2)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_present_day_detail_rankings.csv"
+    )
+
+    # Output and save complete scv table with all the parameters
+    make_validation_table(
+            final_ranked_list,
+
+            # Area Difference
+            (averaged_area_difference,"Simple Area Difference (mean km^2 LGM/Present)"),
+            #TODO: add validation area here
+
+            # Confusion matrix LGM:
+            (lgm_scores, "LGM Confusion Matrix (%) Score"),
+            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
+            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
+            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
+            #Confusion matrix Present Day:
+            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
+            (present_day_overestimation_km2,"Present Day Overestimation (km^2)"),
+            (present_day_underestiation_km2,"Present Day Underestimation (km^2)"),
+            (present_day_correct_presence_km2,"Present Day Correct Presence (km^2)"),
+            (present_day_correct_absence_km2,"Present Day Correct Absence (km^2)"),
+            #Confusion Matrix combinded score:
+            (averaged_confusion_matrix_score,"Mean Confusion Matrix (% score LGM & Present)"),
+
+            #Volume details
+            (volume_differences,"Volume Difference (km^3)"),
+            (simulation_volumes, "Simulated Volume (km^3)"),
+            (validation_dict, "Validation Volume (km^3)"),
+
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
+    )
+
 
 
 # This method loads a specific shapefile from a linked directory (default paleo IGM result saving directory)
@@ -227,175 +426,6 @@ def print_ranking_table(lgm_scores, present_day_scores, higher_is_better=True):
     df = df.round(4)  # Round to 4 decimal places
     print(df.to_string(index=False))   
 
-def main():
-    """
-    This script takes a data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
-
-    """
-    current_directory = os.getcwd()
-    local_save_directory = OUTPUT_NAME + '_calibration_rankings'
-    save_directory = os.path.join(current_directory, local_save_directory)    
-    if not os.path.exists(save_directory):
-        os.makedirs(save_directory)
-  
-    # convert times to file name convention:
-    present_day_filename = convert_year_to_filename(LOCAL_PRESENT_DAY_TIME)
-
-
-    # ---- Loading validation data 
-    # load files from calibration ensemble
-    bounding_box = gpd.read_file(BOUNDING_BOX_PATH)
-    validation_present_day = gpd.read_file(PRESENT_DAY_VALIDATION_PATH)
-    validation_lgm = gpd.read_file(LGM_VALIDATION_PATH)
-
-    # Get the UTM projection of the validation data and the 
-    local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
-
-    # Get the dictionary of local LGM year step and max extent area
-    print("Calibration Ensemble LGM area analysis:")
-    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP)
-    print(local_LGMs)
-
-    # ---- Run validation methods to get indevidual ranked lists
-    
-    # Validate method 1: Area Difference 
-    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
-    list_area_difference_present_day = validate_area_difference_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
-
-    combined_area_difference = combine_by_average_value(list_area_difference_lgm, list_area_difference_present_day, reverse_order=False)
-    averaged_area_difference = average_score_dicts(list_area_difference_lgm, list_area_difference_present_day)
-
-    print("Combinded area difference Rankings:")
-    print(combined_area_difference) 
-
-    # Validate method 2: Confusion Matrix 
-    print("\nNext method:\n")
-    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
-    present_day_scores, present_day_correct_presence_km2, present_day_overestimation_km2, present_day_underestiation_km2, present_day_correct_absence_km2 = validate_confusion_matrix_at_present(present_day_filename, validation_present_day, bounding_box, local_mountain_range_utm_crs) 
-    combined_confusion_matrix_score = combine_by_average_value(lgm_scores, present_day_scores, reverse_order=True)
-    averaged_confusion_matrix_score = average_score_dicts(lgm_scores, present_day_scores)
-
-    print("Combinded Confusion Matrix Rankings:")
-    print(combined_confusion_matrix_score)
-
-    # Validate method 3: Volume   
-    print("\nNext method:\n")
-    simulation_volumes, volume_differences = validate_volume_difference()
-    volume_differences_list = combine_by_average_value(volume_differences, volume_differences, reverse_order=False)
-
-    print("Volume Difference Rankings:")
-    print(volume_differences)
-
-    # Get dictionary to print the validtion volume in the result table
-    validation_volume_value = get_mountain_range_validation_volume()
-    validation_dict = {str(i): validation_volume_value for i in range(1, 28)}
-    print(validation_dict)
-
-
-    # Get dictionary to print the validation area extent in the result table
-
-    # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
-    # final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.33, weight2=0.33, weight3=0.33)
-    final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list)
-
-    print(f"Final ranked list: {final_ranked_list}")
-
-    # Make calibration paramters list 
-    calibration_lgm_precipitations = {} 
-    calibration_sliding_factors =  {}
-    calibration_smb_melt_factors = {}
-    calibration_polar_amplification_adjustments = {}
-
-    for simulation_number in final_ranked_list:  
-        calibration_parameters = get_calibration_simulation_parameters(simulation_number)
-
-        calibration_lgm_precipitations[simulation_number] = calibration_parameters[0]
-        calibration_sliding_factors[simulation_number] = calibration_parameters[1]
-        calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
-        calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
-
-    # Output and print ranked list table with the calibration paramters listed
-    make_validation_table(
-            final_ranked_list,
-            (calibration_lgm_precipitations, "LGM Precipitation Adjust"),
-            (calibration_sliding_factors, "Sliding Factor"),
-            (calibration_smb_melt_factors, "SMB Melt Factor"),
-            (calibration_polar_amplification_adjustments, "PAF"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_calibration_parameters_ranked.csv"
-    )
-
-    # Output and print summary validation table
-    make_validation_table(
-            final_ranked_list,
-            (averaged_area_difference,"Area Difference (mean km^2 LGM/Present)"),
-            (averaged_confusion_matrix_score,"Confusion Matrix (mean % score LGM/Present)"),
-            (volume_differences,"Volume Difference (km^3)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv"
-    )
-
-    # Output and print a volume summary
-    make_validation_table(
-            final_ranked_list,
-            (averaged_confusion_matrix_score, "Confusion Matrix (mean % score LGM/Present)"),
-            (volume_differences, "Volume Difference (km^3)"),
-            (simulation_volumes, "Simulated Volume (km^3)"),
-            (validation_dict, "Validation Volume (km^3)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_volume_rankings.csv"
-    )
-
-    # Output and print LGM details
-    make_validation_table(
-            final_ranked_list,
-            (lgm_scores, "LGM Confusion Matrix (%) Score"),
-            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
-            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
-            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
-            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv"
-    )
-    
-    # Output and print present day details
-    make_validation_table(
-            final_ranked_list,
-            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
-            (present_day_overestimation_km2, "Present Day Overestimation (km^2)"),
-            (present_day_underestiation_km2, "Present Day Underestimation (km^2)"),
-            (present_day_correct_presence_km2, "Present Day Correct Presence (km^2)"),
-            (present_day_correct_absence_km2, "Present Day Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_present_day_detail_rankings.csv"
-    )
-
-    # Output and save complete scv table with all the parameters
-    make_validation_table(
-            final_ranked_list,
-
-            # Area Difference
-            (averaged_area_difference,"Simple Area Difference (mean km^2 LGM/Present)"),
-            #TODO: add validation area here
-
-            # Confusion matrix LGM:
-            (lgm_scores, "LGM Confusion Matrix (%) Score"),
-            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
-            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
-            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
-            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-            #Confusion matrix Present Day:
-            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
-            (present_day_overestimation_km2,"Present Day Overestimation (km^2)"),
-            (present_day_underestiation_km2,"Present Day Underestimation (km^2)"),
-            (present_day_correct_presence_km2,"Present Day Correct Presence (km^2)"),
-            (present_day_correct_absence_km2,"Present Day Correct Absence (km^2)"),
-            #Confusion Matrix combinded score:
-            (averaged_confusion_matrix_score,"Mean Confusion Matrix (% score LGM & Present)"),
-
-            #Volume details
-            (volume_differences,"Volume Difference (km^3)"),
-            (simulation_volumes, "Simulated Volume (km^3)"),
-            (validation_dict, "Validation Volume (km^3)"),
-
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
-    )
-
 def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step):
     local_lgm_year_per_calibration_simulation = {}
 
@@ -418,6 +448,46 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
 
         local_lgm_year_per_calibration_simulation[simulation_number] = [lgm_year, max_area]
     return local_lgm_year_per_calibration_simulation
+
+
+
+def save_dict_to_csv(data, filename):
+    with open(filename, 'w', newline='') as f:
+        writer = csv.writer(f)
+        for key, values in data.items():
+            writer.writerow([key] + values)
+    
+    print(f"Data saved to {filename}")
+
+def load_dict_from_csv(filename):
+    if not os.path.exists(filename):
+        print(f"File '{filename}' does not exist.")
+        return None
+    
+    print("\nLGM year data file found!")
+    
+    data = {}
+    with open(filename, 'r', newline='') as f:
+        reader = csv.reader(f)
+        for row in reader:
+            key = row[0]
+            values = []
+            for val in row[1:]:
+                try:
+                    # Try to convert to float
+                    num = float(val)
+                    # If it's a whole number, convert to int
+                    if num.is_integer():
+                        values.append(int(num))
+                    else:
+                        values.append(num)
+                except ValueError:
+                    # Keep as string if conversion fails
+                    values.append(val)
+            data[key] = values
+    
+    print(f"Data loaded from {filename}")
+    return data
 
 def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs):
     area_differences = {}
