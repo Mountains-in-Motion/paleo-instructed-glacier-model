@@ -28,17 +28,18 @@ from pyproj import CRS
 # CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
-OUTPUT_NAME="caucasus_pre_calibration"
+OUTPUT_NAME="caucasus_pre_calibration_test"
 VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
 
 #TODO: change this? not sure what this shoulc pint to
-CURRENT_ENSEMBLE_NAME="caucasus_pre_calibration_ensemble" # the folder name used in the `igm_run/` directory 
+CURRENT_ENSEMBLE_NAME="caucasus_pre_calibration" # the folder name used in the `igm_run/` directory 
 
 #Set input folder base
 # CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
-CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_pre_calibration/"
+CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_pre_calibration_test/"
+LAST_SIMULATION_NUMBER=9 #Default will be 27
 
 
 # Specify if the results are linked or not (just the folder name):
@@ -46,9 +47,9 @@ CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_pre_calibration
 RESULT_LINK_FOLDER="/results/"
 
 # Specify the local LGM time range 
-LOCAL_LGM_RANGE_START = -30000
-LOCAL_LGM_RANGE_END = -20000
-LGM_RANGE_TIMESTEP = 100
+LOCAL_LGM_RANGE_START = -29000
+LOCAL_LGM_RANGE_END = -24000
+LGM_RANGE_TIMESTEP = 1000
 
 # Keep these as is:
 LGM_VALIDATION_PATH = VALIDATION_BASE_PATH + "lgm_validation.shp"
@@ -242,7 +243,7 @@ def print_ranking_table(lgm_scores, present_day_scores, higher_is_better=True):
 
 def main():
     """
-    This script takes a data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
+    This script takes data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
 
     """
     current_directory = os.getcwd()
@@ -261,20 +262,26 @@ def main():
 
     # Get the dictionary of local LGM year step and max extent area
     print("Calibration Ensemble LGM area analysis:")
-    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP)
+    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP, LAST_SIMULATION_NUMBER)
     print(local_LGMs)
 
     # ---- Run validation methods to get indevidual ranked lists
     
     # Validate method 1: Area Difference 
-    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
+
+    # Get dictionary to print the validtion area in the result table
+    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER)
+    validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
+    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
+    percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in list_area_difference_lgm.items()}
+
 
     print("LGM Area difference Rankings:")
     print(list_area_difference_lgm)
 
     # Validate method 2: Confusion Matrix 
     print("\nNext method:\n")
-    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
+    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
 
     print("LGM Confusion Matrix Rankings:")
     print(lgm_scores)
@@ -311,26 +318,18 @@ def main():
             csv_filename=save_directory + "/" + OUTPUT_NAME + "_calibration_parameters_ranked.csv"
     )
 
-    # Output and print summary validation table
-    make_validation_table(
-            final_ranked_list,
-            (averaged_area_difference,"Area Difference (mean km^2 LGM/Present)"),
-            (averaged_confusion_matrix_score,"Confusion Matrix (mean % score LGM/Present)"),
-            (volume_differences,"Volume Difference (km^3)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv"
-    )
-
-    # Output and print a volume summary
-    make_validation_table(
-            final_ranked_list,
-            (averaged_confusion_matrix_score, "Confusion Matrix (mean % score LGM/Present)"),
-            (volume_differences, "Volume Difference (km^3)"),
-            (simulation_volumes, "Simulated Volume (km^3)"),
-            (validation_dict, "Validation Volume (km^3)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_volume_rankings.csv"
-    )
-
     # Output and print LGM details
+    make_validation_table(
+            final_ranked_list,
+            (list_area_difference_lgm, "Area Difference"),
+            (percentage_area_diff_lgm, "Area Diff (%)"),
+            (validation_area_lgm_dict, "Validation Area (km^2)"),
+            (local_LGMs, "[LGM year, Simulated Area (km2)]"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_area_rankings.csv",
+            format_columns=[1,2,3]
+    )
+    
+    # Output and print LGM extent details
     make_validation_table(
             final_ranked_list,
             (lgm_scores, "LGM Confusion Matrix (%) Score"),
@@ -340,54 +339,28 @@ def main():
             (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
             csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv"
     )
-    
-    # Output and print present day details
-    make_validation_table(
-            final_ranked_list,
-            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
-            (present_day_overestimation_km2, "Present Day Overestimation (km^2)"),
-            (present_day_underestiation_km2, "Present Day Underestimation (km^2)"),
-            (present_day_correct_presence_km2, "Present Day Correct Presence (km^2)"),
-            (present_day_correct_absence_km2, "Present Day Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_present_day_detail_rankings.csv"
-    )
-
     # Output and save complete scv table with all the parameters
-    make_validation_table(
-            final_ranked_list,
+    # make_validation_table(
+    #         final_ranked_list,
+    #
+    #         # Area Difference
+    #         #TODO: add validation area here
+    #
+    #         # Confusion matrix LGM:
+    #         (lgm_scores, "LGM Confusion Matrix (%) Score"),
+    #         (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
+    #         (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+    #         (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
+    #         (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
+    #
+    #         csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
+    # )
 
-            # Area Difference
-            (averaged_area_difference,"Simple Area Difference (mean km^2 LGM/Present)"),
-            #TODO: add validation area here
-
-            # Confusion matrix LGM:
-            (lgm_scores, "LGM Confusion Matrix (%) Score"),
-            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
-            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
-            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
-            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-            #Confusion matrix Present Day:
-            (present_day_scores, "Present Day Confusion Matrix (%) Score"),
-            (present_day_overestimation_km2,"Present Day Overestimation (km^2)"),
-            (present_day_underestiation_km2,"Present Day Underestimation (km^2)"),
-            (present_day_correct_presence_km2,"Present Day Correct Presence (km^2)"),
-            (present_day_correct_absence_km2,"Present Day Correct Absence (km^2)"),
-            #Confusion Matrix combinded score:
-            (averaged_confusion_matrix_score,"Mean Confusion Matrix (% score LGM & Present)"),
-
-            #Volume details
-            (volume_differences,"Volume Difference (km^3)"),
-            (simulation_volumes, "Simulated Volume (km^3)"),
-            (validation_dict, "Validation Volume (km^3)"),
-
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
-    )
-
-def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step):
+def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step, last_simulation_number):
     local_lgm_year_per_calibration_simulation = {}
 
     #Loop through the 27 calibration simulations and get a max extent year for each
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, last_simulation_number+1):
         simulation_number = str(simulation_index)
 
         lgm_range_areas = {}
@@ -406,7 +379,7 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
         local_lgm_year_per_calibration_simulation[simulation_number] = [lgm_year, max_area]
     return local_lgm_year_per_calibration_simulation
 
-def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs):
+def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, last_simulation_number):
     area_differences = {}
     validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
 
@@ -414,7 +387,7 @@ def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_c
     print(f"Validation area {validation_area} km^2")
 
     # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, last_simulation_number+1):
         simulation_number = str(simulation_index)
 
         local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
@@ -425,7 +398,7 @@ def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_c
 
     return area_differences
 
-def validate_area_difference_at_present(present_day_filename, validation_data, utm_crs):
+def validate_area_difference_at_present(present_day_filename, validation_data, utm_crs, last_simulation_number):
     area_differences = {}
     validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
 
@@ -433,7 +406,7 @@ def validate_area_difference_at_present(present_day_filename, validation_data, u
     print(f"Validation area {validation_area} km^2")
 
     # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1,  last_simulation_number+1):
         simulation_number = str(simulation_index)
 
         simulation_extent = load_spesific_calibration_simulation(simulation_number, present_day_filename)
@@ -446,7 +419,7 @@ def validate_area_difference_at_present(present_day_filename, validation_data, u
     return area_differences
 
 
-def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs):
+def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -465,7 +438,7 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
     print("Performing confusion matrix validation...")
 
 
-    for simulation_index in range(1,28):
+    for simulation_index in range(1,last_simulation_number+1):
         simulation_number = str(simulation_index)
 
 
@@ -510,7 +483,7 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
 
 
 
-def validate_confusion_matrix_at_present(present_day_filename, validation_shape, bounding_box, utm_crs):
+def validate_confusion_matrix_at_present(present_day_filename, validation_shape, bounding_box, utm_crs, last_simulation_number):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -529,7 +502,7 @@ def validate_confusion_matrix_at_present(present_day_filename, validation_shape,
     print("Performing confusion matrix validation...")
 
 
-    for simulation_index in range(1,28):
+    for simulation_index in range(1, last_simulation_number+1):
         simulation_number = str(simulation_index)
         simulation_shape = load_spesific_calibration_simulation(simulation_number, present_day_filename).to_crs(utm_crs)
         simulation_union = simulation_shape.geometry.union_all()
@@ -567,7 +540,7 @@ def validate_confusion_matrix_at_present(present_day_filename, validation_shape,
 
     return simulation_scores, correct_presence_km2, overestimation_km2, underestimation_km2, correct_absence_km2
 
-def validate_volume_difference():
+def validate_volume_difference(last_simulation_number):
     volume_differences = {}
     simulation_volume = {}
 
@@ -577,7 +550,7 @@ def validate_volume_difference():
     print("Performing volume difference validation...")
     print(f"Validation volume (present day): {validation_volume}")
 
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, last_simulation_number+1):
         simulation_number = str(simulation_index)
         
         # get volume of ice in simulation
@@ -609,7 +582,7 @@ def find_last_glacial_maxima_area(simulation_number, utm_crs, start_lgm_range, e
     return max_area, lgm_year
 
 def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str], 
-                          csv_filename: str = "full_validation_results.csv"):
+                          csv_filename: str = "full_validation_results.csv", format_columns: List[int] = None):
     """
     Create a table from arbitrary number of dictionaries and a ranking list.
     
@@ -641,15 +614,23 @@ def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str],
         rows.append(row)
     
     # Print table to terminal
-    print_table_to_terminal(headers, rows)
+    print_table_to_terminal(headers, rows, format_columns)
     
     # Save to CSV
     save_table_to_csv(headers, rows, csv_filename)
     
     print(f"\nTable saved to '{csv_filename}'")
 
-def print_table_to_terminal(headers: List[str], rows: List[List[str]]):
-    """Print a formatted table to terminal."""
+def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_columns: List[int] = None):
+    """
+    Print a formatted table to terminal.
+    
+    Args:
+        headers: Column headers
+        rows: Data rows
+        format_columns: List of column indices to format as floats (0-based). 
+                       None means format all columns.
+    """
     
     # Calculate column widths
     all_rows = [headers] + rows
@@ -659,7 +640,7 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]]):
         col_widths.append(max_width)
     
     # Create separator line
-    separator = "+" + "+".join("-" * (width + 2) for width in col_widths) + "+"
+    separator = "|" + "|".join("-" * (width + 2) for width in col_widths) + "|"
     
     # Print table
     print("\n" + separator)
@@ -675,7 +656,15 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]]):
     for row in rows:
         data_row = "|"
         for i, cell in enumerate(row):
-            data_row += f" {cell:<{col_widths[i]}} |"
+            # Only format if this column is in format_columns
+            if format_columns and i in format_columns:
+                try:
+                    formatted_cell = f"{float(cell):.1f}"
+                except (ValueError, TypeError):
+                    formatted_cell = cell
+            else:
+                formatted_cell = cell
+            data_row += f" {formatted_cell:<{col_widths[i]}} |"        
         print(data_row)
     
     print(separator)

@@ -179,7 +179,8 @@ def main():
             (averaged_area_difference,"Area Difference (mean km^2 LGM & Present)"),
             (averaged_confusion_matrix_score,"Confusion Matrix (mean % score LGM/Present)"),
             (volume_differences,"Volume Difference (km^3)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv",
+            format_columns=[1,3]
     )
     # Output and print summary validationtable for percentages
     make_validation_table(
@@ -190,7 +191,8 @@ def main():
             (percentage_area_diff_present_day, "Area diff present day (%)"),
             (validation_area_lgm_dict, "Validation Area LGM (km^2)"),
             (local_LGMs, "LGM simulated areas [year, km^2]"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_percentage_rankings.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_percentage_rankings.csv",
+            format_columns=[1,2,3,4,5]
     )
     # Output and print a volume summary
     make_validation_table(
@@ -199,7 +201,8 @@ def main():
             (volume_differences, "Volume Difference (km^3)"),
             (simulation_volumes, "Simulated Volume (km^3)"),
             (validation_dict, "Validation Volume (km^3)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_volume_rankings.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_volume_rankings.csv",
+            format_columns=[2,3,4]
     )
 
     # Output and print LGM details
@@ -210,7 +213,8 @@ def main():
             (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
             (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
             (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv",
+            format_columns=[2,3,4,5]
     )
     
     # Output and print present day details
@@ -221,7 +225,8 @@ def main():
             (present_day_underestiation_km2, "Present Day Underestimation (km^2)"),
             (present_day_correct_presence_km2, "Present Day Correct Presence (km^2)"),
             (present_day_correct_absence_km2, "Present Day Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_present_day_detail_rankings.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_present_day_detail_rankings.csv",
+            format_columns=[2,3,4,5]
     )
 
     # Output and save complete scv table with all the parameters
@@ -252,7 +257,8 @@ def main():
             (simulation_volumes, "Simulated Volume (km^3)"),
             (validation_dict, "Validation Volume (km^3)"),
 
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv",
+            format_columns=[2,3,4,5,6,7,8,9,10,11,12,13,14,15]
     )
 
 
@@ -692,7 +698,7 @@ def find_last_glacial_maxima_area(simulation_number, utm_crs, start_lgm_range, e
     return max_area, lgm_year
 
 def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str], 
-                          csv_filename: str = "full_validation_results.csv"):
+                          csv_filename: str = "full_validation_results.csv", format_columns: List[int] = None):
     """
     Create a table from arbitrary number of dictionaries and a ranking list.
     
@@ -724,15 +730,23 @@ def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str],
         rows.append(row)
     
     # Print table to terminal
-    print_table_to_terminal(headers, rows)
+    print_table_to_terminal(headers, rows, format_columns)
     
     # Save to CSV
     save_table_to_csv(headers, rows, csv_filename)
     
     print(f"\nTable saved to '{csv_filename}'")
 
-def print_table_to_terminal(headers: List[str], rows: List[List[str]]):
-    """Print a formatted table to terminal."""
+def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_columns: List[int] = None):
+    """
+    Print a formatted table to terminal.
+    
+    Args:
+        headers: Column headers
+        rows: Data rows
+        format_columns: List of column indices to format as floats (0-based). 
+                       None means format all columns.
+    """
     
     # Calculate column widths
     all_rows = [headers] + rows
@@ -742,7 +756,7 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]]):
         col_widths.append(max_width)
     
     # Create separator line
-    separator = "+" + "+".join("-" * (width + 2) for width in col_widths) + "+"
+    separator = "|" + "|".join("-" * (width + 2) for width in col_widths) + "|"
     
     # Print table
     print("\n" + separator)
@@ -758,7 +772,15 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]]):
     for row in rows:
         data_row = "|"
         for i, cell in enumerate(row):
-            data_row += f" {cell:<{col_widths[i]}} |"
+            # Only format if this column is in format_columns
+            if format_columns and i in format_columns:
+                try:
+                    formatted_cell = f"{float(cell):.1f}"
+                except (ValueError, TypeError):
+                    formatted_cell = cell
+            else:
+                formatted_cell = cell
+            data_row += f" {formatted_cell:<{col_widths[i]}} |"        
         print(data_row)
     
     print(separator)
