@@ -191,6 +191,24 @@ def combine_weighted_score_dicts(scores_dict1, scores_dict2, weight1=1/2, weight
     
     return combined_scores
 
+def combine_weighted_score_3dicts(scores_dict1, scores_dict2, scores_dict3, weight1=1/3, weight2=1/3, weight3=1/3):
+    """
+    Combine three score dictionaries by weigth.
+    Returns a new dictionary with new scores.
+    """
+    # Get all unique simulation numbers
+    all_simulations = set(scores_dict1.keys()) | set(scores_dict2.keys()) | set(scores_dict3.keys())
+    
+    # Calculate average scores
+    combined_scores = {}
+    for sim in all_simulations:
+        score1 = scores_dict1.get(sim, 0)  # Use 0 if simulation missing
+        score2 = scores_dict2.get(sim, 0)  # Use 0 if simulation missing
+        score3 = scores_dict3.get(sim, 0)  # Use 0 if simulation missing
+        combined_scores[sim] = (score1 * weight1) + (score2 * weight2) + (score3 * weight3) 
+    
+    return combined_scores
+
 def combine_weighted_three(list1, list2, list3, weight1=1/3, weight2=1/3, weight3=1/3):
     # Create rank dictionaries
     rank1 = {item: i for i, item in enumerate(list1)}
@@ -261,7 +279,7 @@ def main():
     local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
 
     # Get the dictionary of local LGM year step and max extent area
-    print("Calibration Ensemble LGM area analysis:")
+    print("Calibration Ensemble LGM area-year analysis:")
     local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP, LAST_SIMULATION_NUMBER)
     print(local_LGMs)
 
@@ -275,22 +293,18 @@ def main():
     validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
     percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in list_area_difference_lgm.items()}
 
-
-    print("LGM Area difference Rankings:")
-    print(list_area_difference_lgm)
-
     # Validate method 2: Confusion Matrix 
-    print("\nNext method:\n")
     lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
 
-    print("LGM Confusion Matrix Rankings:")
-    print(lgm_scores)
+    # Developtment test (sum of overestimation_km2 and underestimation_km2)
+    sum_of_over_under = {k: lgm_overestimation_km2[k] + lgm_underestiation_km2[k] for k in lgm_underestiation_km2.keys()} 
 
-    # Get dictionary to print the validation area extent in the result table
+    # Validation method (~new~): Critical Success Index (SCI)
+    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
+    print(f"SCI: {critical_success_index}")
 
     # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
-    final_ranked_list = combine_weighted_score_dicts(list_area_difference_lgm, lgm_scores, weight1=0.5, weight2=0.5)
-
+    final_ranked_list = combine_weighted_score_3dicts(list_area_difference_lgm, lgm_scores, critical_success_index, weight1=0, weight2=1, weight3=0)
 
     print(f"Final ranked list: {final_ranked_list}")
 
@@ -333,28 +347,15 @@ def main():
     make_validation_table(
             final_ranked_list,
             (lgm_scores, "LGM Confusion Matrix (%) Score"),
+            (critical_success_index, "Critical Success Index (%)"),
             (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
             (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+            (sum_of_over_under, "Over/Under Sum (km^2)"),
             (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
             (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv"
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv",
+            format_columns=[3,4,5,6,7]
     )
-    # Output and save complete scv table with all the parameters
-    # make_validation_table(
-    #         final_ranked_list,
-    #
-    #         # Area Difference
-    #         #TODO: add validation area here
-    #
-    #         # Confusion matrix LGM:
-    #         (lgm_scores, "LGM Confusion Matrix (%) Score"),
-    #         (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
-    #         (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
-    #         (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
-    #         (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-    #
-    #         csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv"
-    # )
 
 def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step, last_simulation_number):
     local_lgm_year_per_calibration_simulation = {}
@@ -482,6 +483,55 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
     return simulation_scores, correct_presence_km2, overestimation_km2, underestimation_km2, correct_absence_km2
 
 
+def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number):
+    """
+    This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
+    """
+    simulation_scores = {}
+    correct_presence_km2 = {}
+    overestimation_km2 = {}
+    underestimation_km2 = {}
+    correct_absence_km2 = {}
+
+    validation_shape = validation_shape.to_crs(utm_crs)
+    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
+
+    bounding_box = bounding_box.to_crs(utm_crs)
+    bounding_box_union = bounding_box.union_all()
+
+    print("Performing critical success index validation...")
+
+
+    for simulation_index in range(1,last_simulation_number+1):
+        simulation_number = str(simulation_index)
+
+
+        local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
+        simulation_filename = convert_year_to_filename(local_lgm_year)
+
+        simulation_shape = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+        simulation_union = simulation_shape.geometry.union_all()
+
+        # Get intersect of simulation_shape and validation_shape 
+        correct_presence = simulation_union.intersection(validation_union) 
+        correct_presence = correct_presence.area / 1_000_000 # km^2
+        correct_presence_km2[simulation_number] = correct_presence
+
+        # Get simulation_shape - validation_shape
+        simulation_overestimate = simulation_union.difference(validation_union)
+        simulation_overestimate = simulation_overestimate.area / 1_000_000
+        overestimation_km2[simulation_number] = simulation_overestimate
+
+        # Get validation_shape - simulation_shape
+        simulation_underestimate = validation_union.difference(simulation_union) 
+        simulation_underestimate  = simulation_underestimate.area / 1_000_000
+        underestimation_km2[simulation_number] = simulation_underestimate
+
+        # Calculate the final score of the critical sucess index and add it to the dictionary
+        critical_success_index = correct_presence / (correct_presence + simulation_overestimate + simulation_underestimate)
+        simulation_scores[simulation_number] = critical_success_index
+
+    return simulation_scores
 
 def validate_confusion_matrix_at_present(present_day_filename, validation_shape, bounding_box, utm_crs, last_simulation_number):
     """
@@ -621,7 +671,7 @@ def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str],
     
     print(f"\nTable saved to '{csv_filename}'")
 
-def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_columns: List[int] = None):
+def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_columns: List[int] = None, max_header_width: int = 20):
     """
     Print a formatted table to terminal.
     
@@ -630,14 +680,50 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_co
         rows: Data rows
         format_columns: List of column indices to format as floats (0-based). 
                        None means format all columns.
+        max_header_width: Maximum width for header text before wrapping (default: 20)
     """
     
-    # Calculate column widths
-    all_rows = [headers] + rows
+    def wrap_text(text: str, max_width: int) -> List[str]:
+        """Wrap text into multiple lines if it exceeds max_width."""
+        if len(text) <= max_width:
+            return [text]
+        
+        words = text.split()
+        lines = []
+        current_line = []
+        current_length = 0
+        
+        for word in words:
+            word_length = len(word)
+            # +1 for space between words
+            needed_length = word_length if not current_line else current_length + 1 + word_length
+            
+            if needed_length <= max_width:
+                current_line.append(word)
+                current_length = needed_length
+            else:
+                if current_line:
+                    lines.append(' '.join(current_line))
+                current_line = [word]
+                current_length = word_length
+        
+        if current_line:
+            lines.append(' '.join(current_line))
+        
+        return lines
+    
+    # Wrap headers
+    wrapped_headers = [wrap_text(header, max_header_width) for header in headers]
+    max_header_lines = max(len(h) for h in wrapped_headers)
+    
+    # Calculate column widths (considering both headers and data)
     col_widths = []
     for col_idx in range(len(headers)):
-        max_width = max(len(row[col_idx]) for row in all_rows)
-        col_widths.append(max_width)
+        # Max width from wrapped header lines
+        header_width = max(len(line) for line in wrapped_headers[col_idx])
+        # Max width from data rows
+        data_width = max(len(row[col_idx]) for row in rows) if rows else 0
+        col_widths.append(max(header_width, data_width))
     
     # Create separator line
     separator = "|" + "|".join("-" * (width + 2) for width in col_widths) + "|"
@@ -645,11 +731,15 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_co
     # Print table
     print("\n" + separator)
     
-    # Print headers
-    header_row = "|"
-    for i, header in enumerate(headers):
-        header_row += f" {header:<{col_widths[i]}} |"
-    print(header_row)
+    # Print headers (with wrapping)
+    for line_idx in range(max_header_lines):
+        header_row = "|"
+        for col_idx, wrapped_header in enumerate(wrapped_headers):
+            # Get the line if it exists, otherwise use empty string
+            line_text = wrapped_header[line_idx] if line_idx < len(wrapped_header) else ""
+            header_row += f" {line_text:<{col_widths[col_idx]}} |"
+        print(header_row)
+    
     print(separator)
     
     # Print data rows
@@ -659,7 +749,7 @@ def print_table_to_terminal(headers: List[str], rows: List[List[str]], format_co
             # Only format if this column is in format_columns
             if format_columns and i in format_columns:
                 try:
-                    formatted_cell = f"{float(cell):.1f}"
+                    formatted_cell = f"{float(cell):.2f}"
                 except (ValueError, TypeError):
                     formatted_cell = cell
             else:

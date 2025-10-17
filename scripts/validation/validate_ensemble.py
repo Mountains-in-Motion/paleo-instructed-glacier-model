@@ -22,25 +22,26 @@ from pyproj import CRS
 # CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
  
-# OUTPUT_NAME="east_african_rift"
-# VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
-# CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
+OUTPUT_NAME="east_african_rift"
+VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
+CURRENT_ENSEMBLE_NAME="east_african_rift_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
-OUTPUT_NAME="caucasus"
-VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-CURRENT_ENSEMBLE_NAME="caucasus_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="caucasus"
+# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+# CURRENT_ENSEMBLE_NAME="caucasus_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
 
 
 #Set input folder base
 # CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
-CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_full_calibration/"
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_full_calibration/"
+CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 
 
 # Specify if the results are linked or not (just the folder name):
-RESULT_LINK_FOLDER="/result_links/"
+# RESULT_LINK_FOLDER="/result_links/"
 RESULT_LINK_FOLDER="/results/"
 
 # Specify the local LGM time range 
@@ -92,13 +93,15 @@ def main():
     # ---- Run validation methods to get indevidual ranked lists
     print("\nStarting Validation...\n")
     
-    # Validate method 1: Area Difference 
-    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
-    list_area_difference_present_day = validate_area_difference_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
+    ########################################### 
+    ###  Validate method 1: Area Difference ### 
+    ########################################### 
 
-    combined_area_difference = combine_by_average_value(list_area_difference_lgm, list_area_difference_present_day, reverse_order=False)
-    averaged_area_difference = average_score_dicts(list_area_difference_lgm, list_area_difference_present_day)
-    #TODO: don't average this it makes no sense i think
+    print("Area difference at LGM:")
+    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
+
+    print("\nArea difference at Present Day:")
+    list_area_difference_present_day = validate_area_difference_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs)
 
     # Get validation area sum #TODO: don't do this inside the function later
     validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
@@ -111,43 +114,32 @@ def main():
     percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in list_area_difference_lgm.items()}
     percentage_area_diff_present_day = {key: value / validation_area_present_day * 100 for key, value in list_area_difference_present_day.items()}
 
-    print("Combinded area difference Rankings:")
-    print(combined_area_difference) 
+    ########################################### 
+    ### Validate method 2: Confusion Matrix ###
+    ########################################### 
 
-    print("\nAveraged_area_difference:")
-    print(averaged_area_difference)
-
-    # Validate method 2: Confusion Matrix 
     print("\nNext method:\n")
     lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
     present_day_scores, present_day_correct_presence_km2, present_day_overestimation_km2, present_day_underestiation_km2, present_day_correct_absence_km2 = validate_confusion_matrix_at_present(present_day_filename, validation_present_day, bounding_box, local_mountain_range_utm_crs) 
-    combined_confusion_matrix_score = combine_by_average_value(lgm_scores, present_day_scores, reverse_order=True)
-    averaged_confusion_matrix_score = average_score_dicts(lgm_scores, present_day_scores)
 
-    print("Combinded Confusion Matrix Rankings:")
-    print(combined_confusion_matrix_score)
+    ########################################### 
+    ### Validate method 3: Volume           ###
+    ########################################### 
 
-    # Validate method 3: Volume   
     print("\nNext method:\n")
     simulation_volumes, volume_differences = validate_volume_difference()
     volume_differences_list = combine_by_average_value(volume_differences, volume_differences, reverse_order=False)
 
-    print("Volume Difference Rankings:")
-    print(volume_differences)
-
     # Get dictionary to print the validtion volume in the result table
     validation_volume_value = get_mountain_range_validation_volume()
     validation_dict = {str(i): validation_volume_value for i in range(1, 28)}
-    print(validation_dict)
 
+    ########################################### 
+    ### Combine all rankings to one list    ###
+    ########################################### 
+    final_ranked_list = combine_ranked_lists(list_area_difference_lgm, list_area_difference_present_day, lgm_scores, present_day_scores, volume_differences_list)
+    print(f"\nFinal ranked list: {final_ranked_list}")
 
-    # Get dictionary to print the validation area extent in the result table
-
-    # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
-    # final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list, weight1=0.33, weight2=0.33, weight3=0.33)
-    final_ranked_list = combine_weighted_three(combined_area_difference, combined_confusion_matrix_score, volume_differences_list)
-
-    print(f"Final ranked list: {final_ranked_list}")
 
     # Make calibration paramters list 
     calibration_lgm_precipitations = {} 
@@ -163,7 +155,12 @@ def main():
         calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
         calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
 
-    # Output and print ranked list table with the calibration paramters listed
+
+    ########################################
+    ### Print and Output ranking tables  ###
+    ########################################
+
+    # RANK and CALIBRATION PARAMETERS
     make_validation_table(
             final_ranked_list,
             (calibration_lgm_precipitations, "LGM Precipitation Adjust"),
@@ -176,11 +173,13 @@ def main():
     # Output and print summary validation table
     make_validation_table(
             final_ranked_list,
-            (averaged_area_difference,"Area Difference (mean km^2 LGM & Present)"),
-            (averaged_confusion_matrix_score,"Confusion Matrix (mean % score LGM/Present)"),
+            (list_area_difference_lgm,"Area Difference LGM (km^2)"),
+            (list_area_difference_present_day,"Area Difference Present Day (km^2)"),
+            (lgm_scores,"Confusion Matrix LGM (%)"),
+            (present_day_scores,"Confusion Matrix Present Day (%)"),
             (volume_differences,"Volume Difference (km^3)"),
             csv_filename=save_directory + "/" + OUTPUT_NAME + "_summary_rankings.csv",
-            format_columns=[1,3]
+            format_columns=[1,2,5]
     )
     # Output and print summary validationtable for percentages
     make_validation_table(
@@ -197,7 +196,6 @@ def main():
     # Output and print a volume summary
     make_validation_table(
             final_ranked_list,
-            (averaged_confusion_matrix_score, "Confusion Matrix (mean % score LGM/Present)"),
             (volume_differences, "Volume Difference (km^3)"),
             (simulation_volumes, "Simulated Volume (km^3)"),
             (validation_dict, "Validation Volume (km^3)"),
@@ -234,8 +232,11 @@ def main():
             final_ranked_list,
 
             # Area Difference
-            (averaged_area_difference,"Simple Area Difference (mean km^2 LGM/Present)"),
+            (list_area_difference_lgm,"Simple Area Difference LGM (km^2)"),
+            (list_area_difference_present_day,"Simple Area Difference Present Day (km^2)"),
             #TODO: add validation area here
+            (validation_area_lgm_dict, "Validation area LGM"),
+            (validation_area_present_day_dict, "Validation Area Present Dkay"),
 
             # Confusion matrix LGM:
             (lgm_scores, "LGM Confusion Matrix (%) Score"),
@@ -249,8 +250,6 @@ def main():
             (present_day_underestiation_km2,"Present Day Underestimation (km^2)"),
             (present_day_correct_presence_km2,"Present Day Correct Presence (km^2)"),
             (present_day_correct_absence_km2,"Present Day Correct Absence (km^2)"),
-            #Confusion Matrix combinded score:
-            (averaged_confusion_matrix_score,"Mean Confusion Matrix (% score LGM & Present)"),
 
             #Volume details
             (volume_differences,"Volume Difference (km^3)"),
@@ -258,7 +257,7 @@ def main():
             (validation_dict, "Validation Volume (km^3)"),
 
             csv_filename=save_directory + "/" + OUTPUT_NAME + "_complete_validation.csv",
-            format_columns=[2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+            format_columns=[1,2,3,4,6,7,8,9,11,12,13,14,15,16,17]
     )
 
 
@@ -328,6 +327,58 @@ def convert_year_to_filename(year):
     with_leading_zeros = ("{:05d}".format(time_step))
     time_step_format_new_name = "ICE" + with_leading_zeros
     return time_step_format_new_name
+
+def combine_ranked_lists(*lists, weights=None):
+    """
+    Combines multiple ranked lists into a single ranked list using weighted averaging.
+    
+    Args:
+        *lists: Variable number of ranked lists. Each list contains items in order
+                from highest rank (position 0) to lowest rank (last position).
+        weights: Optional list of weights for each input list. If None, all lists
+                 are weighted equally. Weights will be normalized to sum to 1.
+    
+    Returns:
+        A list of items sorted by their combined weighted rank (best to worst).
+    
+    Example:
+        >>> list1 = ['3', '2', '12', '1']
+        >>> list2 = ['2', '3', '1', '12']
+        >>> combine_ranked_lists(list1, list2)
+        ['2', '3', '1', '12']
+        >>> combine_ranked_lists(list1, list2, weights=[0.7, 0.3])
+        ['3', '2', '1', '12']
+    """
+    if not lists:
+        return []
+    
+    num_lists = len(lists)
+    
+    # Set default weights if not provided
+    if weights is None:
+        weights = [1.0 / num_lists] * num_lists
+    else:
+        if len(weights) != num_lists:
+            raise ValueError(f"Number of weights ({len(weights)}) must match number of lists ({num_lists})")
+        # Normalize weights to sum to 1
+        total_weight = sum(weights)
+        weights = [w / total_weight for w in weights]
+    
+    # Calculate weighted average rank for each item
+    item_scores = {}
+    
+    for list_idx, ranked_list in enumerate(lists):
+        weight = weights[list_idx]
+        for rank, item in enumerate(ranked_list):
+            # rank 0 is best, so lower numbers are better
+            if item not in item_scores:
+                item_scores[item] = 0
+            item_scores[item] += rank * weight
+    
+    # Sort items by their weighted average rank (lower is better)
+    sorted_items = sorted(item_scores.items(), key=lambda x: x[1])
+    
+    return [item for item, score in sorted_items]
 
 def combine_by_average_rank(list1, list2):
     # Create rank dictionaries
