@@ -11,6 +11,7 @@ import pandas as pd
 import json
 import csv
 import os
+from os.path import exists
 from typing import Dict, List, Tuple, Any
 from pyproj import CRS
 
@@ -22,44 +23,175 @@ from pyproj import CRS
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
 # CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
  
 # OUTPUT_NAME="east_african_rift"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
 # CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
-OUTPUT_NAME="caucasus_pre_calibration_test"
-VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="caucasus_pre_calibration_test"
+# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="caucasus_pre_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_pre_calibration_test/"
 
-#TODO: change this? not sure what this shoulc pint to
-CURRENT_ENSEMBLE_NAME="caucasus_pre_calibration" # the folder name used in the `igm_run/` directory 
+# OUTPUT_NAME="north_america_sierra_nevada_pre_calibration"
+# VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_pre_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_pre_calibration/"
+# RESULT_LINK_FOLDER="/results/"
 
-#Set input folder base
-# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/"
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
-CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_pre_calibration_test/"
-LAST_SIMULATION_NUMBER=9 #Default will be 27
+# OUTPUT_NAME="northern_andes_ecuadorian_cordilleras_pre_calibration"
+# VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ecuadorian_cordilleras/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ecuadorian_cordilleras_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="northern_andes_ecuadorian_cordilleras_pre_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras/"
+# RESULT_LINK_FOLDER="/results/"
+
+
+OUTPUT_NAME="northern_andes_ws_pre_cal2"
+VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ws_cordilleras/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
+CURRENT_ENSEMBLE_NAME="northern_andes_ws_cordillera_pre_calibration" # the folder name used in the `igm_run/` directory 
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ws_cordillera_pre_calibration_2/"
+RESULT_LINK_FOLDER="/results/"
+
+
+LAST_SIMULATION_NUMBER=6 #Default will be 27
 
 
 # Specify if the results are linked or not (just the folder name):
 # RESULT_LINK_FOLDER="/result_links/"
-RESULT_LINK_FOLDER="/results/"
 
 # Specify the local LGM time range 
-LOCAL_LGM_RANGE_START = -29000
-LOCAL_LGM_RANGE_END = -24000
+LOCAL_LGM_RANGE_START = -34000
+LOCAL_LGM_RANGE_END = -26000
 LGM_RANGE_TIMESTEP = 1000
 
 # Keep these as is:
 LGM_VALIDATION_PATH = VALIDATION_BASE_PATH + "lgm_validation.shp"
 
 
-# This method loads a specific shapefile from a linked directory (default paleo IGM result saving directory)
+def main():
+    """
+    This script takes data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
+
+    """
+    current_directory = os.getcwd()
+    local_save_directory = OUTPUT_NAME + '_rankings'
+    save_directory = os.path.join(current_directory, local_save_directory)    
+    if not os.path.exists(save_directory):
+        os.makedirs(save_directory)
+  
+    # ---- Loading validation data 
+    # load files from calibration ensemble
+    bounding_box = gpd.read_file(BOUNDING_BOX_PATH)
+    validation_lgm = gpd.read_file(LGM_VALIDATION_PATH)
+
+    # Get the UTM projection of the validation data and the 
+    local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
+
+    # Get the dictionary of local LGM year step and max extent area
+    print("Calibration Ensemble LGM area-year analysis:")
+    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP, LAST_SIMULATION_NUMBER)
+    print(local_LGMs)
+
+    # ---- Run validation methods to get indevidual ranked lists
+    
+    # Validate method 1: Area Difference 
+
+    # Get dictionary to print the validtion area in the result table
+    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER)
+    lgm_area_difference_rank = dict_to_ranked_list(lgm_area_difference_values, reverse=False) #Lower value is better
+
+    validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
+    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
+    percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in lgm_area_difference_values.items()}
+
+    # Validate method 2: Confusion Matrix 
+    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
+
+    lgm_confusion_matrix_rank = dict_to_ranked_list(lgm_scores)
+
+    # Developtment test (sum of overestimation_km2 and underestimation_km2)
+    sum_of_over_under = {k: lgm_overestimation_km2[k] + lgm_underestiation_km2[k] for k in lgm_underestiation_km2.keys()} 
+
+    # Validation method (~new~): Critical Success Index (SCI)
+    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
+    print(f"SCI: {critical_success_index}")
+    lgm_csi_rank = dict_to_ranked_list(critical_success_index)
+
+
+    final_ranked_list = combine_ranked_lists(lgm_area_difference_rank, lgm_confusion_matrix_rank, lgm_csi_rank, weights=[0,1/2,1/2])
+
+    print(f"Final ranked list: {final_ranked_list}")
+
+    # Make calibration paramters list 
+    calibration_lgm_precipitations = {} 
+    calibration_sliding_factors =  {}
+    calibration_smb_melt_factors = {}
+    calibration_polar_amplification_adjustments = {}
+
+    for simulation_number in final_ranked_list:  
+        calibration_parameters = get_calibration_simulation_parameters(simulation_number)
+
+        calibration_lgm_precipitations[simulation_number] = calibration_parameters[0]
+        calibration_sliding_factors[simulation_number] = calibration_parameters[1]
+        calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
+        calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
+
+    # Output and print ranked list table with the calibration paramters listed
+    make_validation_table(
+            final_ranked_list,
+            (calibration_lgm_precipitations, "LGM Precipitation Adjust"),
+            (calibration_sliding_factors, "Sliding Factor"),
+            (calibration_smb_melt_factors, "SMB Melt Factor"),
+            (calibration_polar_amplification_adjustments, "PAF"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_calibration_parameters_ranked.csv"
+    )
+
+    # Output and print LGM details
+    make_validation_table(
+            final_ranked_list,
+            (lgm_area_difference_values, "Area Difference"),
+            (percentage_area_diff_lgm, "Area Diff (%)"),
+            (validation_area_lgm_dict, "Validation Area (km^2)"),
+            (local_LGMs, "[LGM year, Simulated Area (km2)]"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_area_rankings.csv",
+            format_columns=[1,2,3]
+    )
+    
+    # Output and print LGM extent details
+    make_validation_table(
+            final_ranked_list,
+            (lgm_scores, "LGM Confusion Matrix (%) Score"),
+            (critical_success_index, "Critical Success Index (%)"),
+            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
+            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
+            (sum_of_over_under, "Over/Under Sum (km^2)"),
+            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
+            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
+            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv",
+            format_columns=[3,4,5,6,7]
+    )
+
+
+
 def load_spesific_calibration_simulation(calibration_number, lgm_time_filename):
-    # calibration number must be converted to two digit string (e.g. "08")
+    """
+    This method loads a specific shapefile from a linked directory (default paleo IGM result saving directory)
+    """
     ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    return gpd.read_file(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp')
+    return gpd.read_file(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
+
+def check_exist_spesific_calibration_simulation(calibration_number, lgm_time_filename):
+    """
+    Check if spesific shapefile exists (default paleo IGM result saving directory)
+    """
+    ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
+    return exists(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
 
 def get_calibration_simulation_parameters(calibration_number):
     """
@@ -121,113 +253,6 @@ def convert_year_to_filename(year):
     time_step_format_new_name = "ICE" + with_leading_zeros
     return time_step_format_new_name
 
-def combine_by_average_rank(list1, list2):
-    # Create rank dictionaries
-    rank1 = {item: i for i, item in enumerate(list1)}
-    rank2 = {item: i for i, item in enumerate(list2)}
-    
-    # Get all unique items
-    all_items = set(list1 + list2)
-    
-    # Calculate average ranks (handle missing items)
-    combined = {}
-    for item in all_items:
-        r1 = rank1.get(item, len(list1))  # Use worst rank if not present
-        r2 = rank2.get(item, len(list2))
-        combined[item] = (r1 + r2) / 2
-    
-    # Sort by average rank
-    return sorted(combined.keys(), key=combined.get)
-
-def combine_by_average_value(scores_dict1, scores_dict2, reverse_order=True):
-    """
-    Combine two score dictionaries by averaging their values.
-    Returns a sorted list from best (highest) to worst (lowest) average score.
-    """
-    # Get all unique simulation numbers
-    all_simulations = set(scores_dict1.keys()) | set(scores_dict2.keys())
-    
-    # Calculate average scores
-    combined_scores = {}
-    for sim in all_simulations:
-        score1 = scores_dict1.get(sim, 0)  # Use 0 if simulation missing
-        score2 = scores_dict2.get(sim, 0)  # Use 0 if simulation missing
-        combined_scores[sim] = (score1 + score2) / 2
-    
-    # Sort by average score (highest first)
-    return sorted(combined_scores.keys(), key=combined_scores.get, reverse=reverse_order)
-
-def average_score_dicts(scores_dict1, scores_dict2):
-    """
-    Combine two score dictionaries by averaging their values.
-    Returns a new dictionary with averaged scores.
-    """
-    # Get all unique simulation numbers
-    all_simulations = set(scores_dict1.keys()) | set(scores_dict2.keys())
-    
-    # Calculate average scores
-    combined_scores = {}
-    for sim in all_simulations:
-        score1 = scores_dict1.get(sim, 0)  # Use 0 if simulation missing
-        score2 = scores_dict2.get(sim, 0)  # Use 0 if simulation missing
-        combined_scores[sim] = (score1 + score2) / 2
-    
-    return combined_scores
-
-def combine_weighted_score_dicts(scores_dict1, scores_dict2, weight1=1/2, weight2=1/2):
-    """
-    Combine two score dictionaries by weigth.
-    Returns a new dictionary with new scores.
-    """
-    # Get all unique simulation numbers
-    all_simulations = set(scores_dict1.keys()) | set(scores_dict2.keys())
-    
-    # Calculate average scores
-    combined_scores = {}
-    for sim in all_simulations:
-        score1 = scores_dict1.get(sim, 0)  # Use 0 if simulation missing
-        score2 = scores_dict2.get(sim, 0)  # Use 0 if simulation missing
-        combined_scores[sim] = (score1 * weight1) + (score2 * weight2)  
-    
-    return combined_scores
-
-def combine_weighted_score_3dicts(scores_dict1, scores_dict2, scores_dict3, weight1=1/3, weight2=1/3, weight3=1/3):
-    """
-    Combine three score dictionaries by weigth.
-    Returns a new dictionary with new scores.
-    """
-    # Get all unique simulation numbers
-    all_simulations = set(scores_dict1.keys()) | set(scores_dict2.keys()) | set(scores_dict3.keys())
-    
-    # Calculate average scores
-    combined_scores = {}
-    for sim in all_simulations:
-        score1 = scores_dict1.get(sim, 0)  # Use 0 if simulation missing
-        score2 = scores_dict2.get(sim, 0)  # Use 0 if simulation missing
-        score3 = scores_dict3.get(sim, 0)  # Use 0 if simulation missing
-        combined_scores[sim] = (score1 * weight1) + (score2 * weight2) + (score3 * weight3) 
-    
-    return combined_scores
-
-def combine_weighted_three(list1, list2, list3, weight1=1/3, weight2=1/3, weight3=1/3):
-    # Create rank dictionaries
-    rank1 = {item: i for i, item in enumerate(list1)}
-    rank2 = {item: i for i, item in enumerate(list2)}
-    rank3 = {item: i for i, item in enumerate(list3)}
-    
-    # Get all unique items
-    all_items = set(list1 + list2 + list3)
-    
-    combined = {}
-    for item in all_items:
-        r1 = rank1.get(item, len(list1))  # Use worst rank if not present
-        r2 = rank2.get(item, len(list2))
-        r3 = rank3.get(item, len(list3))
-        combined[item] = weight1 * r1 + weight2 * r2 + weight3 * r3
-    
-    # Sort by weighted rank (lower is better)
-    return sorted(combined.keys(), key=combined.get)
-
 def get_utm_crs(geometry):
     """Get UTM zone from geometry bounds"""
     bounds = geometry.total_bounds  # This gives a single array [minx, miny, maxx, maxy]
@@ -240,122 +265,6 @@ def get_utm_crs(geometry):
     
     utm_crs = CRS.from_dict({'proj': 'utm', 'zone': utm_zone, 'datum': 'WGS84', 'south': hemisphere == 'south'})
     return utm_crs
-
-def print_ranking_table(lgm_scores, present_day_scores, higher_is_better=True):
-    # Create DataFrame with both LGM and Present Day scores
-    df = pd.DataFrame({
-        'Simulation': list(lgm_scores.keys()),
-        'LGM Accuracy': list(lgm_scores.values()),
-        'Present Day Accuracy': list(present_day_scores.values())
-    })
-
-    # Optional: Add a combined/average score column
-    df['Average Accuracy'] = (df['LGM Accuracy'] + df['Present Day Accuracy']) / 2
-
-    # Sort by combined score (best first)
-    df = df.sort_values('Average Accuracy', ascending=not higher_is_better)
-
-    # Format and display
-    df = df.round(4)  # Round to 4 decimal places
-    print(df.to_string(index=False))   
-
-def main():
-    """
-    This script takes data paths variables as constants and produces a ranked (wheighted) list of simulations in a calibration ensemble for Paleo IGM.
-
-    """
-    current_directory = os.getcwd()
-    local_save_directory = OUTPUT_NAME + '_rankings'
-    save_directory = os.path.join(current_directory, local_save_directory)    
-    if not os.path.exists(save_directory):
-        os.makedirs(save_directory)
-  
-    # ---- Loading validation data 
-    # load files from calibration ensemble
-    bounding_box = gpd.read_file(BOUNDING_BOX_PATH)
-    validation_lgm = gpd.read_file(LGM_VALIDATION_PATH)
-
-    # Get the UTM projection of the validation data and the 
-    local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
-
-    # Get the dictionary of local LGM year step and max extent area
-    print("Calibration Ensemble LGM area-year analysis:")
-    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP, LAST_SIMULATION_NUMBER)
-    print(local_LGMs)
-
-    # ---- Run validation methods to get indevidual ranked lists
-    
-    # Validate method 1: Area Difference 
-
-    # Get dictionary to print the validtion area in the result table
-    list_area_difference_lgm = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER)
-    validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
-    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
-    percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in list_area_difference_lgm.items()}
-
-    # Validate method 2: Confusion Matrix 
-    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
-
-    # Developtment test (sum of overestimation_km2 and underestimation_km2)
-    sum_of_over_under = {k: lgm_overestimation_km2[k] + lgm_underestiation_km2[k] for k in lgm_underestiation_km2.keys()} 
-
-    # Validation method (~new~): Critical Success Index (SCI)
-    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
-    print(f"SCI: {critical_success_index}")
-
-    # --- Calculate weighted ranked list (e.g. 0.2 area diff, 0.7 confusion matrix, 0.1 volume)
-    final_ranked_list = combine_weighted_score_3dicts(list_area_difference_lgm, lgm_scores, critical_success_index, weight1=0, weight2=1, weight3=0)
-
-    print(f"Final ranked list: {final_ranked_list}")
-
-    # Make calibration paramters list 
-    calibration_lgm_precipitations = {} 
-    calibration_sliding_factors =  {}
-    calibration_smb_melt_factors = {}
-    calibration_polar_amplification_adjustments = {}
-
-    for simulation_number in final_ranked_list:  
-        calibration_parameters = get_calibration_simulation_parameters(simulation_number)
-
-        calibration_lgm_precipitations[simulation_number] = calibration_parameters[0]
-        calibration_sliding_factors[simulation_number] = calibration_parameters[1]
-        calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
-        calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
-
-    # Output and print ranked list table with the calibration paramters listed
-    make_validation_table(
-            final_ranked_list,
-            (calibration_lgm_precipitations, "LGM Precipitation Adjust"),
-            (calibration_sliding_factors, "Sliding Factor"),
-            (calibration_smb_melt_factors, "SMB Melt Factor"),
-            (calibration_polar_amplification_adjustments, "PAF"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_calibration_parameters_ranked.csv"
-    )
-
-    # Output and print LGM details
-    make_validation_table(
-            final_ranked_list,
-            (list_area_difference_lgm, "Area Difference"),
-            (percentage_area_diff_lgm, "Area Diff (%)"),
-            (validation_area_lgm_dict, "Validation Area (km^2)"),
-            (local_LGMs, "[LGM year, Simulated Area (km2)]"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_area_rankings.csv",
-            format_columns=[1,2,3]
-    )
-    
-    # Output and print LGM extent details
-    make_validation_table(
-            final_ranked_list,
-            (lgm_scores, "LGM Confusion Matrix (%) Score"),
-            (critical_success_index, "Critical Success Index (%)"),
-            (lgm_overestimation_km2, "LGM Overestimation (km^2)"),
-            (lgm_underestiation_km2, "LGM Underestimation (km^2)"),
-            (sum_of_over_under, "Over/Under Sum (km^2)"),
-            (lgm_correct_presence_km2, "LGM Correct Presence (km^2)"),
-            (lgm_correct_absence_km2, "LGM Correct Absence (km^2)"),
-            csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv",
-            format_columns=[3,4,5,6,7]
-    )
 
 def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step, last_simulation_number):
     local_lgm_year_per_calibration_simulation = {}
@@ -395,26 +304,6 @@ def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_c
 
         # compare area to validation data
         area_difference = abs(local_lgm_area - validation_area)
-        area_differences[simulation_number] = area_difference
-
-    return area_differences
-
-def validate_area_difference_at_present(present_day_filename, validation_data, utm_crs, last_simulation_number):
-    area_differences = {}
-    validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
-
-    print("Performing area difference validation...")
-    print(f"Validation area {validation_area} km^2")
-
-    # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1,  last_simulation_number+1):
-        simulation_number = str(simulation_index)
-
-        simulation_extent = load_spesific_calibration_simulation(simulation_number, present_day_filename)
-        simulation_area = simulation_extent.to_crs(utm_crs).area_km2.sum() # km^2    
-
-        # compare area to validation data
-        area_difference = abs(simulation_area - validation_area)
         area_differences[simulation_number] = area_difference
 
     return area_differences
@@ -532,104 +421,6 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
         simulation_scores[simulation_number] = critical_success_index
 
     return simulation_scores
-
-def validate_confusion_matrix_at_present(present_day_filename, validation_shape, bounding_box, utm_crs, last_simulation_number):
-    """
-    This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
-    """
-    simulation_scores = {}
-    correct_presence_km2 = {}
-    overestimation_km2 = {}
-    underestimation_km2 = {}
-    correct_absence_km2 = {}
-
-    validation_shape = validation_shape.to_crs(utm_crs)
-    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
-
-    bounding_box = bounding_box.to_crs(utm_crs)
-    bounding_box_union = bounding_box.union_all()
-
-    print("Performing confusion matrix validation...")
-
-
-    for simulation_index in range(1, last_simulation_number+1):
-        simulation_number = str(simulation_index)
-        simulation_shape = load_spesific_calibration_simulation(simulation_number, present_day_filename).to_crs(utm_crs)
-        simulation_union = simulation_shape.geometry.union_all()
-
-        # Get intersect of simulation_shape and validation_shape 
-        correct_presence = simulation_union.intersection(validation_union) 
-        correct_presence = correct_presence.area / 1_000_000 # km^2
-        correct_presence_km2[simulation_number] = correct_presence
-
-        # Get simulation_shape - validation_shape
-        simulation_overestimate = simulation_union.difference(validation_union)
-        simulation_overestimate = simulation_overestimate.area / 1_000_000
-        overestimation_km2[simulation_number] = simulation_overestimate
-
-        # Get validation_shape - simulation_shape
-        simulation_underestimate = validation_union.difference(simulation_union) 
-        simulation_underestimate  = simulation_underestimate.area / 1_000_000
-        underestimation_km2[simulation_number] = simulation_underestimate
-
-        # Get the correct absence of ice by bounding box - uinion of validation and simulation
-        correct_absence = bounding_box_union.difference(simulation_union.union(validation_union))
-        correct_absence = correct_absence.area / 1_000_000
-        correct_absence_km2[simulation_number] = correct_absence
-
-        # Calculate the final score of the confusion matrix and add it to the dictionary
-        total_area = correct_presence + correct_absence + simulation_underestimate + simulation_overestimate
-        correct_area = correct_presence + correct_absence
-        accuracy_score = correct_area / total_area
-
-        # total_area = correct_presence + simulation_underestimate + simulation_overestimate
-        # correct_area = correct_presence
-        # accuracy_score = correct_area / total_area
-
-        simulation_scores[simulation_number] = accuracy_score
-
-    return simulation_scores, correct_presence_km2, overestimation_km2, underestimation_km2, correct_absence_km2
-
-def validate_volume_difference(last_simulation_number):
-    volume_differences = {}
-    simulation_volume = {}
-
-    #get to value in textfile in validation folder 
-    validation_volume = get_mountain_range_validation_volume()
-
-    print("Performing volume difference validation...")
-    print(f"Validation volume (present day): {validation_volume}")
-
-    for simulation_index in range(1, last_simulation_number+1):
-        simulation_number = str(simulation_index)
-        
-        # get volume of ice in simulation
-        simulated_volume_at_present = get_spesific_calibration_present_day_volume(simulation_number, year=2000)
-
-        volume_difference = abs(simulated_volume_at_present - validation_volume)
-        volume_differences[simulation_number] = volume_difference
-        simulation_volume[simulation_number] = simulated_volume_at_present
-
-    return simulation_volume, volume_differences
-
-def find_last_glacial_maxima_area(simulation_number, utm_crs, start_lgm_range, end_lgm_range, time_step):
-    """
-    Loops through the LGM range and compares the extent area (km^2), returning the year containing the max.
-    """
-    lgm_range_areas = {}
-
-    for lgm_year_step in range(start_lgm_range, end_lgm_range+1, time_step):
-        lgm_year_filename = convert_year_to_filename(lgm_year_step)
-        time_step_extent = load_spesific_calibration_simulation(simulation_number, lgm_year_filename)
-        time_step_area = time_step_extent.to_crs(utm_crs).area_km2.sum() # km^2    
-        lgm_range_areas[lgm_year_step] = time_step_area
-
-    lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
-    max_area = lgm_range_areas[lgm_year]
-
-    print(f"year: {lgm_year}, and area: {max_area}")
-
-    return max_area, lgm_year
 
 def make_validation_table(ranking: List, *dict_pairs: Tuple[Dict, str], 
                           csv_filename: str = "full_validation_results.csv", format_columns: List[int] = None):
@@ -765,6 +556,82 @@ def save_table_to_csv(headers: List[str], rows: List[List[str]], filename: str):
         writer = csv.writer(csvfile)
         writer.writerow(headers)
         writer.writerows(rows)
+
+
+def combine_ranked_lists(*lists, weights=None):
+    """
+    Combines multiple ranked lists into a single ranked list using weighted averaging.
+    
+    Args:
+        *lists: Variable number of ranked lists. Each list contains items in order
+                from highest rank (position 0) to lowest rank (last position).
+        weights: Optional list of weights for each input list. If None, all lists
+                 are weighted equally. Weights will be normalized to sum to 1.
+    
+    Returns:
+        A list of items sorted by their combined weighted rank (best to worst).
+    
+    Example:
+        >>> list1 = ['3', '2', '12', '1']
+        >>> list2 = ['2', '3', '1', '12']
+        >>> combine_ranked_lists(list1, list2)
+        ['2', '3', '1', '12']
+        >>> combine_ranked_lists(list1, list2, weights=[0.7, 0.3])
+        ['3', '2', '1', '12']
+    """
+    if not lists:
+        return []
+    
+    num_lists = len(lists)
+    
+    # Set default weights if not provided
+    if weights is None:
+        weights = [1.0 / num_lists] * num_lists
+    else:
+        if len(weights) != num_lists:
+            raise ValueError(f"Number of weights ({len(weights)}) must match number of lists ({num_lists})")
+        # Normalize weights to sum to 1
+        total_weight = sum(weights)
+        weights = [w / total_weight for w in weights]
+    
+    # Calculate weighted average rank for each item
+    item_scores = {}
+    
+    for list_idx, ranked_list in enumerate(lists):
+        weight = weights[list_idx]
+        for rank, item in enumerate(ranked_list):
+            # rank 0 is best, so lower numbers are better
+            if item not in item_scores:
+                item_scores[item] = 0
+            item_scores[item] += rank * weight
+    
+    # Sort items by their weighted average rank (lower is better)
+    sorted_items = sorted(item_scores.items(), key=lambda x: x[1])
+    
+    return [item for item, score in sorted_items]
+
+def dict_to_ranked_list(score_dict, reverse=True):
+    """
+    Convert a dictionary of scores into a ranked list of items.
+    
+    Args:
+        score_dict: Dictionary mapping item IDs to scores 
+                    (e.g., {'1': 0.995, '2': 0.998, '3': 0.992, ...})
+        reverse: If True, higher scores are better (rank first).
+                 If False, lower scores are better (rank first).
+    
+    Returns:
+        List of item IDs (as strings) in ranked order from best to worst.
+        
+    Example:
+        >>> scores = {'1': 0.95, '2': 0.98, '3': 0.92, '4': 0.99}
+        >>> dict_to_ranked_list(scores, reverse=True)
+        ['4', '2', '1', '3']  # Item '4' has highest score (0.99)
+    """
+    # Sort items by their scores
+    sorted_items = sorted(score_dict.items(), key=lambda x: x[1], reverse=reverse)
+    # Return just the item IDs in ranked order
+    return [item_id for item_id, score in sorted_items]
 
 if __name__ == "__main__":
     main()
