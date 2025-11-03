@@ -20,12 +20,12 @@ from pyproj import CRS
 
 # CHANGE THESE PER VALIDATION:
 
-# OUTPUT_NAME="sierra_nevada_2"
-# VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
-# CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_full_calibration" # the folder name used in the `igm_run/` directory 
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_full_calibration_2/"
-# RESULT_LINK_FOLDER="/results/"
+OUTPUT_NAME="sierra_nevada_2"
+VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
+CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_full_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_full_calibration_2/"
+RESULT_LINK_FOLDER="/results/"
 
 # OUTPUT_NAME="albertine_rift_ruwenzori"
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
@@ -49,12 +49,12 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 
 
-OUTPUT_NAME="northern_andes_ecuadorian_cordilleras"
-VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ecuadorian_cordilleras/"
-CURRENT_ENSEMBLE_NAME="northern_andes_ecuadorian_cordilleras_full_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras_full_calibration/"
-RESULT_LINK_FOLDER="/results/"
+# OUTPUT_NAME="northern_andes_ecuadorian_cordilleras"
+# VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ecuadorian_cordilleras/"
+# CURRENT_ENSEMBLE_NAME="northern_andes_ecuadorian_cordilleras_full_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras_full_calibration/"
+# RESULT_LINK_FOLDER="/results/"
 
 
 
@@ -210,7 +210,7 @@ def main():
                                              volume_difference_rank,
                                              lgm_csi_rank,
                                              present_day_csi_rank,
-                                             weights=[0, 0, 1/5, 1/5, 1/5, 1/5, 1/5])
+                                             weights=[0, 0, 1/2, 0, 0, 1/2, 0])
     
     print(f"\nFinal ranked list: {final_ranked_list}")
 
