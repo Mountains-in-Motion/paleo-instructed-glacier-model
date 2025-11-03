@@ -51,15 +51,24 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 
 
-OUTPUT_NAME="northern_andes_ws_pre_cal3"
-VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ws_cordilleras/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
-CURRENT_ENSEMBLE_NAME="west_central_cordilleras_pre_calibration" # the folder name used in the `igm_run/` directory 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/na_ws_pre_cal_2/west_central_cordilleras_pre_calibration_ensemble/"
+# OUTPUT_NAME="northern_andes_ws_pre_cal4"
+# VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ws_cordilleras/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="west_central_cordilleras_pre_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/na_ws_pre_cal_3/west_central_cordilleras_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER=6 #Default will be 27
+
+
+OUTPUT_NAME="santa_marta_precal"
+VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_santamarta/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_santa_marta_bb.shp" # full path to the bounding box
+CURRENT_ENSEMBLE_NAME="santa_marta_pre_calibration" # the folder name used in the `igm_run/` directory 
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/santa_marta_precal/santa_marta_pre_calibration_ensemble/"
 RESULT_LINK_FOLDER="/results/"
+LAST_SIMULATION_NUMBER=9 #Default will be 27
 
 
-LAST_SIMULATION_NUMBER=8 #Default will be 27
 
 
 # Specify if the results are linked or not (just the folder name):

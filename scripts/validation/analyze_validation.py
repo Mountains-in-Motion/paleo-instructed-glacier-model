@@ -59,16 +59,37 @@ def create_visualizations(df, output_dir):
     # Create rank column
     df['Rank'] = range(1, len(df) + 1)
     
-    # Define parameters
-    params = {
+    # Define all possible parameters
+    all_params = {
         'LGM Precipitation Adjust': 'Precipitation Adjustment',
         'Sliding Factor': 'Sliding Coefficient',
-        'SMB Melt Factor': 'Melt Factor'
+        'SMB Melt Factor': 'Melt Factor',
+        'PAF': 'PAF'
     }
     
-    # Create figure with subplots
-    fig, axes = plt.subplots(3, 3, figsize=(18, 14))
+    # Filter parameters that have at least 2 unique values
+    params = {}
+    for col, name in all_params.items():
+        if col in df.columns and len(df[col].unique()) >= 2:
+            params[col] = name
+    
+    print(f"\nAnalyzing {len(params)} parameters with sufficient variation:")
+    for col, name in params.items():
+        unique_count = len(df[col].unique())
+        print(f"  {name}: {unique_count} unique values")
+    
+    # Create figure with subplots based on number of parameters
+    n_params = len(params)
+    if n_params == 0:
+        print("No parameters have sufficient variation for analysis.")
+        return
+    
+    fig, axes = plt.subplots(n_params, 3, figsize=(18, max(14, n_params * 4)))
     fig.suptitle('Calibration Parameter Analysis', fontsize=16, fontweight='bold')
+    
+    # Handle case where there's only one parameter
+    if n_params == 1:
+        axes = axes.reshape(1, -1)
     
     for idx, (col, name) in enumerate(params.items()):
         
@@ -132,28 +153,73 @@ def create_interaction_heatmap(df, output_dir):
     
     df['Rank'] = range(1, len(df) + 1)
     
-    fig, axes = plt.subplots(1, 3, figsize=(20, 5))
+    # Define all possible parameters
+    all_params = {
+        'LGM Precipitation Adjust': 'Precipitation Adjustment',
+        'Sliding Factor': 'Sliding Coefficient',
+        'SMB Melt Factor': 'Melt Factor',
+        'PAF': 'PAF'
+    }
+    
+    # Filter parameters that have at least 2 unique values
+    valid_params = []
+    for col, name in all_params.items():
+        if col in df.columns and len(df[col].unique()) >= 2:
+            valid_params.append((col, name))
+    
+    if len(valid_params) < 2:
+        print("Not enough parameters with sufficient variation for interaction analysis.")
+        return
+    
+    # Generate all possible pairwise interactions
+    interactions = []
+    for i in range(len(valid_params)):
+        for j in range(i + 1, len(valid_params)):
+            param1_col, param1_name = valid_params[i]
+            param2_col, param2_name = valid_params[j]
+            interactions.append((param1_col, param2_col, param1_name, param2_name))
+    
+    n_interactions = len(interactions)
+    cols = min(3, n_interactions)
+    rows = (n_interactions + cols - 1) // cols
+    
+    fig, axes = plt.subplots(rows, cols, figsize=(7 * cols, 5 * rows))
     fig.suptitle('Parameter Interaction Analysis (Average Rank)', fontsize=14, fontweight='bold')
     
-    # Define interactions with full names for display
-    interactions = [
-        ('LGM Precipitation Adjust', 'Sliding Factor', 'Precipitation Adjustment', 'Sliding Coefficient'),
-        ('LGM Precipitation Adjust', 'SMB Melt Factor', 'Precipitation Adjustment', 'Melt Factor'),
-        ('Sliding Factor', 'SMB Melt Factor', 'Sliding Coefficient', 'Melt Factor')
-    ]
+    # Handle case where there's only one interaction
+    if n_interactions == 1:
+        axes = [axes]
     
     for idx, (param1_col, param2_col, param1_name, param2_name) in enumerate(interactions):
         # Create pivot table with average rank
         pivot = df.pivot_table(values='Rank', index=param1_col, columns=param2_col, aggfunc='mean')
         
+        # Get the correct axis
+        if n_interactions == 1:
+            ax = axes[0]
+        elif rows == 1:
+            ax = axes[idx]
+        else:
+            row, col = divmod(idx, cols)
+            ax = axes[row, col]
+        
         # Create heatmap
         sns.heatmap(pivot, annot=True, fmt='.1f', cmap='RdYlGn_r', 
-                   ax=axes[idx], cbar_kws={'label': 'Avg Rank'},
+                   ax=ax, cbar_kws={'label': 'Avg Rank'},
                    linewidths=1, linecolor='black')
-        axes[idx].set_title(f'{param1_name} vs {param2_name}', 
-                           fontweight='bold')
-        axes[idx].set_xlabel(param2_name, fontweight='bold')
-        axes[idx].set_ylabel(param1_name, fontweight='bold')
+        ax.set_title(f'{param1_name} vs {param2_name}', 
+                    fontweight='bold')
+        ax.set_xlabel(param2_name, fontweight='bold')
+        ax.set_ylabel(param1_name, fontweight='bold')
+    
+    # Hide unused subplots
+    if n_interactions < rows * cols:
+        for idx in range(n_interactions, rows * cols):
+            if rows == 1:
+                axes[idx].set_visible(False)
+            else:
+                row, col = divmod(idx, cols)
+                axes[row, col].set_visible(False)
     
     plt.tight_layout()
     
@@ -172,11 +238,19 @@ def provide_recommendations(df):
     print("RECOMMENDATIONS FOR NEXT CALIBRATION RUN")
     print(f"{'='*60}")
     
-    params = {
+    # Define all possible parameters
+    all_params = {
         'LGM Precipitation Adjust': 'Precipitation Adjustment',
         'Sliding Factor': 'Sliding Coefficient',
-        'SMB Melt Factor': 'Melt Factor'
+        'SMB Melt Factor': 'Melt Factor',
+        'PAF': 'PAF'
     }
+    
+    # Filter parameters that have at least 2 unique values
+    params = {}
+    for col, name in all_params.items():
+        if col in df.columns and len(df[col].unique()) >= 2:
+            params[col] = name
     
     for col, name in params.items():
         avg_ranks = df.groupby(col)['Rank'].mean().sort_values()
@@ -210,9 +284,14 @@ def provide_recommendations(df):
     top3 = df.head(3)
     for idx, row in top3.iterrows():
         print(f"\nRank {row['Rank']:.0f}: Simulation {row['Simulation']}")
-        print(f"  Precipitation: {row['LGM Precipitation Adjust']}")
-        print(f"  Sliding: {row['Sliding Factor']}")
-        print(f"  Melt Factor: {row['SMB Melt Factor']}")
+        if 'LGM Precipitation Adjust' in row:
+            print(f"  Precipitation: {row['LGM Precipitation Adjust']}")
+        if 'Sliding Factor' in row:
+            print(f"  Sliding: {row['Sliding Factor']}")
+        if 'SMB Melt Factor' in row:
+            print(f"  Melt Factor: {row['SMB Melt Factor']}")
+        if 'PAF' in row:
+            print(f"  PAF: {row['PAF']}")
         if 'Critical Success Index LGM (%)' in df.columns:
             print(f"  CSI LGM: {row['Critical Success Index LGM (%)']}%")
 
@@ -239,10 +318,32 @@ def main():
     df = load_data(filepath)
     print(f"\n✓ Loaded {len(df)} simulations")
     
-    # Analyze each parameter
-    analyze_parameter_performance(df, 'LGM Precipitation Adjust', 'Precipitation Adjustment')
-    analyze_parameter_performance(df, 'Sliding Factor', 'Sliding Factor')
-    analyze_parameter_performance(df, 'SMB Melt Factor', 'SMB Melt Factor')
+    # Define all possible parameters
+    all_params = {
+        'LGM Precipitation Adjust': 'Precipitation Adjustment',
+        'Sliding Factor': 'Sliding Coefficient', 
+        'SMB Melt Factor': 'Melt Factor',
+        'PAF': 'PAF'
+    }
+    
+    # Filter parameters that have at least 2 unique values
+    valid_params = {}
+    for col, name in all_params.items():
+        if col in df.columns and len(df[col].unique()) >= 2:
+            valid_params[col] = name
+    
+    if not valid_params:
+        print("\nNo parameters have sufficient variation for analysis.")
+        sys.exit(1)
+    
+    print(f"\nFound {len(valid_params)} parameters with sufficient variation:")
+    for col, name in valid_params.items():
+        unique_count = len(df[col].unique())
+        print(f"  {name}: {unique_count} unique values")
+    
+    # Analyze each valid parameter
+    for col, name in valid_params.items():
+        analyze_parameter_performance(df, col, name)
     
     # Create visualizations
     print(f"\n{'='*60}")
