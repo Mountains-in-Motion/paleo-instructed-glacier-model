@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip=(0.6 0.7 0.8)
-iflo_sliding=(0.0225 0.045 0.09)
-smb_melt=(1.1 1.2 1.3)
-polar_amplification_adjustment=0.44
+lgm_precip=(0.3 0.4 0.45)
+iflo_sliding=(0.020 0.0225 0.045)
+smb_melt=(1.2 1.3 1.4)
+polar_amplification_adjustment=0.5
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -54,6 +54,46 @@ ENSEMBLE_DIR="${TARGET_DIR_NAME}_full_calibration_ensemble"
 mkdir "$ENSEMBLE_DIR"
 cd "$ENSEMBLE_DIR"
 
+
+# Make a submit slurm sbatch array file
+cat << EOF > submit_full_calibration_${TARGET_DIR_NAME}.sh
+#!/bin/bash
+#SBATCH --account=nn12060k
+#SBATCH --job-name=full_calibration_${TARGET_DIR_NAME}
+#SBATCH --partition=accel
+#SBATCH --gpus=1
+#SBATCH --cpus-per-gpu=4
+#SBATCH --array=1-27
+#SBATCH --time=48:00:00
+#SBATCH --mem=8G
+#SBATCH --output=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.out
+#SBATCH --error=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.err
+
+module purge
+module load Anaconda3/2022.10
+module load CUDA/12.1.1
+
+# Re-initialize conda for this session
+eval "\$(conda shell.bash hook)"
+conda activate glacier-simulation
+
+export OMP_NUM_THREADS=\$SLURM_CPUS_PER_GPU
+
+# go to next job directory
+cd \${SLURM_SUBMIT_DIR}/${TARGET_DIR_NAME}_full_calibration_\${SLURM_ARRAY_TASK_ID}
+
+
+echo "Working in: \$(pwd)"
+echo "now processing task id:  \${SLURM_ARRAY_TASK_ID}"
+
+# Run the simulation job
+./sigma_igm.sh
+
+echo "Task \${SLURM_ARRAY_TASK_ID} completed successfully"
+EOF
+
+
+
 # Generate all combinations
 for lgm in "${lgm_precip[@]}"; do
     for iflo in "${iflo_sliding[@]}"; do
@@ -102,11 +142,8 @@ for lgm in "${lgm_precip[@]}"; do
     "smb",
     "meantemp",
     "meanprec",
-    "velbar_mag", 
-    "velsurf_mag",
-    "uvelsurf",
-    "vvelsurf",
-    "wvelsurf"
+    "velbase_mag", 
+    "velsurf_mag"
   ],
   "wtif_vars_to_save": [
    "thk"
@@ -118,9 +155,7 @@ for lgm in "${lgm_precip[@]}"; do
   "iflo_init_slidingco" : $iflo,
   "smb_melt_factors_calibration": $smb,
   "polar_amplification_adjustment" : $polar_amplification_adjustment,
-  "temp_default_gradient": $lapserate,
-  "precipitation_scaling": 1,
-  "temperature_scaling": 1 
+  "temp_default_gradient": $lapserate
 }
 EOF
             

@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(0.3 0.4 0.5)
-paf_values=(0.45 0.5 0.55)
-smb_melt_values=(1.2)
+lgm_precip_values=(0.5 1 1.5)
+paf_values=(0.5)
+smb_melt_values=(1 1.2 1.4)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -58,15 +58,15 @@ cd "$ENSEMBLE_DIR"
 cat << EOF > submit_pre_calibration_${TARGET_DIR_NAME}.sh
 #!/bin/bash
 #SBATCH --account=nn12060k
-#SBATCH --job-name=pre_calibration_${TARGET_DIR_NAME}
+#SBATCH --job-name=${TARGET_DIR_NAME}_pre_calibration
 #SBATCH --partition=accel
 #SBATCH --gpus=1
 #SBATCH --cpus-per-gpu=4
 #SBATCH --array=1-9
-#SBATCH --time=8:00:00
+#SBATCH --time=2:00:00
 #SBATCH --mem=8G
-#SBATCH --output=\$SLURM_SUBMIT_DIR/logs/job_%A_%a.out
-#SBATCH --error=\$SLURM_SUBMIT_DIR/logs/job_%A_%a.err
+#SBATCH --output=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_pre_cal/job_%A_%a.out
+#SBATCH --error=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_pre_cal/job_%A_%a.err
 
 module purge
 module load Anaconda3/2022.10
@@ -77,9 +77,6 @@ eval "\$(conda shell.bash hook)"
 conda activate glacier-simulation
 
 export OMP_NUM_THREADS=\$SLURM_CPUS_PER_GPU
-
-# Create logs directory in project area
-mkdir -p \${SLURM_SUBMIT_DIR}/logs
 
 # go to next job directory
 cd \${SLURM_SUBMIT_DIR}/${TARGET_DIR_NAME}_pre_calibration_\${SLURM_ARRAY_TASK_ID}
@@ -140,21 +137,16 @@ for lgm in "${lgm_precip_values[@]}"; do
     "thk",
     "smb",
     "meantemp",
-    "meanprec",
-    "velbar_mag", 
-    "velsurf_mag",
-    "uvelsurf",
-    "vvelsurf",
-    "wvelsurf"
+    "meanprec"
   ],
    "wtif_vars_to_save": [
     "thk"
    ],
-  "time_start": -30000.0,
-  "time_end": -24000.0,
+  "time_start": -35000.0,
+  "time_end": -26000.0,
   "time_save": 1000.0,
   "LGM_precip_adjustment" : $lgm,
-  "iflo_init_slidingco" : 0.0225,
+  "iflo_init_slidingco" : 0.09,
   "smb_melt_factors_calibration": $smb,
   "polar_amplification_adjustment" : $paf,
   "temp_default_gradient": $lapserate,
