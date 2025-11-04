@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip=(0.3 0.4 0.45)
-iflo_sliding=(0.020 0.0225 0.045)
-smb_melt=(1.2 1.3 1.4)
+lgm_precip=(1.5 2 2.5)
+iflo_sliding=(0.0225 0.045 0.09)
+smb_melt=(1.1 1.2 1.3)
 polar_amplification_adjustment=0.5
 
 # Check if required arguments are provided
@@ -59,12 +59,12 @@ cd "$ENSEMBLE_DIR"
 cat << EOF > submit_full_calibration_${TARGET_DIR_NAME}.sh
 #!/bin/bash
 #SBATCH --account=nn12060k
-#SBATCH --job-name=full_calibration_${TARGET_DIR_NAME}
+#SBATCH --job-name=full_${TARGET_DIR_NAME}
 #SBATCH --partition=accel
 #SBATCH --gpus=1
 #SBATCH --cpus-per-gpu=4
 #SBATCH --array=1-27
-#SBATCH --time=48:00:00
+#SBATCH --time=60:00:00
 #SBATCH --mem=8G
 #SBATCH --output=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.out
 #SBATCH --error=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.err

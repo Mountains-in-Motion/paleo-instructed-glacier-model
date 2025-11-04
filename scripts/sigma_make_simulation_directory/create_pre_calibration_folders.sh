@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(0.5 1 1.5)
-paf_values=(0.5)
-smb_melt_values=(1 1.2 1.4)
+lgm_precip_values=(1.5 2 2.5)
+paf_values=(0.5 0.65 0.75)
+s_mb_melt_values=(1.1)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -146,7 +146,7 @@ for lgm in "${lgm_precip_values[@]}"; do
   "time_end": -26000.0,
   "time_save": 1000.0,
   "LGM_precip_adjustment" : $lgm,
-  "iflo_init_slidingco" : 0.09,
+  "iflo_init_slidingco" : 0.045,
   "smb_melt_factors_calibration": $smb,
   "polar_amplification_adjustment" : $paf,
   "temp_default_gradient": $lapserate,
