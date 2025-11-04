@@ -46,7 +46,7 @@ def main():
     input_folder = args.input_folder
     output_folder = args.output_folder if args.output_folder else input_folder
     input_crs = args.input_crs
-    threshold = float(args.threshold) if args.threshold is not None else 2
+    threshold = float(args.threshold) if args.threshold is not None else 5
     target_crs = args.target_crs
 
     print(f"Post Processing Started. Input: {args.input_folder}, output: {output_folder}, threshold: {threshold}")
