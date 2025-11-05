@@ -3,7 +3,7 @@
 # SET PARAMETER VALUES
 lgm_precip_values=(1.5 2 2.5)
 paf_values=(0.5 0.65 0.75)
-s_mb_melt_values=(1.1)
+smb_melt_values=(1.1)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -161,29 +161,5 @@ EOF
     done
 done
 
-# Create cleanup script
-CLEANUP_SCRIPT="clean_${TARGET_DIR_NAME}_pre_calibration.sh"
-TOTAL_FOLDERS=$((counter-1))
-
-cat > "$CLEANUP_SCRIPT" << EOF
-#!/bin/bash
-
-echo "Removing all ${TARGET_DIR_NAME} calibration directories..."
-
-# Remove all calibration directories
-for i in {1..$TOTAL_FOLDERS}; do
-    if [ -d "${TARGET_DIR_NAME}_pre_calibration_\$i" ]; then
-        rm -rf "${TARGET_DIR_NAME}_pre_calibration_\$i"
-        echo "Removed ${TARGET_DIR_NAME}_pre_calibration_\$i"
-    fi
-done
-
-echo "Cleanup complete!"
-EOF
-
-# Make cleanup script executable
-chmod +x "$CLEANUP_SCRIPT"
-
 echo "Successfully created $TOTAL_FOLDERS calibration directories"
-echo "Created cleanup script: $CLEANUP_SCRIPT"
 

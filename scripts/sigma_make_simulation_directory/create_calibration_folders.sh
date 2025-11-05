@@ -165,28 +165,4 @@ EOF
     done
 done
 
-# Create cleanup script
-CLEANUP_SCRIPT="clean_${TARGET_DIR_NAME}_full_calibration.sh"
-TOTAL_FOLDERS=$((counter-1))
-
-cat > "$CLEANUP_SCRIPT" << EOF
-#!/bin/bash
-
-echo "Removing all ${TARGET_DIR_NAME} calibration directories..."
-
-# Remove all calibration directories
-for i in {1..$TOTAL_FOLDERS}; do
-    if [ -d "${TARGET_DIR_NAME}_full_calibration_\$i" ]; then
-        rm -rf "${TARGET_DIR_NAME}_full_calibration_\$i"
-        echo "Removed ${TARGET_DIR_NAME}_full_calibration_\$i"
-    fi
-done
-
-echo "Cleanup complete!"
-EOF
-
-# Make cleanup script executable
-chmod +x "$CLEANUP_SCRIPT"
-
 echo "Successfully created $TOTAL_FOLDERS calibration directories"
-echo "Created cleanup script: $CLEANUP_SCRIPT"
