@@ -20,12 +20,12 @@ from pyproj import CRS
 
 # CHANGE THESE PER VALIDATION:
 
-OUTPUT_NAME="sierra_nevada_2"
-VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
-CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_full_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_full_calibration_2/"
-RESULT_LINK_FOLDER="/results/"
+# OUTPUT_NAME="sierra_nevada_2"
+# VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
+# CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_full_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_full_calibration_2/"
+# RESULT_LINK_FOLDER="/results/"
 
 # OUTPUT_NAME="albertine_rift_ruwenzori"
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
@@ -41,11 +41,11 @@ RESULT_LINK_FOLDER="/results/"
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
-# OUTPUT_NAME="caucasus"
+# OUTPUT_NAME="caucasus_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-# CURRENT_ENSEMBLE_NAME="caucasus_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_full_calibration/"
+# CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
 # RESULT_LINK_FOLDER="/results/"
 
 
@@ -56,6 +56,19 @@ RESULT_LINK_FOLDER="/results/"
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
+# OUTPUT_NAME="northern_andes_east_and_merida"
+# VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_eastern_cordillera/"
+# CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_pre_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_east_cordillera_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/eastern_cord_and_merida_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/"
+
+OUTPUT_NAME="northern_andes_santa_marta"
+VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_santamarta/"
+CURRENT_ENSEMBLE_NAME="santa_marta_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_santa_marta_bb.shp" # full path to the bounding box
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/santa_marta_500m_full_calibration_ensemble/"
+RESULT_LINK_FOLDER="/results/"
 
 
 
@@ -64,7 +77,6 @@ LOCAL_LGM_RANGE_START = -35000
 LOCAL_LGM_RANGE_END = -18000
 LGM_RANGE_TIMESTEP = 100
 REDO_LGM_SEARCH = False
-
 LOCAL_PRESENT_DAY_TIME = 2000
 
 
@@ -210,8 +222,8 @@ def main():
                                              volume_difference_rank,
                                              lgm_csi_rank,
                                              present_day_csi_rank,
-                                             weights=[0, 0, 1/2, 0, 0, 1/2, 0])
-    
+                                             weights=[0, 0, 1/5, 1/5, 1/5, 1/5, 1/5])
+   
     print(f"\nFinal ranked list: {final_ranked_list}")
 
     # Make calibration paramters list 
