@@ -11,7 +11,8 @@ if [ $# -eq 0 ]; then
 fi
 
 # Get calibration ensemble path from command line argument
-CALIBRATION_ENSEMBLE_PATH="$1"
+CALIBRATION_ENSEMBLE_PATH=$(realpath "$1")
+
 
 # Check if the provided path exists
 if [ ! -d "$CALIBRATION_ENSEMBLE_PATH" ]; then
@@ -20,8 +21,9 @@ if [ ! -d "$CALIBRATION_ENSEMBLE_PATH" ]; then
 fi
 
 ENSEMBLE_NAME=$(basename "$CALIBRATION_ENSEMBLE_PATH")
-#SUBSET_BASE_NAME=west_central_cordilleras_500m_full_calibration_ #Please remember the trailing underscore
+echo "DEBOUG: $ENSEMBLE_NAME"
 SUBSET_BASE_NAME="${ENSEMBLE_NAME%_ensemble}"
+echo "DEBOUG2: $SUBSET_BASE_NAME"
 ONLY_COPY_SUBSET=false
 
 if [ "$ONLY_COPY_SUBSET" = true ] ; then
@@ -32,7 +34,6 @@ if [ "$ONLY_COPY_SUBSET" = true ] ; then
 	# Loop though the subsets
 	for i in $(seq ${SUBSET_RANGE[0]} ${SUBSET_RANGE[1]}); do
 	    if [ -d "${SUBSET_BASE_NAME}${i}" ]; then
-                #cp -r ${SUBSET_BASE_NAME}${i} ${USERWORK}/${ENSEMBLE_NAME}/
 		printf "Copying simulation: ${SUBSET_BASE_NAME}${i} (excluding result* folders)\n"
 		rsync -a --exclude='result*' ${SUBSET_BASE_NAME}${i}/ ${USERWORK}/${ENSEMBLE_NAME}/${SUBSET_BASE_NAME}${i}/
             fi
@@ -40,7 +41,6 @@ if [ "$ONLY_COPY_SUBSET" = true ] ; then
 else
 	printf "\nCopying full ensemble from: \n\t${ENSEMBLE_NAME} (excluding result* folders)\n" 
 	mkdir -p ${USERWORK}/${ENSEMBLE_NAME}
-	#cp -r ${CALIBRATION_ENSEMBLE_PATH}/* ${USERWORK}/${ENSEMBLE_NAME}/ 
 	rsync -a --exclude='result*' ${CALIBRATION_ENSEMBLE_PATH}/ ${USERWORK}/${ENSEMBLE_NAME}/
 fi
 
@@ -48,6 +48,7 @@ printf "\nCopy to $USERWORK complete. Now updating symlinks..."
 
 # Convert symbolic links to absolute path
 cd ${USERWORK}/${ENSEMBLE_NAME}
+
 
 for dir in ${SUBSET_BASE_NAME}*; do
     if [ -d "$dir" ]; then
@@ -64,12 +65,18 @@ for dir in ${SUBSET_BASE_NAME}*; do
         # Create new absolute links only if target exists
         if [ -n "${DATA_TARGET}" ] && [ -e "${DATA_TARGET}" ]; then
             ln -s "${DATA_TARGET}" data
+	else
+		echo "Target does not exist, no symlink updated"
         fi
         if [ -n "${MODULES_TARGET}" ] && [ -e "${MODULES_TARGET}" ]; then
             ln -s "${MODULES_TARGET}" modules_custom
+	else
+		echo "Target does not exist, no symlink updated"
         fi
         if [ -n "${POST_PROCESS_TARGET}" ] && [ -e "${POST_PROCESS_TARGET}" ]; then
             ln -s "${POST_PROCESS_TARGET}" post_process_scripts
+	else
+		echo "Target does not exist, no symlink updated"
         fi
 		               
         cd ..

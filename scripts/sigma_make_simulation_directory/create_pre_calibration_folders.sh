@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(1.5 2 2.5)
-paf_values=(0.5 0.65 0.75)
-smb_melt_values=(1.1)
+lgm_precip_values=(0.5 1 1.5)
+paf_values=(0.5)
+smb_melt_values=(1 1.3)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -62,7 +62,7 @@ cat << EOF > submit_pre_calibration_${TARGET_DIR_NAME}.sh
 #SBATCH --partition=accel
 #SBATCH --gpus=1
 #SBATCH --cpus-per-gpu=4
-#SBATCH --array=1-9
+#SBATCH --array=1-6
 #SBATCH --time=2:00:00
 #SBATCH --mem=8G
 #SBATCH --output=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_pre_cal/job_%A_%a.out
