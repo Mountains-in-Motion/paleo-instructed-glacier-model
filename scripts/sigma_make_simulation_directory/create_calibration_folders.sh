@@ -43,17 +43,51 @@ else
     echo "Warning: $TARGET_DIR/data/localised_lapse_rate.txt not found, using default lapse rate: $lapserate"
 fi
 
-# Counter for folder numbering
-counter=1
-
 # Change to run directory for operations
 cd "$IGM_RUN_DIR"
 
-# Make ensemble directory and cd
+# Check if ensemble directory exists
 ENSEMBLE_DIR="${TARGET_DIR_NAME}_full_calibration_ensemble"
-mkdir "$ENSEMBLE_DIR"
-cd "$ENSEMBLE_DIR"
 
+if [ -d "$ENSEMBLE_DIR" ]; then
+    echo "Ensemble directory '$ENSEMBLE_DIR' already exists."
+    echo "This directory contains existing calibration folders."
+    echo ""
+    read -p "Do you want to continue and add new parameter combinations? (y/n): " -n 1 -r
+    echo
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        echo "Operation cancelled."
+        exit 0
+    fi
+    
+    # Find the highest existing folder number to continue numbering
+    cd "$ENSEMBLE_DIR"
+    counter=$(find . -maxdepth 1 -name "${TARGET_DIR_NAME}_full_calibration_*" -type d | \
+              sed "s|./${TARGET_DIR_NAME}_full_calibration_||" | \
+              sort -n | tail -1)
+    
+    if [ -z "$counter" ]; then
+        counter=0
+    fi
+    
+    # Start from next number
+    counter=$((counter + 1))
+    echo "Continuing from folder number: $counter"
+else
+    # Create new ensemble directory
+    mkdir "$ENSEMBLE_DIR"
+    cd "$ENSEMBLE_DIR"
+    counter=1
+    echo "Created new ensemble directory: $ENSEMBLE_DIR"
+fi
+
+
+# Calculate total parameter combinations for this run
+current_combinations=$((${#lgm_precip[@]} * ${#iflo_sliding[@]} * ${#smb_melt[@]}))
+
+# Calculate starting and ending folder numbers for SLURM array
+start_folder=$counter
+end_folder=$((counter + current_combinations - 1))
 
 # Make a submit slurm sbatch array file
 cat << EOF > submit_full_calibration_${TARGET_DIR_NAME}.sh
@@ -63,7 +97,7 @@ cat << EOF > submit_full_calibration_${TARGET_DIR_NAME}.sh
 #SBATCH --partition=accel
 #SBATCH --gpus=1
 #SBATCH --cpus-per-gpu=4
-#SBATCH --array=1-27
+#SBATCH --array=${start_folder}-${end_folder}
 #SBATCH --time=60:00:00
 #SBATCH --mem=8G
 #SBATCH --output=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.out
@@ -91,6 +125,8 @@ echo "now processing task id:  \${SLURM_ARRAY_TASK_ID}"
 
 echo "Task \${SLURM_ARRAY_TASK_ID} completed successfully"
 EOF
+
+echo "SLURM submission script updated for folders ${start_folder}-${end_folder}"
 
 
 
@@ -165,4 +201,4 @@ EOF
     done
 done
 
-echo "Successfully created $TOTAL_FOLDERS calibration directories"
+echo "Successfully created $current_combinations new calibration directories (folders ${start_folder}-${end_folder})"
