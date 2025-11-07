@@ -61,10 +61,16 @@ for dir in ${SUBSET_BASE_NAME}*; do
         # Remove old symlinks
         rm -f data modules_custom post_process_scripts
 
-        # Create new absoulte links
-        ln -s "${DATA_TARGET}" data
-        ln -s "${MODULES_TARGET}" modules_custom
-        ln -s "${POST_PROCESS_TARGET}" post_process_scripts
+        # Create new absolute links only if target exists
+        if [ -n "${DATA_TARGET}" ] && [ -e "${DATA_TARGET}" ]; then
+            ln -s "${DATA_TARGET}" data
+        fi
+        if [ -n "${MODULES_TARGET}" ] && [ -e "${MODULES_TARGET}" ]; then
+            ln -s "${MODULES_TARGET}" modules_custom
+        fi
+        if [ -n "${POST_PROCESS_TARGET}" ] && [ -e "${POST_PROCESS_TARGET}" ]; then
+            ln -s "${POST_PROCESS_TARGET}" post_process_scripts
+        fi
 		               
         cd ..
     fi
