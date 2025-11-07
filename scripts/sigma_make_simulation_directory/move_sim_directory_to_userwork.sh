@@ -2,8 +2,23 @@
 
 ## This script will move a simulation calibration directory to the $USERWORK directory and update the symbolic links with absolute paths back to their original location in projects/nn12060k/. 
 
-#Change these to the current ensemble up for copy:
-CALIBRATION_ENSEMBLE_PATH=/cluster/projects/nn12060k/igm-paleo-glacier/run/semien_mountains
+# Check if calibration ensemble path is provided as argument
+if [ $# -eq 0 ]; then
+    echo "Error: Calibration ensemble path is required as an argument."
+    echo "Usage: $0 <calibration_ensemble_path>"
+    echo "Example: $0 /cluster/projects/nn12060k/igm-paleo-glacier/run/semien_mountains"
+    exit 1
+fi
+
+# Get calibration ensemble path from command line argument
+CALIBRATION_ENSEMBLE_PATH="$1"
+
+# Check if the provided path exists
+if [ ! -d "$CALIBRATION_ENSEMBLE_PATH" ]; then
+    echo "Error: Directory '$CALIBRATION_ENSEMBLE_PATH' does not exist."
+    exit 1
+fi
+
 ENSEMBLE_NAME=$(basename "$CALIBRATION_ENSEMBLE_PATH")
 #SUBSET_BASE_NAME=west_central_cordilleras_500m_full_calibration_ #Please remember the trailing underscore
 SUBSET_BASE_NAME="${ENSEMBLE_NAME%_ensemble}"
