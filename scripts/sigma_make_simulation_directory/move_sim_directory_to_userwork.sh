@@ -3,7 +3,7 @@
 ## This script will move a simulation calibration directory to the $USERWORK directory and update the symbolic links with absolute paths back to their original location in projects/nn12060k/. 
 
 #Change these to the current ensemble up for copy:
-CALIBRATION_ENSEMBLE_PATH=/cluster/projects/nn12060k/igm-paleo-glacier/run/eastern_cord_and_merida_pre_calibration_ensemble
+CALIBRATION_ENSEMBLE_PATH=/cluster/projects/nn12060k/igm-paleo-glacier/run/semien_mountains
 ENSEMBLE_NAME=$(basename "$CALIBRATION_ENSEMBLE_PATH")
 #SUBSET_BASE_NAME=west_central_cordilleras_500m_full_calibration_ #Please remember the trailing underscore
 SUBSET_BASE_NAME="${ENSEMBLE_NAME%_ensemble}"
