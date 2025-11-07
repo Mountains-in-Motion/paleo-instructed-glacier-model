@@ -50,6 +50,7 @@ def main():
     target_crs = args.target_crs
 
     print(f"Post Processing Started. Input: {args.input_folder}, output: {output_folder}, threshold: {threshold}")
+    print(f"Current Ice thickness threshold is {args.threshold} \n")
     
     # Validate input folder
     if not os.path.isdir(input_folder):
@@ -68,7 +69,7 @@ def main():
 
     # Extract the result data for extent and volume and create a csv file 
     save_results_as_csv(path_to_logfile=os.path.join(input_folder, ".."), shape_files_path=output_folder, output_folder=os.path.join(input_folder, ".."))
-    print(f"Result statistics saved to CSV in {output_folder}")
+    print(f"Result statistics saved to CSV in {output_folder}\n")
 
     # Make the PAF-adjusted epica CSV TODO: change 0.5 to some sort of PAF loading.
     used_paf_value = 0.5
