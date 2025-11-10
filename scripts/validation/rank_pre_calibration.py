@@ -77,15 +77,21 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
-OUTPUT_NAME="northern_andes_east_and_merida_precal"
-VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_eastern_cordillera/"
-CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_pre_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_east_cordillera_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/eastern_cord_and_merida_pre_calibration_ensemble/"
+# OUTPUT_NAME="northern_andes_east_and_merida_precal"
+# VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_eastern_cordillera/"
+# CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_pre_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_east_cordillera_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/eastern_cord_and_merida_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER=9 #Default will be 27
+
+OUTPUT_NAME="semien_mountains_precal"
+VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
+CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble/"
 RESULT_LINK_FOLDER="/results/"
-LAST_SIMULATION_NUMBER=9 #Default will be 27
-
-
+LAST_SIMULATION_NUMBER=6 #Default will be 27
 
 # Specify if the results are linked or not (just the folder name):
 # RESULT_LINK_FOLDER="/result_links/"
