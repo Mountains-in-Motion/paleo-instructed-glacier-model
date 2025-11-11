@@ -10,6 +10,8 @@ import glob
 
 from .get_ice_volume_array import get_ice_volumes_with_path
 
+pd.set_option('future.no_silent_downcasting', True)
+
 def save_results_as_csv(path_to_logfile: Path, shape_files_path: Path, output_folder: Path):
 
     # get the extent area
