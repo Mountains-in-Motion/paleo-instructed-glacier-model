@@ -210,11 +210,27 @@ def create_visualizations(df, output_dir, score_col, varying_params):
         ax2.grid(True, alpha=0.3)
         ax2.legend(title='Directory', bbox_to_anchor=(1.05, 1), loc='upper left')
         
-        # Add trend line
-        z = np.polyfit(df[col], df[score_col], 1)
-        p = np.poly1d(z)
+        # Add trend lines
         x_trend = np.linspace(df[col].min(), df[col].max(), 100)
-        ax2.plot(x_trend, p(x_trend), "r--", alpha=0.8, linewidth=2, label='Overall Trend')
+        
+        # Linear trend
+        z_linear = np.polyfit(df[col], df[score_col], 1)
+        p_linear = np.poly1d(z_linear)
+        ax2.plot(x_trend, p_linear(x_trend), "r--", alpha=0.8, linewidth=2, label='Linear Trend')
+        
+        # Polynomial trend (degree 2 or 3 depending on data points)
+        n_points = len(df[col].unique())
+        poly_degree = min(2 if n_points >= 3 else 1, 3 if n_points >= 4 else 2)
+        
+        if poly_degree > 1 and n_points >= poly_degree + 1:
+            try:
+                z_poly = np.polyfit(df[col], df[score_col], poly_degree)
+                p_poly = np.poly1d(z_poly)
+                ax2.plot(x_trend, p_poly(x_trend), "b-", alpha=0.7, linewidth=2, 
+                        label=f'Polynomial (degree {poly_degree})')
+            except np.linalg.LinAlgError:
+                # Fallback to linear if polynomial fitting fails
+                pass
     
     plt.tight_layout()
     
