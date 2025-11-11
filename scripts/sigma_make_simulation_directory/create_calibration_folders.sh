@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip=(1.5 1.75 2)
-iflo_sliding=(0.0225 0.045 0.09)
-smb_melt=(1.1 1.2 1.3)
-polar_amplification_adjustment=0.74
+lgm_precip=(1.5 1.7 1.9)
+iflo_sliding=(0.01125)
+smb_melt=(1.4)
+polar_amplification_adjustment=0.5
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
