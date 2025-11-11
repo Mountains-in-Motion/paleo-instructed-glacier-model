@@ -127,7 +127,7 @@ def main():
 
     # Get the dictionary of local LGM year step and max extent area
     print("Calibration Ensemble LGM area-year analysis:")
-    local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP, LAST_SIMULATION_NUMBER)
+    local_LGMs, excluded_simulations = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP, LAST_SIMULATION_NUMBER)
     print(local_LGMs)
 
     # ---- Run validation methods to get indevidual ranked lists
@@ -174,6 +174,9 @@ def main():
         calibration_smb_melt_factors[simulation_number] = calibration_parameters[2]
         calibration_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
 
+    # Create table for excluded simulations
+    create_excluded_simulations_table(excluded_simulations, save_directory)
+
     # Output and print ranked list table with the calibration paramters listed
     make_validation_table(
             final_ranked_list,
@@ -208,6 +211,8 @@ def main():
             csv_filename=save_directory + "/" + OUTPUT_NAME + "_lgm_detail_rankings.csv",
             format_columns=[3,4,5,6,7]
     )
+    
+
 
 
 
@@ -228,7 +233,7 @@ def check_exist_spesific_calibration_simulation(calibration_number, lgm_time_fil
 def validate_shapefiles_in_folders(last_simulation_number):
     """
     Validates that each simulation folder contains .shp files.
-    Returns a list of simulation numbers that have shapefiles.
+    Returns a tuple of (simulations_with_shapefiles, simulations_without_shapefiles).
     Prints warnings for folders without shapefiles.
     """
     simulations_with_shapefiles = []
@@ -261,11 +266,11 @@ def validate_shapefiles_in_folders(last_simulation_number):
     
     if len(simulations_with_shapefiles) == 0:
         print("ERROR: No shapefiles found in any simulation folder. Cannot proceed with analysis.")
-        return None
+        return None, simulations_without_shapefiles
     elif len(simulations_without_shapefiles) > 0:
         print(f"WARNING: Will proceed with analysis using {len(simulations_with_shapefiles)} simulations that have shapefiles.")
     
-    return simulations_with_shapefiles
+    return simulations_with_shapefiles, simulations_without_shapefiles
 
 def get_calibration_simulation_parameters(calibration_number):
     """
@@ -282,6 +287,53 @@ def get_calibration_simulation_parameters(calibration_number):
     calibration_polar_amplification_adjustment = data["polar_amplification_adjustment"]
     
     return [calibration_lgm_precipitation, calibration_sliding, calibration_smb_melt_factor, calibration_polar_amplification_adjustment]
+
+def create_excluded_simulations_table(excluded_simulations, save_directory):
+    """
+    Creates a table showing the parameters of excluded simulations.
+    
+    Args:
+        excluded_simulations: List of simulation numbers that were excluded
+        save_directory: Directory to save the output CSV
+    """
+    if not excluded_simulations:
+        print("No excluded simulations to display.")
+        return
+    
+    print(f"\nExcluded Simulations (missing ice shape files): {len(excluded_simulations)} simulations")
+    
+    excluded_lgm_precipitations = {} 
+    excluded_sliding_factors = {}
+    excluded_smb_melt_factors = {}
+    excluded_polar_amplification_adjustments = {}
+    excluded_reasons = {}
+    
+    for simulation_number in excluded_simulations:
+        try:
+            calibration_parameters = get_calibration_simulation_parameters(simulation_number)
+            excluded_lgm_precipitations[simulation_number] = calibration_parameters[0]
+            excluded_sliding_factors[simulation_number] = calibration_parameters[1]
+            excluded_smb_melt_factors[simulation_number] = calibration_parameters[2]
+            excluded_polar_amplification_adjustments[simulation_number] = calibration_parameters[3]
+            excluded_reasons[simulation_number] = "Missing ice shape files"
+        except Exception as e:
+            print(f"WARNING: Could not read parameters for excluded simulation {simulation_number}: {e}")
+            excluded_lgm_precipitations[simulation_number] = "N/A"
+            excluded_sliding_factors[simulation_number] = "N/A"
+            excluded_smb_melt_factors[simulation_number] = "N/A"
+            excluded_polar_amplification_adjustments[simulation_number] = "N/A"
+            excluded_reasons[simulation_number] = f"Missing files/parameters ({e})"
+    
+    # Create table for excluded simulations
+    make_validation_table(
+        excluded_simulations,
+        (excluded_lgm_precipitations, "LGM Precipitation Adjust"),
+        (excluded_sliding_factors, "Sliding Factor"), 
+        (excluded_smb_melt_factors, "SMB Melt Factor"),
+        (excluded_polar_amplification_adjustments, "PAF"),
+        (excluded_reasons, "Exclusion Reason"),
+        csv_filename=save_directory + "/" + OUTPUT_NAME + "_excluded_simulations.csv"
+    )
 
 # This method loads a csv file from the spesific result (calibration number) spesified
 def get_spesific_calibration_present_day_volume(calibration_number, year=2000):
@@ -342,7 +394,7 @@ def get_utm_crs(geometry):
 
 def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step, last_simulation_number):
     # First validate which simulations have shapefiles
-    valid_simulations = validate_shapefiles_in_folders(last_simulation_number)
+    valid_simulations, excluded_simulations = validate_shapefiles_in_folders(last_simulation_number)
     
     if valid_simulations is None:
         print("ERROR: No valid simulations found. Terminating analysis.")
@@ -375,7 +427,7 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
         else:
             print(f"WARNING: No valid timestep data found for simulation {simulation_number}")
     
-    return local_lgm_year_per_calibration_simulation
+    return local_lgm_year_per_calibration_simulation, excluded_simulations
 
 def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, last_simulation_number=None):
     area_differences = {}
