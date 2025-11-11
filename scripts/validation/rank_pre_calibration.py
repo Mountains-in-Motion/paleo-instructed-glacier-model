@@ -11,6 +11,7 @@ import pandas as pd
 import json
 import csv
 import os
+import glob
 from os.path import exists
 from typing import Dict, List, Tuple, Any
 from pyproj import CRS
@@ -91,7 +92,7 @@ CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used 
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
 CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble/"
 RESULT_LINK_FOLDER="/results/"
-LAST_SIMULATION_NUMBER=6 #Default will be 27
+LAST_SIMULATION_NUMBER=9 #Default will be 27
 
 # Specify if the results are linked or not (just the folder name):
 # RESULT_LINK_FOLDER="/result_links/"
@@ -134,15 +135,15 @@ def main():
     # Validate method 1: Area Difference 
 
     # Get dictionary to print the validtion area in the result table
-    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER)
+    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
     lgm_area_difference_rank = dict_to_ranked_list(lgm_area_difference_values, reverse=False) #Lower value is better
 
     validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
-    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
+    validation_area_lgm_dict= {sim_num: validation_area_lgm for sim_num in local_LGMs.keys()}
     percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in lgm_area_difference_values.items()}
 
     # Validate method 2: Confusion Matrix 
-    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
+    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
 
     lgm_confusion_matrix_rank = dict_to_ranked_list(lgm_scores)
 
@@ -150,7 +151,7 @@ def main():
     sum_of_over_under = {k: lgm_overestimation_km2[k] + lgm_underestiation_km2[k] for k in lgm_underestiation_km2.keys()} 
 
     # Validation method (~new~): Critical Success Index (SCI)
-    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, LAST_SIMULATION_NUMBER) 
+    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
     print(f"SCI: {critical_success_index}")
     lgm_csi_rank = dict_to_ranked_list(critical_success_index)
 
@@ -223,6 +224,48 @@ def check_exist_spesific_calibration_simulation(calibration_number, lgm_time_fil
     """
     ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
     return exists(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
+
+def validate_shapefiles_in_folders(last_simulation_number):
+    """
+    Validates that each simulation folder contains .shp files.
+    Returns a list of simulation numbers that have shapefiles.
+    Prints warnings for folders without shapefiles.
+    """
+    simulations_with_shapefiles = []
+    simulations_without_shapefiles = []
+    
+    print("Validating shapefile presence in simulation folders:")
+    
+    for simulation_index in range(1, last_simulation_number + 1):
+        simulation_number = str(simulation_index)
+        ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + simulation_number
+        shapefile_directory = os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/')
+        
+        # Check if directory exists
+        if not os.path.exists(shapefile_directory):
+            print(f"WARNING: Directory not found for simulation {simulation_number}: {shapefile_directory}")
+            simulations_without_shapefiles.append(simulation_number)
+            continue
+            
+        # Check for .shp files
+        shp_files = glob.glob(os.path.join(shapefile_directory, "*.shp"))
+        
+        if len(shp_files) == 0:
+            print(f"WARNING: No .shp files found in simulation {simulation_number} folder: {shapefile_directory}")
+            simulations_without_shapefiles.append(simulation_number)
+        else:
+            print(f"✓ Simulation {simulation_number}: Found {len(shp_files)} shapefile(s)")
+            simulations_with_shapefiles.append(simulation_number)
+    
+    print(f"\nSummary: {len(simulations_with_shapefiles)} folders with shapefiles, {len(simulations_without_shapefiles)} without")
+    
+    if len(simulations_with_shapefiles) == 0:
+        print("ERROR: No shapefiles found in any simulation folder. Cannot proceed with analysis.")
+        return None
+    elif len(simulations_without_shapefiles) > 0:
+        print(f"WARNING: Will proceed with analysis using {len(simulations_with_shapefiles)} simulations that have shapefiles.")
+    
+    return simulations_with_shapefiles
 
 def get_calibration_simulation_parameters(calibration_number):
     """
@@ -298,39 +341,51 @@ def get_utm_crs(geometry):
     return utm_crs
 
 def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_lgm_range, time_step, last_simulation_number):
+    # First validate which simulations have shapefiles
+    valid_simulations = validate_shapefiles_in_folders(last_simulation_number)
+    
+    if valid_simulations is None:
+        print("ERROR: No valid simulations found. Terminating analysis.")
+        exit(1)
+    
     local_lgm_year_per_calibration_simulation = {}
 
-    #Loop through the 27 calibration simulations and get a max extent year for each
-    for simulation_index in range(1, last_simulation_number+1):
-        simulation_number = str(simulation_index)
-
+    # Loop through only the valid calibration simulations and get a max extent year for each
+    for simulation_number in valid_simulations:
         lgm_range_areas = {}
 
         for lgm_year_step in range(start_lgm_range, end_lgm_range+1, time_step):
             lgm_year_filename = convert_year_to_filename(lgm_year_step)
+            
+            # Check if the specific file exists before trying to load it
+            if not check_exist_spesific_calibration_simulation(simulation_number, lgm_year_filename):
+                print(f"WARNING: File {lgm_year_filename}.shp not found for simulation {simulation_number}, skipping this timestep")
+                continue
+                
             time_step_extent = load_spesific_calibration_simulation(simulation_number, lgm_year_filename)
             time_step_area = time_step_extent.to_crs(utm_crs).area_km2.sum() # km^2    
             lgm_range_areas[lgm_year_step] = time_step_area
 
-        lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
-        max_area = lgm_range_areas[lgm_year]
+        if lgm_range_areas:  # Only process if we found at least one valid timestep
+            lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
+            max_area = lgm_range_areas[lgm_year]
 
-        print(f"Simulation #{simulation_number}, LGM year: {lgm_year}, area: {max_area}")
-
-        local_lgm_year_per_calibration_simulation[simulation_number] = [lgm_year, max_area]
+            print(f"Simulation #{simulation_number}, LGM year: {lgm_year}, area: {max_area}")
+            local_lgm_year_per_calibration_simulation[simulation_number] = [lgm_year, max_area]
+        else:
+            print(f"WARNING: No valid timestep data found for simulation {simulation_number}")
+    
     return local_lgm_year_per_calibration_simulation
 
-def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, last_simulation_number):
+def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, last_simulation_number=None):
     area_differences = {}
     validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
 
     print("Performing area difference validation...")
     print(f"Validation area {validation_area} km^2")
 
-    # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1, last_simulation_number+1):
-        simulation_number = str(simulation_index)
-
+    # Loops through simulations that have valid LGM data
+    for simulation_number in local_lgm_year_areas.keys():
         local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
 
         # compare area to validation data
@@ -340,7 +395,7 @@ def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_c
     return area_differences
 
 
-def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number):
+def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number=None):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -358,11 +413,8 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
 
     print("Performing confusion matrix validation...")
 
-
-    for simulation_index in range(1,last_simulation_number+1):
-        simulation_number = str(simulation_index)
-
-
+    # Loop through simulations that have valid LGM data
+    for simulation_number in local_lgm_year_areas.keys():
         local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
         simulation_filename = convert_year_to_filename(local_lgm_year)
 
@@ -403,7 +455,7 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
     return simulation_scores, correct_presence_km2, overestimation_km2, underestimation_km2, correct_absence_km2
 
 
-def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number):
+def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number=None):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -421,11 +473,8 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
 
     print("Performing critical success index validation...")
 
-
-    for simulation_index in range(1,last_simulation_number+1):
-        simulation_number = str(simulation_index)
-
-
+    # Loop through simulations that have valid LGM data
+    for simulation_number in local_lgm_year_areas.keys():
         local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
         simulation_filename = convert_year_to_filename(local_lgm_year)
 
