@@ -86,7 +86,7 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
-OUTPUT_NAME="semien_mountains_precal"
+OUTPUT_NAME="semien_mountains_precal_3"
 VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
 CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used in the `igm_run/` directory 
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
