@@ -8,11 +8,13 @@ import os
 import glob
 import pandas as pd
 import sys
+import shutil
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from utils import convert_year_to_timestep, set_name_with_timestep_format
 
 # Configurable parameters
 TOP_N = 10  # Number of top simulations to extract
+DESTINATION_FOLDER = os.path.expanduser("~/internal/top_simulations_extent_files/")  # Where to copy extent files
 
 def find_csv_file(folder_path):
     """Find the CSV file matching the pattern *_summary_percentage_rankings.csv"""
@@ -69,18 +71,113 @@ def extract_simulation_data(csv_file_path):
     
     return simulation_data
 
+def convert_years_to_ice_filenames(simulation_data):
+    """Convert years to ICE filename format using utility functions"""
+    ice_filenames = {}
+    
+    for sim_id, data in simulation_data.items():
+        if data['year'] is not None:
+            try:
+                timestep = convert_year_to_timestep(data['year'])
+                ice_filename = set_name_with_timestep_format(timestep)
+                ice_filenames[sim_id] = {
+                    'ice_filename': ice_filename,
+                    'year': data['year'],
+                    'rank': data['rank']
+                }
+            except Exception as e:
+                print(f"Warning: Could not convert year {data['year']} for simulation {sim_id}: {e}")
+        else:
+            print(f"Warning: No year data for simulation {sim_id}")
+    
+    return ice_filenames
+
+def find_simulation_folders(ensemble_path, simulation_ids):
+    """Find folders in ensemble path that match simulation IDs"""
+    if not os.path.exists(ensemble_path):
+        print(f"Error: Ensemble path {ensemble_path} does not exist")
+        return {}
+    
+    # Get all directories in ensemble path
+    all_dirs = [d for d in os.listdir(ensemble_path) 
+                if os.path.isdir(os.path.join(ensemble_path, d))]
+    
+    matching_folders = {}
+    
+    for sim_id in simulation_ids:
+        # Look for folders ending with the simulation ID
+        matching_dirs = [d for d in all_dirs if d.endswith(str(sim_id))]
+        
+        if matching_dirs:
+            if len(matching_dirs) == 1:
+                matching_folders[sim_id] = matching_dirs[0]
+            else:
+                print(f"Warning: Multiple folders found for simulation {sim_id}: {matching_dirs}")
+                matching_folders[sim_id] = matching_dirs[0]  # Take first match
+        else:
+            print(f"Warning: No folder found for simulation {sim_id}")
+    
+    return matching_folders
+
+def copy_extent_files(ensemble_path, simulation_folders, ice_filenames, destination):
+    """Search for and copy extent files matching ICE filenames"""
+    # Create destination directory if it doesn't exist
+    os.makedirs(destination, exist_ok=True)
+    
+    copied_files = []
+    
+    for sim_id, folder_name in simulation_folders.items():
+        if sim_id not in ice_filenames:
+            continue
+            
+        ice_filename = ice_filenames[sim_id]['ice_filename']
+        simulation_folder_path = os.path.join(ensemble_path, folder_name)
+        
+        print(f"Searching for {ice_filename}.* files in {folder_name}...")
+        
+        # Search for files matching the ICE filename pattern
+        extent_files = []
+        for root, dirs, files in os.walk(simulation_folder_path):
+            for file in files:
+                if file.startswith(ice_filename + "."):
+                    extent_files.append(os.path.join(root, file))
+        
+        if extent_files:
+            print(f"  Found {len(extent_files)} files for simulation {sim_id}")
+            
+            # Copy each file to destination
+            for file_path in extent_files:
+                filename = os.path.basename(file_path)
+                dest_path = os.path.join(destination, f"sim_{sim_id}_{filename}")
+                
+                try:
+                    shutil.copy2(file_path, dest_path)
+                    copied_files.append(dest_path)
+                    print(f"  Copied: {filename} -> {os.path.basename(dest_path)}")
+                except Exception as e:
+                    print(f"  Error copying {filename}: {e}")
+        else:
+            print(f"  No extent files found for simulation {sim_id} (looking for {ice_filename}.*)")
+    
+    return copied_files
+
 def main():
-    parser = argparse.ArgumentParser(description='Extract top simulation data from percentage rankings CSV')
-    parser.add_argument('folder_path', help='Path to folder containing the CSV file')
+    parser = argparse.ArgumentParser(description='Extract top simulation data and copy extent files')
+    parser.add_argument('csv_folder', help='Path to folder containing the CSV file')
+    parser.add_argument('ensemble_path', help='Path to calibration ensemble folder')
     
     args = parser.parse_args()
     
-    if not os.path.exists(args.folder_path):
-        print(f"Error: Folder {args.folder_path} does not exist")
+    if not os.path.exists(args.csv_folder):
+        print(f"Error: CSV folder {args.csv_folder} does not exist")
+        sys.exit(1)
+    
+    if not os.path.exists(args.ensemble_path):
+        print(f"Error: Ensemble path {args.ensemble_path} does not exist")
         sys.exit(1)
     
     # Find the CSV file
-    csv_file = find_csv_file(args.folder_path)
+    csv_file = find_csv_file(args.csv_folder)
     print(f"Found CSV file: {csv_file}")
     
     # Extract simulation data
@@ -90,8 +187,43 @@ def main():
     for sim_id, data in simulation_data.items():
         print(f"Simulation {sim_id}: Year {data['year']}, Rank {data['rank']}")
     
-    # Store the data for future use (you can modify this part as needed)
-    print(f"\nExtracted data for {len(simulation_data)} simulations")
+    # Convert years to ICE filenames
+    ice_filenames = convert_years_to_ice_filenames(simulation_data)
+    
+    print(f"\nConverted to ICE filenames:")
+    for sim_id, data in ice_filenames.items():
+        print(f"Simulation {sim_id}: {data['ice_filename']} (Year {data['year']})")
+    
+    # Find matching simulation folders
+    simulation_folders = find_simulation_folders(args.ensemble_path, ice_filenames.keys())
+    
+    print(f"\nFound simulation folders:")
+    for sim_id, folder_name in simulation_folders.items():
+        print(f"Simulation {sim_id}: {folder_name}")
+    
+    # Copy extent files
+    if simulation_folders:
+        # Create specific destination folder based on ensemble path basename
+        ensemble_basename = os.path.basename(args.ensemble_path.rstrip('/'))
+        specific_destination = os.path.join(DESTINATION_FOLDER, ensemble_basename)
+        
+        print(f"\nCopying extent files to {specific_destination}...")
+        copied_files = copy_extent_files(args.ensemble_path, simulation_folders, 
+                                       ice_filenames, specific_destination)
+        
+        print(f"\nSummary:")
+        print(f"- Found {len(simulation_data)} top simulations")
+        print(f"- Converted {len(ice_filenames)} to ICE filenames")
+        print(f"- Located {len(simulation_folders)} simulation folders")
+        print(f"- Copied {len(copied_files)} extent files")
+        
+        if copied_files:
+            print(f"\nFiles copied to {specific_destination}:")
+            for file_path in copied_files:
+                print(f"  {os.path.basename(file_path)}")
+    else:
+        print("No matching simulation folders found!")
+    
     return simulation_data
 
 if __name__ == "__main__":
