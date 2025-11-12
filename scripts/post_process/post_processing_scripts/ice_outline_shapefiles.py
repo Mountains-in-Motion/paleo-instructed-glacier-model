@@ -35,6 +35,9 @@ import numpy as np
 from rasterio import features
 import geopandas as gpd
 from shapely.geometry import shape
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from utils import convert_year_to_timestep, set_name_with_timestep_format
 
 def extract_year_from_filename(filename):
     """Extract year from filename following the pattern thk-XXXXX.tif."""

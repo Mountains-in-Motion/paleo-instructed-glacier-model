@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""
+Script to extract top simulation data from percentage rankings CSV files.
+"""
+
+import argparse
+import os
+import glob
+import pandas as pd
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from utils import convert_year_to_timestep, set_name_with_timestep_format
+
+# Configurable parameters
+TOP_N = 10  # Number of top simulations to extract
+
+def find_csv_file(folder_path):
+    """Find the CSV file matching the pattern *_summary_percentage_rankings.csv"""
+    pattern = os.path.join(folder_path, "*_summary_percentage_rankings.csv")
+    csv_files = glob.glob(pattern)
+    
+    if not csv_files:
+        print(f"Error: No CSV file matching pattern '*_summary_percentage_rankings.csv' found in {folder_path}")
+        sys.exit(1)
+    elif len(csv_files) > 1:
+        print(f"Warning: Multiple CSV files found, using: {csv_files[0]}")
+    
+    return csv_files[0]
+
+def extract_simulation_data(csv_file_path):
+    """Extract simulation data from the CSV file"""
+    try:
+        df = pd.read_csv(csv_file_path)
+    except Exception as e:
+        print(f"Error reading CSV file: {e}")
+        sys.exit(1)
+    
+    if len(df) == 0:
+        print("Error: CSV file is empty")
+        sys.exit(1)
+    
+    # Get top N rows
+    top_rows = df.head(TOP_N)
+    
+    simulation_data = {}
+    
+    for idx, row in top_rows.iterrows():
+        # Get simulation ID from first column
+        simulation_id = int(row.iloc[0])
+        
+        # Get the last column and extract year from array structure [year, area]
+        last_column = row.iloc[-1]
+        if isinstance(last_column, str):
+            # Remove brackets and split by comma to get year (first element)
+            array_content = last_column.strip('[]"')
+            year_value = array_content.split(',')[0].strip()
+            try:
+                year = int(year_value)
+            except ValueError:
+                print(f"Warning: Could not parse year from '{year_value}' for simulation {simulation_id}")
+                year = None
+        else:
+            year = last_column
+        
+        simulation_data[simulation_id] = {
+            'year': year,
+            'rank': idx + 1
+        }
+    
+    return simulation_data
+
+def main():
+    parser = argparse.ArgumentParser(description='Extract top simulation data from percentage rankings CSV')
+    parser.add_argument('folder_path', help='Path to folder containing the CSV file')
+    
+    args = parser.parse_args()
+    
+    if not os.path.exists(args.folder_path):
+        print(f"Error: Folder {args.folder_path} does not exist")
+        sys.exit(1)
+    
+    # Find the CSV file
+    csv_file = find_csv_file(args.folder_path)
+    print(f"Found CSV file: {csv_file}")
+    
+    # Extract simulation data
+    simulation_data = extract_simulation_data(csv_file)
+    
+    print(f"\nTop {TOP_N} simulations:")
+    for sim_id, data in simulation_data.items():
+        print(f"Simulation {sim_id}: Year {data['year']}, Rank {data['rank']}")
+    
+    # Store the data for future use (you can modify this part as needed)
+    print(f"\nExtracted data for {len(simulation_data)} simulations")
+    return simulation_data
+
+if __name__ == "__main__":
+    main()
