@@ -91,7 +91,7 @@ RESULT_LINK_FOLDER="/results/"
 LOCAL_LGM_RANGE_START = -35000
 LOCAL_LGM_RANGE_END = -18000
 LGM_RANGE_TIMESTEP = 100
-REDO_LGM_SEARCH = True
+REDO_LGM_SEARCH = False
 LOCAL_PRESENT_DAY_TIME = 2000
 
 
@@ -160,7 +160,7 @@ def main():
     percentage_area_diff_present_day = calculate_score_percentage_to_comparison(present_day_area_difference_values, validation_area_present_day)
     print(f"rank: {lgm_area_difference_rank}")
 
-    print(f"perctent score : {percentage_area_diff_lgm}")
+    print(f"percent score : {percentage_area_diff_lgm}")
 
     ########################################### 
     ### Validate method 2: Confusion Matrix ###
@@ -213,8 +213,11 @@ def main():
     validation_volume_value = get_mountain_range_validation_volume()
     validation_dict = {str(i): validation_volume_value for i in range(1, 28)}
 
-    #TODO: Calcuclate perctange score for volume (this does not work): 
-    percentage_volume_score= {key: value / validation_volume_value * 100 for key, value in volume_difference_values.items()}
+    #TODO: Calcuclate percentage score for volume (this does not work): 
+    if validation_volume_value != 0:
+        percentage_volume_score= {key: value / validation_volume_value * 100 for key, value in volume_difference_values.items()}
+    else: 
+        percentage_volume_score = {key: 0.0 for key in simulation_volume_values.keys()}
 
     ################################################# 
     ### Validate method 4: Critical Success Index ###
@@ -222,8 +225,12 @@ def main():
 
     print("\nNext method:\n")
     lgm_csi_scores = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, last_simulation_number=27)
-    present_day_csi_scores = validate_critical_success_index_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs, last_simulation_number=27)
 
+    if validation_volume_value != 0:
+        present_day_csi_scores = validate_critical_success_index_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs, last_simulation_number=27)
+    else:
+        present_day_csi_scores = {key: 100.0 if value == 0 else 0.0 for key, value in simulation_volume_values.items()}
+    
     lgm_csi_rank = dict_to_ranked_list(lgm_csi_scores)
     present_day_csi_rank = dict_to_ranked_list(present_day_csi_scores)
 
