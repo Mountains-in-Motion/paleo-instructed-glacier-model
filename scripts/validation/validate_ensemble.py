@@ -41,12 +41,12 @@ from pyproj import CRS
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
-OUTPUT_NAME="caucasus_500m_full"
-VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
-RESULT_LINK_FOLDER="/results/"
+# OUTPUT_NAME="caucasus_500m_full_test"
+# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/"
 
 
 # OUTPUT_NAME="northern_andes_ecuadorian_cordilleras"
@@ -70,13 +70,28 @@ RESULT_LINK_FOLDER="/results/"
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/santa_marta_500m_full_calibration_ensemble/"
 # RESULT_LINK_FOLDER="/results/"
 
+# OUTPUT_NAME="northern_andes_wc_cordillera"
+# VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ws_cordilleras/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/west_central_cordilleras_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="west_central_cordilleras_500m_full_calibration" # the folder name inside directory above, sans _# 
+# RESULT_LINK_FOLDER="/results/"
+
+
+OUTPUT_NAME="semien_mountains_500m_full"
+VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_500m_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="semien_mountains_500m_full_calibration" # the folder name inside directory above, sans _# 
+RESULT_LINK_FOLDER="/results/"
+
 
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -35000
 LOCAL_LGM_RANGE_END = -18000
 LGM_RANGE_TIMESTEP = 100
-REDO_LGM_SEARCH = False
+REDO_LGM_SEARCH = True
 LOCAL_PRESENT_DAY_TIME = 2000
 
 
@@ -542,8 +557,9 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
     for simulation_index in range(1, 28):
         simulation_number = str(simulation_index)
 
-        lgm_range_areas = {}
+        lgm_range_areas = {} #per simulation 
 
+        # Loop through the rime range specified for the search:
         for lgm_year_step in range(start_lgm_range, end_lgm_range+1, time_step):
             lgm_year_filename = convert_year_to_filename(lgm_year_step)
             # print(f"Checking area of lgm_year_step: {lgm_year_step}, lgm_year_filename: {lgm_year_filename}")
@@ -551,17 +567,15 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
                 time_step_extent = load_spesific_calibration_simulation(simulation_number, lgm_year_filename)
                 time_step_area = time_step_extent.to_crs(utm_crs).area_km2.sum() # km^2    
                 lgm_range_areas[lgm_year_step] = time_step_area
-
-                lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
-                max_area = lgm_range_areas[lgm_year]
+                # print(f"The time step {lgm_year_step}/{lgm_year_filename} DOES CONTAIN area: {time_step_area}")
             else: 
-                #print(f"The time step {lgm_year_step}/{lgm_year_filename} does not exist and/or does not contain any ice")
+                print(f"The time step {lgm_year_step}/{lgm_year_filename} does not exist and/or does not contain any ice")
+                lgm_range_areas[-20_000] = 0
 
-                lgm_year = -20_000
-                max_area = 0
+        lgm_year = max(lgm_range_areas, key=lgm_range_areas.get)
+        max_area = lgm_range_areas[lgm_year]
 
         print(f"Simulation #{simulation_number}, LGM year: {lgm_year}, area: {max_area}")
-
         local_lgm_year_per_calibration_simulation[simulation_number] = [lgm_year, max_area]
     return local_lgm_year_per_calibration_simulation
 
