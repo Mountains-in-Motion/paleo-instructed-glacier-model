@@ -41,12 +41,13 @@ from pyproj import CRS
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
-# OUTPUT_NAME="caucasus_500m_full_test"
-# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
-# RESULT_LINK_FOLDER="/results/"
+OUTPUT_NAME="caucasus_500m_full_test_expanded"
+VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 33
 
 
 # OUTPUT_NAME="northern_andes_ecuadorian_cordilleras"
@@ -78,12 +79,12 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 
 
-OUTPUT_NAME="semien_mountains_500m_full"
-VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_500m_full_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="semien_mountains_500m_full_calibration" # the folder name inside directory above, sans _# 
-RESULT_LINK_FOLDER="/results/"
+# OUTPUT_NAME="semien_mountains_500m_full"
+# VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="semien_mountains_500m_full_calibration" # the folder name inside directory above, sans _# 
+# RESULT_LINK_FOLDER="/results/"
 
 
 
@@ -91,7 +92,7 @@ RESULT_LINK_FOLDER="/results/"
 LOCAL_LGM_RANGE_START = -35000
 LOCAL_LGM_RANGE_END = -18000
 LGM_RANGE_TIMESTEP = 100
-REDO_LGM_SEARCH = False
+REDO_LGM_SEARCH = True
 LOCAL_PRESENT_DAY_TIME = 2000
 
 
@@ -152,8 +153,8 @@ def main():
     validation_area_present_day = validation_present_day.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
 
     # Get dictionary to print the validtion area in the result table
-    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, 28)}
-    validation_area_present_day_dict = {str(i): validation_area_present_day for i in range(1, 28)}
+    validation_area_lgm_dict= {str(i): validation_area_lgm for i in range(1, NUMBER_OF_SIMS+1)}
+    validation_area_present_day_dict = {str(i): validation_area_present_day for i in range(1, NUMBER_OF_SIMS+1)}
  
     # Calculate percentage "score". Calculated by the area difference percentage in comparison to the validation area:
     percentage_area_diff_lgm = calculate_score_percentage_to_comparison(lgm_area_difference_values, validation_area_lgm)
@@ -211,7 +212,7 @@ def main():
 
     # Get dictionary to print the validtion volume in the result table
     validation_volume_value = get_mountain_range_validation_volume()
-    validation_dict = {str(i): validation_volume_value for i in range(1, 28)}
+    validation_dict = {str(i): validation_volume_value for i in range(1, NUMBER_OF_SIMS+1)}
 
     #TODO: Calcuclate percentage score for volume (this does not work): 
     if validation_volume_value != 0:
@@ -224,10 +225,10 @@ def main():
     ################################################# 
 
     print("\nNext method:\n")
-    lgm_csi_scores = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, last_simulation_number=27)
+    lgm_csi_scores = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, last_simulation_number=NUMBER_OF_SIMS)
 
     if validation_volume_value != 0:
-        present_day_csi_scores = validate_critical_success_index_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs, last_simulation_number=27)
+        present_day_csi_scores = validate_critical_success_index_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs, last_simulation_number=NUMBER_OF_SIMS)
     else:
         present_day_csi_scores = {key: 100.0 if value == 0 else 0.0 for key, value in simulation_volume_values.items()}
     
@@ -561,7 +562,7 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
 
 
     #Loop through the 27 calibration simulations and get a max extent year for each
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, NUMBER_OF_SIMS+1):
         simulation_number = str(simulation_index)
 
         lgm_range_areas = {} #per simulation 
@@ -632,7 +633,7 @@ def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_c
     print(f"Validation area {validation_area} km^2")
 
     # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, NUMBER_OF_SIMS+1):
         simulation_number = str(simulation_index)
 
         local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
@@ -651,7 +652,7 @@ def validate_area_difference_at_present(present_day_filename, validation_data, u
     print(f"Validation area {validation_area} km^2")
 
     # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, NUMBER_OF_SIMS+1):
         simulation_number = str(simulation_index)
 
         if check_exist_spesific_calibration_simulation(simulation_number, present_day_filename):
@@ -782,7 +783,7 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
 
     print("Performing confusion matrix validation for LGM...")
 
-    for simulation_index in range(1,28):
+    for simulation_index in range(1, NUMBER_OF_SIMS+1):
         simulation_number = str(simulation_index)
 
         local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
@@ -841,7 +842,7 @@ def validate_confusion_matrix_at_present(present_day_filename, validation_shape,
 
     print("Performing confusion matrix validation for present day...")
 
-    for simulation_index in range(1,28):
+    for simulation_index in range(1, NUMBER_OF_SIMS+1):
         simulation_number = str(simulation_index)
         
         if check_exist_spesific_calibration_simulation(simulation_number, present_day_filename):
@@ -890,7 +891,7 @@ def validate_volume_difference():
     print("Performing volume difference validation...")
     print(f"Validation volume (present day): {validation_volume}")
 
-    for simulation_index in range(1, 28):
+    for simulation_index in range(1, NUMBER_OF_SIMS+1):
         simulation_number = str(simulation_index)
         
         # get volume of ice in simulation

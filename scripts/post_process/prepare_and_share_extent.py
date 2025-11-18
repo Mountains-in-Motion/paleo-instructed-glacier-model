@@ -12,7 +12,7 @@ import glob
 from pathlib import Path
 
 # Hardcoded default destination path
-DEFAULT_DESTINATION = os.path.expanduser("~/one_drive/Eline Sterre Rentier's files - Sjur- glacier reconstructions/best_fit_validated_mountain_range_results")
+DEFAULT_DESTINATION = os.path.expanduser("~/one_drive/Eline Sterre Rentier's files - Sjur- glacier reconstructions/best_fit_validated_mountain_range_results/")
 
 def parse_arguments():
     """Parse command line arguments."""
@@ -91,25 +91,21 @@ def main():
     """Main function."""
     args = parse_arguments()
     
-    # Expand user path if needed
-    input_path = os.path.expanduser(args.input_path)
-    destination_path = os.path.expanduser(args.destination_path)
-    
     # Validate input path
-    if not os.path.isdir(input_path):
-        print(f"Error: Input path '{input_path}' is not a valid directory")
+    if not os.path.isdir(args.input_path):
+        print(f"Error: Input path '{args.input_path}' is not a valid directory")
         sys.exit(1)
     
     # Validate destination path
-    if not os.path.isdir(destination_path):
-        print(f"Error: Destination path '{destination_path}' is not a valid directory")
+    if not os.path.isdir(args.destination_path):
+        print(f"Error: Destination path '{args.destination_path}' is not a valid directory")
         sys.exit(1)
     
-    print(f"Input path: {input_path}")
-    print(f"Destination path: {destination_path}")
+    print(f"Input path: {args.input_path}")
+    print(f"Destination path: {args.destination_path}")
     print(f"Folder name: {args.folder_name}")
     
-    process_files(input_path, destination_path, args.folder_name)
+    process_files(args.input_path, args.destination_path, args.folder_name)
 
 if __name__ == "__main__":
     main()

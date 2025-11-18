@@ -86,13 +86,24 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
-OUTPUT_NAME="semien_mountains_precal_4"
-VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
-CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble_4/"
+# OUTPUT_NAME="semien_mountains_precal_4"
+# VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
+# CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used in the `igm_run/` directory 
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble_4/"
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER=27 #Default will be 27
+
+
+
+OUTPUT_NAME="mount_elgon_precal"
+VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_elgon/"
+CURRENT_ENSEMBLE_NAME="mount_elgon_pre_calibration" # the folder name used in the `igm_run/` directory 
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_elgon_pre_calibration_ensemble_2/"
 RESULT_LINK_FOLDER="/results/"
 LAST_SIMULATION_NUMBER=27 #Default will be 27
+
 
 # Specify if the results are linked or not (just the folder name):
 # RESULT_LINK_FOLDER="/result_links/"

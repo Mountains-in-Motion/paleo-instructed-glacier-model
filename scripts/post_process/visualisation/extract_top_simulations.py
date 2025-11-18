@@ -13,7 +13,7 @@ sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from utils import convert_year_to_timestep, set_name_with_timestep_format
 
 # Configurable parameters
-TOP_N = 10  # Number of top simulations to extract
+TOP_N = 20  # Number of top simulations to extract
 DESTINATION_FOLDER = os.path.expanduser("~/internal/top_simulations_extent_files/")  # Where to copy extent files
 
 def find_csv_file(folder_path):
