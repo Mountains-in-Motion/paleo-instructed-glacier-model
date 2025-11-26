@@ -86,27 +86,33 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
-# OUTPUT_NAME="semien_mountains_precal_4"
+# OUTPUT_NAME="semien_mountains_precal_5"
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
 # CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble_4/"
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble_5/"
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER=3 #Default will be 27
+
+
+# OUTPUT_NAME="mount_elgon_precal_2"
+# VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_elgon/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_elgon_pre_calibration_ensemble_2/mount_elgon_pre_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="mount_elgon_pre_calibration" # the folder name used in the `igm_run/` directory 
 # RESULT_LINK_FOLDER="/results/"
 # LAST_SIMULATION_NUMBER=27 #Default will be 27
 
 
-
-OUTPUT_NAME="mount_elgon_precal"
-VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_elgon/"
-CURRENT_ENSEMBLE_NAME="mount_elgon_pre_calibration" # the folder name used in the `igm_run/` directory 
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_elgon_pre_calibration_ensemble_2/"
+OUTPUT_NAME="mount_kenya_kilimanjaro_masked_precal"
+VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_kenya_and_kilimanjaro/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble/"
+CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_pre_calibration" # the folder name used in the `igm_run/` directory 
 RESULT_LINK_FOLDER="/results/"
-LAST_SIMULATION_NUMBER=27 #Default will be 27
+LAST_SIMULATION_NUMBER=18 #Default will be 27
+use_validation_mask=True
 
-
-# Specify if the results are linked or not (just the folder name):
-# RESULT_LINK_FOLDER="/result_links/"
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -34000
@@ -133,6 +139,11 @@ def main():
     bounding_box = gpd.read_file(BOUNDING_BOX_PATH)
     validation_lgm = gpd.read_file(LGM_VALIDATION_PATH)
 
+    if use_validation_mask:
+        validation_mask = gpd.read_file(VALIDATION_BASE_PATH + "validation_mask.shp")
+    else:
+        validation_mask = None
+
     # Get the UTM projection of the validation data and the 
     local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
 
@@ -146,7 +157,7 @@ def main():
     # Validate method 1: Area Difference 
 
     # Get dictionary to print the validtion area in the result table
-    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
+    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs, validation_mask=validation_mask)
     lgm_area_difference_rank = dict_to_ranked_list(lgm_area_difference_values, reverse=False) #Lower value is better
 
     validation_area_lgm = validation_lgm.to_crs(local_mountain_range_utm_crs).area.sum()/1_000_000 # km^2
@@ -154,7 +165,7 @@ def main():
     percentage_area_diff_lgm = {key: value / validation_area_lgm * 100 for key, value in lgm_area_difference_values.items()}
 
     # Validate method 2: Confusion Matrix 
-    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
+    lgm_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestiation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, validation_mask=validation_mask) 
 
     lgm_confusion_matrix_rank = dict_to_ranked_list(lgm_scores)
 
@@ -162,7 +173,7 @@ def main():
     sum_of_over_under = {k: lgm_overestimation_km2[k] + lgm_underestiation_km2[k] for k in lgm_underestiation_km2.keys()} 
 
     # Validation method (~new~): Critical Success Index (SCI)
-    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
+    critical_success_index = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, validation_mask=validation_mask) 
     print(f"SCI: {critical_success_index}")
     lgm_csi_rank = dict_to_ranked_list(critical_success_index)
 
@@ -440,38 +451,69 @@ def get_local_lgm_for_each_calibration_simulation(utm_crs, start_lgm_range, end_
     
     return local_lgm_year_per_calibration_simulation, excluded_simulations
 
-def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, last_simulation_number=None):
+def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, last_simulation_number=None, validation_mask=None):
     area_differences = {}
-    validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
+
+    # Clip the validation data to mask if applicable:
+    if use_validation_mask:
+        print("Clipping validation data to mask...")
+        validation_mask = validation_mask.to_crs(utm_crs)
+        validation_data_clipped = validation_data.to_crs(utm_crs).clip(validation_mask) # clip validation to mask
+        validation_area = validation_data_clipped.area.sum()/1_000_000 # km^2
+    else:
+        validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
 
     print("Performing area difference validation...")
     print(f"Validation area {validation_area} km^2")
 
-    # Loops through simulations that have valid LGM data
-    for simulation_number in local_lgm_year_areas.keys():
-        local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
 
-        # compare area to validation data
-        area_difference = abs(local_lgm_area - validation_area)
-        area_differences[simulation_number] = area_difference
+    if use_validation_mask:
+        # Calculate the simulation area masked:
+        for simulation_number in local_lgm_year_areas.keys():
+            local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
+            simulation_filename = convert_year_to_filename(local_lgm_year)
+
+            simulation_shape_before_mask = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+            simulation_shape = simulation_shape_before_mask.clip(validation_mask) # Clip simulation shape to the mask
+            simulation_union = simulation_shape.geometry.union_all()
+        
+            local_lgm_area_masked = simulation_union.area/1_000_000 # km^2
+
+            # compare area to validation data
+            area_difference = abs(local_lgm_area_masked - validation_area)
+            area_differences[simulation_number] = area_difference
+    else:
+        # Loops through simulations that have valid LGM data
+        for simulation_number in local_lgm_year_areas.keys():
+            local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
+
+            # compare area to validation data
+            area_difference = abs(local_lgm_area - validation_area)
+            area_differences[simulation_number] = area_difference
 
     return area_differences
 
 
-def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number=None):
+def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number=None, validation_mask=None):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
+
     simulation_scores = {}
     correct_presence_km2 = {}
     overestimation_km2 = {}
     underestimation_km2 = {}
     correct_absence_km2 = {}
 
-    validation_shape = validation_shape.to_crs(utm_crs)
-    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
+    if use_validation_mask:
+        validation_mask = validation_mask.to_crs(utm_crs)
+        bounding_box = validation_mask.to_crs(utm_crs) # If using a mask, set the mask as the bounding box
+        validation_shape = validation_shape.to_crs(utm_crs).clip(validation_mask) # clip validation to mask
+    else: 
+        bounding_box = bounding_box.to_crs(utm_crs)
+        validation_shape = validation_shape.to_crs(utm_crs)
 
-    bounding_box = bounding_box.to_crs(utm_crs)
+    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
     bounding_box_union = bounding_box.union_all()
 
     print("Performing confusion matrix validation...")
@@ -482,6 +524,9 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
         simulation_filename = convert_year_to_filename(local_lgm_year)
 
         simulation_shape = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+        if use_validation_mask:
+            simulation_shape = simulation_shape.clip(validation_mask)
+
         simulation_union = simulation_shape.geometry.union_all()
 
         # Get intersect of simulation_shape and validation_shape 
@@ -509,16 +554,12 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
         correct_area = correct_presence + correct_absence
         accuracy_score = correct_area / total_area
 
-        # total_area = correct_presence + simulation_underestimate + simulation_overestimate
-        # correct_area = correct_presence
-        # accuracy_score = correct_area / total_area
-
         simulation_scores[simulation_number] = accuracy_score
 
     return simulation_scores, correct_presence_km2, overestimation_km2, underestimation_km2, correct_absence_km2
 
 
-def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number=None):
+def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number=None, validation_mask=None):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -528,10 +569,17 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
     underestimation_km2 = {}
     correct_absence_km2 = {}
 
-    validation_shape = validation_shape.to_crs(utm_crs)
-    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
+    if use_validation_mask:
+        print("Clipping to validation mask...")
+        validation_mask = validation_mask.to_crs(utm_crs)
+        bounding_box = validation_mask.to_crs(utm_crs) # If using a mask, set the mask as the bounding box
+        validation_shape = validation_shape.to_crs(utm_crs).clip(validation_mask) # clip validation to mask
+    else: 
+        bounding_box = bounding_box.to_crs(utm_crs)
+        validation_shape = validation_shape.to_crs(utm_crs)
 
-    bounding_box = bounding_box.to_crs(utm_crs)
+
+    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
     bounding_box_union = bounding_box.union_all()
 
     print("Performing critical success index validation...")
@@ -542,6 +590,9 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
         simulation_filename = convert_year_to_filename(local_lgm_year)
 
         simulation_shape = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+        if use_validation_mask:
+            simulation_shape = simulation_shape.clip(validation_mask)
+
         simulation_union = simulation_shape.geometry.union_all()
 
         # Get intersect of simulation_shape and validation_shape 
