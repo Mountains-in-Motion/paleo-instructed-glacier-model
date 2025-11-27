@@ -27,10 +27,10 @@ from rasterio.transform import from_bounds
 def find_shapefiles(folder_path):
     """Find all sim_*_ICE02920.shp files in the folder."""
     folder = Path(folder_path)
-    shapefiles = sorted(folder.glob("sim_*_ICE02920.shp"))
+    shapefiles = sorted(folder.glob("sim_*_ICE*.shp"))
     
     if not shapefiles:
-        raise ValueError(f"No shapefiles matching pattern 'sim_*_ICE02920.shp' found in {folder_path}")
+        raise ValueError(f"No shapefiles matching pattern 'sim_*_ICE*.shp' found in {folder_path}")
     
     print(f"Found {len(shapefiles)} shapefiles:")
     for shp in shapefiles:
