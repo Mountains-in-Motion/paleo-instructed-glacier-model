@@ -20,19 +20,25 @@ from pyproj import CRS
 
 # CHANGE THESE PER VALIDATION:
 
-# OUTPUT_NAME="sierra_nevada_2"
+# OUTPUT_NAME="sierra_nevada_500m"
 # VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
-# CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_full_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_full_calibration_2/"
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="sierra_nevada_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+#
 # RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27_
 
-# OUTPUT_NAME="albertine_rift_ruwenzori"
+# OUTPUT_NAME="albertine_rift_ruwenzori_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
-# CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
-# RESULT_LINK_FOLDER="/result_links/"
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/ruwenzori_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="ruwenzori_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
 
 # OUTPUT_NAME="east_african_rift"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
@@ -41,28 +47,34 @@ from pyproj import CRS
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
-OUTPUT_NAME="caucasus_500m_full_test_expanded"
-VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
-RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 33
+# OUTPUT_NAME="caucasus_500m_full_test_expanded"
+# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 33
 
 
-# OUTPUT_NAME="northern_andes_ecuadorian_cordilleras"
+# OUTPUT_NAME="northern_andes_ecuadorian_cordilleras_new_validation_method"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ecuadorian_cordilleras/"
-# CURRENT_ENSEMBLE_NAME="northern_andes_ecuadorian_cordilleras_full_calibration" # the folder name used in the `igm_run/` directory 
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras_full_calibration/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ecuadorian_cordilleras_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/ecuadorian_cordilleras_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="ecuadorian_cordilleras_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+#
 # RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
 
-# OUTPUT_NAME="northern_andes_east_and_merida"
+# OUTPUT_NAME="east_and_merida_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_eastern_cordillera/"
-# CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_pre_calibration" # the folder name used in the `igm_run/` directory 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_east_cordillera_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/eastern_cord_and_merida_pre_calibration_ensemble/"
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/eastern_cord_and_merida_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+#
 # RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
 
 # OUTPUT_NAME="northern_andes_santa_marta"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_santamarta/"
@@ -79,20 +91,32 @@ NUMBER_OF_SIMS = 33
 # RESULT_LINK_FOLDER="/results/"
 
 
-# OUTPUT_NAME="semien_mountains_500m_full"
+# OUTPUT_NAME="semien_mountains_500m_full_test_2"
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_500m_full_calibration_ensemble/"
 # CURRENT_ENSEMBLE_NAME="semien_mountains_500m_full_calibration" # the folder name inside directory above, sans _# 
 # RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# use_validation_mask=False
 
+OUTPUT_NAME="mount_kenya_and_kili_unmasked"
+VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_kenya_and_kilimanjaro/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
+
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 27
+use_validation_mask=False
 
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -35000
 LOCAL_LGM_RANGE_END = -18000
 LGM_RANGE_TIMESTEP = 100
-REDO_LGM_SEARCH = True
+REDO_LGM_SEARCH = False
 LOCAL_PRESENT_DAY_TIME = 2000
 
 
@@ -121,6 +145,11 @@ def main():
     validation_present_day = gpd.read_file(PRESENT_DAY_VALIDATION_PATH)
     validation_lgm = gpd.read_file(LGM_VALIDATION_PATH)
 
+    if use_validation_mask:
+        validation_mask = gpd.read_file(VALIDATION_BASE_PATH + "validation_mask.shp")
+    else:
+        validation_mask = None
+
     # Get the UTM projection of the validation data and the 
     local_mountain_range_utm_crs = get_utm_crs(validation_lgm)
 
@@ -141,7 +170,7 @@ def main():
     ########################################### 
 
     print("Area difference at LGM:")
-    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs)
+    lgm_area_difference_values = validate_area_difference_at_lgm(local_LGMs, validation_lgm, local_mountain_range_utm_crs, validation_mask=validation_mask)
     lgm_area_difference_rank = dict_to_ranked_list(lgm_area_difference_values, reverse=False) #Lower value is better
 
     print("\nArea difference at Present Day:")
@@ -168,7 +197,7 @@ def main():
     ########################################### 
 
     print("\nNext method:\n")
-    lgm_confusion_matrix_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestimation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs) 
+    lgm_confusion_matrix_scores, lgm_correct_presence_km2, lgm_overestimation_km2, lgm_underestimation_km2, lgm_correct_absence_km2 = validate_confusion_matrix_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, validation_mask=validation_mask) 
     present_day_confusion_matrix_scores, present_day_correct_presence_km2, present_day_overestimation_km2, present_day_underestimation_km2, present_day_correct_absence_km2 = validate_confusion_matrix_at_present(present_day_filename, validation_present_day, bounding_box, local_mountain_range_utm_crs) 
     
     lgm_confusion_matrix_rank = dict_to_ranked_list(lgm_confusion_matrix_scores)
@@ -225,7 +254,7 @@ def main():
     ################################################# 
 
     print("\nNext method:\n")
-    lgm_csi_scores = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, last_simulation_number=NUMBER_OF_SIMS)
+    lgm_csi_scores = validate_critical_success_index_at_lgm(local_LGMs, validation_lgm, bounding_box, local_mountain_range_utm_crs, last_simulation_number=NUMBER_OF_SIMS, validation_mask=validation_mask)
 
     if validation_volume_value != 0:
         present_day_csi_scores = validate_critical_success_index_at_present(present_day_filename, validation_present_day, local_mountain_range_utm_crs, last_simulation_number=NUMBER_OF_SIMS)
@@ -625,22 +654,48 @@ def load_dict_from_csv(filename):
     print(f"Data loaded from {filename}")
     return data
 
-def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs):
+def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_crs, validation_mask=None):
     area_differences = {}
-    validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
+
+    # Clip the validation data to mask if applicable:
+    if use_validation_mask:
+        print("Clipping validation data to mask...")
+        validation_mask = validation_mask.to_crs(utm_crs)
+        validation_data_clipped = validation_data.to_crs(utm_crs).clip(validation_mask) # clip validation to mask
+        validation_area = validation_data_clipped.area.sum()/1_000_000 # km^2
+    else:
+        validation_area = validation_data.to_crs(utm_crs).area.sum()/1_000_000 # km^2 
 
     print("Performing area difference validation for LGM...")
     print(f"Validation area {validation_area} km^2")
 
-    # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
-    for simulation_index in range(1, NUMBER_OF_SIMS+1):
-        simulation_number = str(simulation_index)
+    if use_validation_mask:
+        # Calculate the simulation area masked:
+        for simulation_index in range(1, NUMBER_OF_SIMS+1):
+            simulation_number = str(simulation_index)
 
-        local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
+            local_lgm_year = local_lgm_year_areas[simulation_number][0] # dictionary format like '21': [-24000, 482.0],
+            simulation_filename = convert_year_to_filename(local_lgm_year)
 
-        # compare area to validation data
-        area_difference = abs(local_lgm_area - validation_area) 
-        area_differences[simulation_number] = area_difference
+            simulation_shape_before_mask = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+            simulation_shape = simulation_shape_before_mask.clip(validation_mask) # Clip simulation shape to the mask
+            simulation_union = simulation_shape.geometry.union_all()
+        
+            local_lgm_area_masked = simulation_union.area/1_000_000 # km^2
+
+            # compare area to validation data
+            area_difference = abs(local_lgm_area_masked - validation_area)
+            area_differences[simulation_number] = area_difference
+    else:
+        # Loops through every calibration simulation directory and loads the spesific simulation year shape file for comparison
+        for simulation_index in range(1, NUMBER_OF_SIMS+1):
+            simulation_number = str(simulation_index)
+
+            local_lgm_area = local_lgm_year_areas[simulation_number][0] #'21': [-24000, 482.0],
+
+            # compare area to validation data
+            area_difference = abs(local_lgm_area - validation_area) 
+            area_differences[simulation_number] = area_difference
 
     return area_differences
 
@@ -714,7 +769,7 @@ def validate_critical_success_index_at_present(present_day_filename, validation_
     return simulation_scores
 
 
-def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number):
+def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, last_simulation_number, validation_mask=None):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -724,10 +779,17 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
     underestimation_km2 = {}
     correct_absence_km2 = {}
 
-    validation_shape = validation_shape.to_crs(utm_crs)
-    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
+    if use_validation_mask:
+        print("Clipping to validation mask...")
+        validation_mask = validation_mask.to_crs(utm_crs)
+        bounding_box = validation_mask.to_crs(utm_crs) # If using a mask, set the mask as the bounding box
+        validation_shape = validation_shape.to_crs(utm_crs).clip(validation_mask) # clip validation to mask
+    else: 
+        bounding_box = bounding_box.to_crs(utm_crs)
+        validation_shape = validation_shape.to_crs(utm_crs)
 
-    bounding_box = bounding_box.to_crs(utm_crs)
+
+    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
     bounding_box_union = bounding_box.union_all()
 
     print("Performing critical success index validation for LGM...")
@@ -740,6 +802,8 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
 
         if check_exist_spesific_calibration_simulation(simulation_number, simulation_filename):
             simulation_shape = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+            if use_validation_mask:
+                simulation_shape = simulation_shape.clip(validation_mask)
             simulation_union = simulation_shape.geometry.union_all()
         else:
             simulation_union = Polygon()
@@ -765,7 +829,7 @@ def validate_critical_success_index_at_lgm(local_lgm_year_areas, validation_shap
 
     return simulation_scores
 
-def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs):
+def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bounding_box, utm_crs, validation_mask=None):
     """
     This function computes a confusion matrix score based on simulation_filename, validation_data and the bounding box. 
     """
@@ -775,10 +839,15 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
     underestimation_km2 = {}
     correct_absence_km2 = {}
 
-    validation_shape = validation_shape.to_crs(utm_crs)
-    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
+    if use_validation_mask:
+        validation_mask = validation_mask.to_crs(utm_crs)
+        bounding_box = validation_mask.to_crs(utm_crs) # If using a mask, set the mask as the bounding box
+        validation_shape = validation_shape.to_crs(utm_crs).clip(validation_mask) # clip validation to mask
+    else: 
+        bounding_box = bounding_box.to_crs(utm_crs)
+        validation_shape = validation_shape.to_crs(utm_crs)
 
-    bounding_box = bounding_box.to_crs(utm_crs)
+    validation_union = validation_shape.union_all() # .uinion_all() gives the union of all the smaller polygons in the set
     bounding_box_union = bounding_box.union_all()
 
     print("Performing confusion matrix validation for LGM...")
@@ -791,6 +860,8 @@ def validate_confusion_matrix_at_lgm(local_lgm_year_areas, validation_shape, bou
         
         if check_exist_spesific_calibration_simulation(simulation_number, simulation_filename):
             simulation_shape = load_spesific_calibration_simulation(simulation_number, simulation_filename).to_crs(utm_crs)
+            if use_validation_mask:
+                simulation_shape = simulation_shape.clip(validation_mask)
             simulation_union = simulation_shape.geometry.union_all()
         else:
             simulation_union = Polygon() #create an empty shape when the file is missing / no ice exist
