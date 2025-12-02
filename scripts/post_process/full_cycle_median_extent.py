@@ -332,8 +332,65 @@ def median_of_shape_files_raster(shape_file_list, save_path):
         else:
             total_area = median_gdf.geometry.area.sum()
             print(f"Median shapefile saved! {len(polygons)} features, total area: {total_area/1e6:.2f} km²")
+        
+        # Create smoothed version
+        create_smoothed_version(median_gdf, save_path, original_crs, all_bounds)
     else:
         print("No polygons created from raster")
+
+def create_smoothed_version(median_gdf, original_save_path, original_crs, all_bounds):
+    """Create a smoothed version of the median shapefile and save in separate folder."""
+    
+    # Create smoothed folder path
+    original_dir = os.path.dirname(original_save_path)
+    smoothed_dir = original_dir + "_smoothed"
+    os.makedirs(smoothed_dir, exist_ok=True)
+    
+    filename = os.path.basename(original_save_path)
+    smoothed_save_path = os.path.join(smoothed_dir, filename)
+    
+    try:
+        # Apply smoothing using buffer(0) to fix topology, then simplify
+        smoothed_gdf = median_gdf.copy()
+        
+        # Reproject to UTM for proper distance-based operations if in geographic CRS
+        working_crs = original_crs
+        if original_crs.to_string().startswith('EPSG:4'):  # Geographic CRS
+            # Find appropriate UTM zone for smoothing operations
+            center_lon = (all_bounds[0] + all_bounds[2]) / 2
+            center_lat = (all_bounds[1] + all_bounds[3]) / 2
+            utm_zone = int((center_lon + 180) / 6) + 1
+            hemisphere = 'north' if center_lat >= 0 else 'south'
+            working_crs = f'EPSG:326{utm_zone:02d}' if hemisphere == 'north' else f'EPSG:327{utm_zone:02d}'
+            smoothed_gdf = smoothed_gdf.to_crs(working_crs)
+        
+        # Set smoothing parameters in meters
+        tolerance = 400 # 200m simplification (more aggressive)
+        buffer_size = 500  # 150m buffer for smoothing (more aggressive)
+        
+        # Clean up geometry and smooth
+        smoothed_gdf['geometry'] = smoothed_gdf.geometry.buffer(0)  # Fix topology issues
+        smoothed_gdf['geometry'] = smoothed_gdf.geometry.simplify(tolerance, preserve_topology=True)
+        
+        # Buffer out then in to smooth sharp edges (more aggressive smoothing)
+        smoothed_gdf['geometry'] = smoothed_gdf.geometry.buffer(buffer_size)
+        smoothed_gdf['geometry'] = smoothed_gdf.geometry.buffer(-buffer_size)
+        
+        # Reproject back to original CRS if we changed it
+        if working_crs != original_crs:
+            smoothed_gdf = smoothed_gdf.to_crs(original_crs)
+        
+        # Remove any invalid geometries
+        smoothed_gdf = smoothed_gdf[smoothed_gdf.geometry.is_valid & ~smoothed_gdf.geometry.is_empty]
+        
+        if len(smoothed_gdf) > 0:
+            smoothed_gdf.to_file(smoothed_save_path)
+            print(f"Smoothed version saved: {smoothed_save_path}")
+        else:
+            print("Warning: Smoothing resulted in empty geometries")
+            
+    except Exception as e:
+        print(f"Error creating smoothed version: {e}")
 
 if __name__ == "__main__":
     main()
