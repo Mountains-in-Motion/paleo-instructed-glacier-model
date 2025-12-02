@@ -243,7 +243,7 @@ def main():
     # Plot and save PNG
     plot_overlap(overlap, bounds, crs, png_output, location_name)
     
-    print("\n✓ Processing complete!")
+    print("\n Processing complete!")
 
 
 if __name__ == "__main__":

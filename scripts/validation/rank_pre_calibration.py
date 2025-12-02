@@ -104,14 +104,29 @@ from pyproj import CRS
 # LAST_SIMULATION_NUMBER=27 #Default will be 27
 
 
-OUTPUT_NAME="mount_kenya_kilimanjaro_masked_precal"
-VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_kenya_and_kilimanjaro/"
+OUTPUT_NAME="mount_kenya_kilimanjaro_masked_precal_2"
+VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble/"
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble_2/mount_kenya_and_kilimanjaro_pre_calibration_ensemble/"
 CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_pre_calibration" # the folder name used in the `igm_run/` directory 
 RESULT_LINK_FOLDER="/results/"
-LAST_SIMULATION_NUMBER=18 #Default will be 27
+
+LAST_SIMULATION_NUMBER=27 #Default will be 27
 use_validation_mask=True
+
+
+# OUTPUT_NAME="southern_ethiopian_highlands_precal"
+# VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_southern_etiopian_highlands/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/southern_ethiopian_highlands_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/southern_ethiopian_highlands_precal_ensemble/"
+# CURRENT_ENSEMBLE_NAME="southern_ethiopian_highlands_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER = 27
+# use_validation_mask=False
+
 
 
 # Specify the local LGM time range 

@@ -100,12 +100,35 @@ from pyproj import CRS
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
-OUTPUT_NAME="mount_kenya_and_kili_unmasked"
-VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_kenya_and_kilimanjaro/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="mount_kenya_and_kili_unmasked"
+# VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_kenya_and_kilimanjaro/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# use_validation_mask=False
 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
+
+# OUTPUT_NAME="mount_elgon_500m_full"
+# VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_elgon/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_elgon_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="mount_elgon_500m_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# use_validation_mask=False
+
+OUTPUT_NAME="southern_ethiopian_highlands_precal"
+VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_southern_etiopian_highlands/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/southern_ethiopian_highlands_precal_ensemble/"
+CURRENT_ENSEMBLE_NAME="southern_ethiopian_highlands_pre_calibration" # the folder name inside directory above, sans _# 
 
 RESULT_LINK_FOLDER="/results/"
 NUMBER_OF_SIMS = 27

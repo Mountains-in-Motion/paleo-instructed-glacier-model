@@ -205,6 +205,7 @@ def main():
     if simulation_folders:
         # Create specific destination folder based on ensemble path basename
         ensemble_basename = os.path.basename(args.ensemble_path.rstrip('/'))
+        # ensemble_basename += "_test"
         specific_destination = os.path.join(DESTINATION_FOLDER, ensemble_basename)
         
         print(f"\nCopying extent files to {specific_destination}...")
