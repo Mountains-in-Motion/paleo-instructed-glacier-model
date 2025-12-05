@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(1.6 1.8 2)
-paf_values=(0.5)
-smb_melt_values=(1.2)
+lgm_precip_values=(0.2 0.4)
+paf_values=(1.15 1.1 1.05 1 9.95)
+smb_melt_values=(1.4)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then

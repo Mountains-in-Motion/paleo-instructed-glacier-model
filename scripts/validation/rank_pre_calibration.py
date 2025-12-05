@@ -104,16 +104,28 @@ from pyproj import CRS
 # LAST_SIMULATION_NUMBER=27 #Default will be 27
 
 
-OUTPUT_NAME="mount_kenya_kilimanjaro_masked_precal_2"
-VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="mount_kenya_kilimanjaro_masked_precal_2"
+# VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble_2/mount_kenya_and_kilimanjaro_pre_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_pre_calibration" # the folder name used in the `igm_run/` directory 
+# RESULT_LINK_FOLDER="/results/"
+#
+# LAST_SIMULATION_NUMBER=27 #Default will be 27
+# use_validation_mask=True
 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble_2/mount_kenya_and_kilimanjaro_pre_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_pre_calibration" # the folder name used in the `igm_run/` directory 
-RESULT_LINK_FOLDER="/results/"
 
-LAST_SIMULATION_NUMBER=27 #Default will be 27
-use_validation_mask=True
+OUTPUT_NAME="pyrenees_precal_2"
+VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/pyrenees_pre_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="pyrenees_pre_calibration" # the folder name used in the `igm_run/` directory 
+RESULT_LINK_FOLDER="/result_links/"
+
+LAST_SIMULATION_NUMBER=10 #Default will be 27 
+use_validation_mask=False
 
 
 # OUTPUT_NAME="southern_ethiopian_highlands_precal"

@@ -365,8 +365,8 @@ def create_smoothed_version(median_gdf, original_save_path, original_crs, all_bo
             smoothed_gdf = smoothed_gdf.to_crs(working_crs)
         
         # Set smoothing parameters in meters
-        tolerance = 400 # 200m simplification (more aggressive)
-        buffer_size = 500  # 150m buffer for smoothing (more aggressive)
+        tolerance = 200 # 200m simplification
+        buffer_size = 500  # 150m buffer for smoothing 
         
         # Clean up geometry and smooth
         smoothed_gdf['geometry'] = smoothed_gdf.geometry.buffer(0)  # Fix topology issues
