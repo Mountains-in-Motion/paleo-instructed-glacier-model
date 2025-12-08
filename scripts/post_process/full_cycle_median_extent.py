@@ -33,7 +33,7 @@ import rasterio
 from rasterio.features import rasterize, shapes
 from rasterio.transform import from_bounds
 
-TOP_N_SIMULATIONS = 20
+TOP_N_SIMULATIONS = 16
 OUTPUT_PATH = os.path.expanduser("~/external/median_extent_ensembles/")
 
 def main():
