@@ -116,7 +116,7 @@ from pyproj import CRS
 # use_validation_mask=True
 
 
-OUTPUT_NAME="pyrenees_precal_2"
+OUTPUT_NAME="pyrenees_precal_3"
 VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
 
@@ -125,6 +125,7 @@ CURRENT_ENSEMBLE_NAME="pyrenees_pre_calibration" # the folder name used in the `
 RESULT_LINK_FOLDER="/result_links/"
 
 LAST_SIMULATION_NUMBER=10 #Default will be 27 
+SKIP_SIMULATION_NUMBER=[5,10]
 use_validation_mask=False
 
 
@@ -291,6 +292,9 @@ def validate_shapefiles_in_folders(last_simulation_number):
     print("Validating shapefile presence in simulation folders:")
     
     for simulation_index in range(1, last_simulation_number + 1):
+        if simulation_index in SKIP_SIMULATION_NUMBER:
+            continue
+                
         simulation_number = str(simulation_index)
         ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + simulation_number
         shapefile_directory = os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/')
