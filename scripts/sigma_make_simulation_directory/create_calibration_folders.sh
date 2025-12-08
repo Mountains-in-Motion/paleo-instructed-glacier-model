@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip=(1.5 1.7 1.9)
-iflo_sliding=(0.01125)
-smb_melt=(1.4)
-polar_amplification_adjustment=0.5
+lgm_precip=(0.3 0.4 0.5)
+iflo_sliding=(0.0225 0.45 0.09)
+smb_melt=(1.3 1.4 1.5)
+polar_amplification_adjustment=(0.35)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -98,7 +98,7 @@ cat << EOF > submit_full_calibration_${TARGET_DIR_NAME}.sh
 #SBATCH --gpus=1
 #SBATCH --cpus-per-gpu=4
 #SBATCH --array=${start_folder}-${end_folder}
-#SBATCH --time=60:00:00
+#SBATCH --time=100:00:00
 #SBATCH --mem=8G
 #SBATCH --output=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.out
 #SBATCH --error=/cluster/home/sjurb/logs/${TARGET_DIR_NAME}_full_calibration/simulation_%A_%a.err

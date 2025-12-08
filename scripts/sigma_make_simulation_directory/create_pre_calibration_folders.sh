@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(0.6 0.7 0.8)
-paf_values=(0.65) 
-smb_melt_values=(1.1 1.2 1.3)
-sliding_co_values=(0.025 0.045 0.09)
+lgm_precip_values=(0.3 0.4 0.5)
+paf_values=(0.35) 
+smb_melt_values=(1.3 1.4 1.5)
+sliding_co_values=(0.0225 0.025 0.045)
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
