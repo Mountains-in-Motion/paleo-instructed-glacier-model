@@ -47,13 +47,14 @@ from pyproj import CRS
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
-# OUTPUT_NAME="caucasus_500m_full_test_expanded"
-# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/"
-# RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 33
+OUTPUT_NAME="caucasus_500m_full_test_expanded_2"
+VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/"
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 60
+use_validation_mask=False
 
 
 # OUTPUT_NAME="northern_andes_ecuadorian_cordilleras_new_validation_method"
@@ -123,16 +124,16 @@ from pyproj import CRS
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
-OUTPUT_NAME="southern_ethiopian_highlands_precal"
-VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_southern_etiopian_highlands/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/southern_ethiopian_highlands_precal_ensemble/"
-CURRENT_ENSEMBLE_NAME="southern_ethiopian_highlands_pre_calibration" # the folder name inside directory above, sans _# 
-
-RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 27
-use_validation_mask=False
+# OUTPUT_NAME="southern_ethiopian_highlands_precal"
+# VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_southern_etiopian_highlands/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/southern_ethiopian_highlands_precal_ensemble/"
+# CURRENT_ENSEMBLE_NAME="southern_ethiopian_highlands_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# use_validation_mask=False
 
 
 # Specify the local LGM time range 
