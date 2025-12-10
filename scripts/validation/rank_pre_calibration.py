@@ -116,17 +116,17 @@ from pyproj import CRS
 # use_validation_mask=True
 
 
-OUTPUT_NAME="pyrenees_precal_3"
-VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/pyrenees_pre_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="pyrenees_pre_calibration" # the folder name used in the `igm_run/` directory 
-RESULT_LINK_FOLDER="/result_links/"
-
-LAST_SIMULATION_NUMBER=10 #Default will be 27 
-SKIP_SIMULATION_NUMBER=[5,10]
-use_validation_mask=False
+# OUTPUT_NAME="pyrenees_precal_3"
+# VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/pyrenees_pre_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="pyrenees_pre_calibration" # the folder name used in the `igm_run/` directory 
+# RESULT_LINK_FOLDER="/result_links/"
+#
+# LAST_SIMULATION_NUMBER=10 #Default will be 27 
+# SKIP_SIMULATION_NUMBER=[5,10]
+# use_validation_mask=False
 
 
 # OUTPUT_NAME="southern_ethiopian_highlands_precal"
@@ -141,6 +141,29 @@ use_validation_mask=False
 # use_validation_mask=False
 
 
+OUTPUT_NAME="european_alps_second_precal"
+VALIDATION_BASE_PATH="../../data/validation/7_european_alps/european_alps/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/european_alps_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/alps_pre_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="alps_pre_calibration" # the folder name used in the `igm_run/` directory 
+RESULT_LINK_FOLDER="/results/"
+
+LAST_SIMULATION_NUMBER=9 #Default will be 27 
+SKIP_SIMULATION_NUMBER=[]
+use_validation_mask=False
+
+# OUTPUT_NAME="sarte_yeterara_precal"
+# VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_sarte_yetarara/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/sarte_yeterara_seh_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sarte_yeterara_pre_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="sarte_yeterara_pre_calibration" # the folder name used in the `igm_run/` directory 
+# RESULT_LINK_FOLDER="/results/"
+#
+# LAST_SIMULATION_NUMBER=6 #Default will be 27 
+# SKIP_SIMULATION_NUMBER=[]
+# use_validation_mask=False
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -34000

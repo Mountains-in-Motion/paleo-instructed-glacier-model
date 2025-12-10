@@ -30,15 +30,17 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 # NUMBER_OF_SIMS = 27_
 
-# OUTPUT_NAME="albertine_rift_ruwenzori_500m_full"
+# OUTPUT_NAME="albertine_rift_ruwenzori_new_paf"
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
 #
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/ruwenzori_500m_full_calibration_ensemble/"
+# # CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/ruwenzori_500m_full_calibration_ensemble/"
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/ruwenzori_new_paf/"
 # CURRENT_ENSEMBLE_NAME="ruwenzori_500m_full_calibration" # the folder name used in the `igm_run/` directory 
 #
 # RESULT_LINK_FOLDER="/results/"
 # NUMBER_OF_SIMS = 27
+# use_validation_mask=False
 
 # OUTPUT_NAME="east_african_rift"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
@@ -47,14 +49,14 @@ from pyproj import CRS
 # CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/east_african_rift_full_calibration/"
 # RESULT_LINK_FOLDER="/results/"
 
-OUTPUT_NAME="caucasus_500m_full_test_expanded_2"
-VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/"
-RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 60
-use_validation_mask=False
+# OUTPUT_NAME="caucasus_500m_full_test_expanded_2"
+# VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
+# CURRENT_ENSEMBLE_NAME="caucasus_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 60
+# use_validation_mask=False
 
 
 # OUTPUT_NAME="northern_andes_ecuadorian_cordilleras_new_validation_method"
@@ -101,16 +103,16 @@ use_validation_mask=False
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
-# OUTPUT_NAME="mount_kenya_and_kili_unmasked"
-# VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_kenya_and_kilimanjaro/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
-#
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
-#
-# RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 27
-# use_validation_mask=False
+OUTPUT_NAME="mount_kenya_and_kili_expanded_masked"
+VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
+
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 54
+use_validation_mask=True
 
 
 # OUTPUT_NAME="mount_elgon_500m_full"
@@ -135,6 +137,16 @@ use_validation_mask=False
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
+# OUTPUT_NAME="pyrenees_500m_full"
+# VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/pyrenees_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="pyrenees_500m_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# use_validation_mask=False
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -35000
