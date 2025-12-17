@@ -22,85 +22,85 @@ from pyproj import CRS
 
 # OUTPUT_NAME="albertine_rift_ruwenzori"
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
-# CURRENT_ENSEMBLE_NAME="albertine_rift_ruwenzori_calibration" # the folder name used in the `igm_run/` directory 
+# SUBFOLDER_BASE_NAME="albertine_rift_ruwenzori_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/8_albertine_rift/albertine_rift_ruwenzori_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/internal/saga_results/ruwenzori_full_calibration/results_ruwenzori/"
  
 # OUTPUT_NAME="east_african_rift"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/"
-# CURRENT_ENSEMBLE_NAME="east_african_rift_calibration" # the folder name used in the `igm_run/` directory 
+# SUBFOLDER_BASE_NAME="east_african_rift_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/east_african_rift_full_bb.shp" # full path to the bounding box
 
 # OUTPUT_NAME="caucasus_pre_calibration_test"
 # VALIDATION_BASE_PATH="../../data/validation/5_caucasus/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="caucasus_pre_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/internal/saga_results/caucasus_pre_calibration_test/"
+# SUBFOLDER_BASE_NAME="caucasus_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/internal/saga_results/caucasus_pre_calibration_test/"
 
 # OUTPUT_NAME="north_america_sierra_nevada_pre_calibration"
 # VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="north_america_sierra_nevada_pre_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_pre_calibration/"
-# RESULT_LINK_FOLDER="/results/"
+# SUBFOLDER_BASE_NAME="north_america_sierra_nevada_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/sierra_nevada_pre_calibration/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 
 # OUTPUT_NAME="northern_andes_ecuadorian_cordilleras_pre_calibration"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ecuadorian_cordilleras/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ecuadorian_cordilleras_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="northern_andes_ecuadorian_cordilleras_pre_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras/"
-# RESULT_LINK_FOLDER="/results/"
+# SUBFOLDER_BASE_NAME="northern_andes_ecuadorian_cordilleras_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/northern_andes_ecuadorian_cordilleras/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 
 
 # OUTPUT_NAME="northern_andes_ws_pre_cal4"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_ws_cordilleras/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_ws_cordillera_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="west_central_cordilleras_pre_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/na_ws_pre_cal_3/west_central_cordilleras_pre_calibration_ensemble/"
-# RESULT_LINK_FOLDER="/results/"
+# SUBFOLDER_BASE_NAME="west_central_cordilleras_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/na_ws_pre_cal_3/west_central_cordilleras_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER=6 #Default will be 27
 
 
 # OUTPUT_NAME="santa_marta_precal"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_santamarta/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_santa_marta_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="santa_marta_pre_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/santa_marta_precal/santa_marta_pre_calibration_ensemble/"
-# RESULT_LINK_FOLDER="/results/"
+# SUBFOLDER_BASE_NAME="santa_marta_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/santa_marta_precal/santa_marta_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
 
 # OUTPUT_NAME="east_and_merida_precal"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_eastern_cordillera/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_east_cordillera_bb.shp" # full path to the bounding box
-# CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_pre_calibration" # the folder name used in the `igm_run/` directory 
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/east_and_merida/eastern_cord_and_merida_pre_calibration_ensemble/"
-# RESULT_LINK_FOLDER="/results/"
+# SUBFOLDER_BASE_NAME="eastern_cord_and_merida_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/east_and_merida/eastern_cord_and_merida_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
 # OUTPUT_NAME="northern_andes_east_and_merida_precal"
 # VALIDATION_BASE_PATH="../../data/validation/1_northern_andes/northern_andes_eastern_cordillera/"
-# CURRENT_ENSEMBLE_NAME="eastern_cord_and_merida_pre_calibration" # the folder name used in the `igm_run/` directory 
+# SUBFOLDER_BASE_NAME="eastern_cord_and_merida_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/1_northern_andes/northern_andes_east_cordillera_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/eastern_cord_and_merida_pre_calibration_ensemble/"
-# RESULT_LINK_FOLDER="/results/"
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/eastern_cord_and_merida_pre_calibration_ensemble/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER=9 #Default will be 27
 
 # OUTPUT_NAME="semien_mountains_precal_5"
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_semien_mountains/"
-# CURRENT_ENSEMBLE_NAME="semien_mountains_pre_calibration" # the folder name used in the `igm_run/` directory 
+# SUBFOLDER_BASE_NAME="semien_mountains_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ethiopia_semien_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble_5/"
-# RESULT_LINK_FOLDER="/results/"
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/semien_mountains_pre_calibration_ensemble_5/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER=3 #Default will be 27
 
 
 # OUTPUT_NAME="mount_elgon_precal_2"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_aftican_rift/mount_elgon/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_elgon_bb.shp" # full path to the bounding box
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_elgon_pre_calibration_ensemble_2/mount_elgon_pre_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="mount_elgon_pre_calibration" # the folder name used in the `igm_run/` directory 
-# RESULT_LINK_FOLDER="/results/"
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/mount_elgon_pre_calibration_ensemble_2/mount_elgon_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="mount_elgon_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER=27 #Default will be 27
 
 
@@ -108,9 +108,9 @@ from pyproj import CRS
 # VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
 #
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble_2/mount_kenya_and_kilimanjaro_pre_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_pre_calibration" # the folder name used in the `igm_run/` directory 
-# RESULT_LINK_FOLDER="/results/"
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/mount_kenya_and_kili_precal_ensemble_2/mount_kenya_and_kilimanjaro_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="mount_kenya_and_kilimanjaro_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 #
 # LAST_SIMULATION_NUMBER=27 #Default will be 27
 # use_validation_mask=True
@@ -120,8 +120,8 @@ from pyproj import CRS
 # VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
 #
-# CALIBRATION_ENSEMBLE_BASE_PATH="../../igm_run/pyrenees_pre_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="pyrenees_pre_calibration" # the folder name used in the `igm_run/` directory 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="../../igm_run/pyrenees_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="pyrenees_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
 # RESULT_LINK_FOLDER="/result_links/"
 #
 # LAST_SIMULATION_NUMBER=10 #Default will be 27 
@@ -133,35 +133,47 @@ from pyproj import CRS
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_southern_etiopian_highlands/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/southern_ethiopian_highlands_bb.shp" # full path to the bounding box
 #
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/southern_ethiopian_highlands_precal_ensemble/"
-# CURRENT_ENSEMBLE_NAME="southern_ethiopian_highlands_pre_calibration" # the folder name inside directory above, sans _# 
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/southern_ethiopian_highlands_precal_ensemble/"
+# SUBFOLDER_BASE_NAME="southern_ethiopian_highlands_pre_calibration" # the folder name inside directory above, sans _# 
 #
-# RESULT_LINK_FOLDER="/results/"
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 # LAST_SIMULATION_NUMBER = 27
 # use_validation_mask=False
 
 
-OUTPUT_NAME="european_alps_second_precal"
-VALIDATION_BASE_PATH="../../data/validation/7_european_alps/european_alps/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/european_alps_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="european_alps_second_precal"
+# VALIDATION_BASE_PATH="../../data/validation/7_european_alps/european_alps/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/european_alps_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/alps_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="alps_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
+#
+# LAST_SIMULATION_NUMBER=9 #Default will be 27 
+# SKIP_SIMULATION_NUMBER=[]
+# use_validation_mask=False
 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/alps_pre_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="alps_pre_calibration" # the folder name used in the `igm_run/` directory 
-RESULT_LINK_FOLDER="/results/"
+OUTPUT_NAME="ahmar_mountains_pre_cal_5"
+VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_ahmar_mountains/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ahmar_mountains_seh_bb.shp" # full path to the bounding box
 
-LAST_SIMULATION_NUMBER=9 #Default will be 27 
+CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/ahmar_mountains_pre_calibration_ensemble/" # include trailing /
+SUBFOLDER_BASE_NAME="ahmar_mountains_pre_calibration" #subfolder, individual simulation folder base names (without the trailing underscore and number)
+RESULT_LINK_FOLDER="/results/"  # include preceding and trailing /
+
+LAST_SIMULATION_NUMBER=4 #Default will be 27 
 SKIP_SIMULATION_NUMBER=[]
 use_validation_mask=False
 
-# OUTPUT_NAME="sarte_yeterara_precal"
+# OUTPUT_NAME="bale_mountains_precal"
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_sarte_yetarara/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/sarte_yeterara_seh_bb.shp" # full path to the bounding box
 #
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sarte_yeterara_pre_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="sarte_yeterara_pre_calibration" # the folder name used in the `igm_run/` directory 
-# RESULT_LINK_FOLDER="/results/"
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/bale_mountains_500m_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="bale_mountains_500m_pre_calibration" #subfolder, individual simulation folder base name (withour the trailing underscore and number) 
+# RESULT_LINK_FOLDER="/results/" # include preceding and trailing /
 #
-# LAST_SIMULATION_NUMBER=6 #Default will be 27 
+# LAST_SIMULATION_NUMBER=8 #Default will be 27 
 # SKIP_SIMULATION_NUMBER=[]
 # use_validation_mask=False
 
@@ -293,15 +305,15 @@ def load_spesific_calibration_simulation(calibration_number, lgm_time_filename):
     """
     This method loads a specific shapefile from a linked directory (default paleo IGM result saving directory)
     """
-    ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    return gpd.read_file(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
+    ensemble_path = SUBFOLDER_BASE_NAME + '_' + calibration_number 
+    return gpd.read_file(os.path.expanduser(CALIBRATION_ENSEMBLE_ROOT_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
 
 def check_exist_spesific_calibration_simulation(calibration_number, lgm_time_filename):
     """
     Check if spesific shapefile exists (default paleo IGM result saving directory)
     """
-    ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    return exists(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
+    ensemble_path = SUBFOLDER_BASE_NAME + '_' + calibration_number 
+    return exists(os.path.expanduser(CALIBRATION_ENSEMBLE_ROOT_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/' + lgm_time_filename + '.shp'))
 
 def validate_shapefiles_in_folders(last_simulation_number):
     """
@@ -319,8 +331,8 @@ def validate_shapefiles_in_folders(last_simulation_number):
             continue
                 
         simulation_number = str(simulation_index)
-        ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + simulation_number
-        shapefile_directory = os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/')
+        ensemble_path = SUBFOLDER_BASE_NAME + '_' + simulation_number
+        shapefile_directory = os.path.expanduser(CALIBRATION_ENSEMBLE_ROOT_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/ice_extent_shape_files/')
         
         # Check if directory exists
         if not os.path.exists(shapefile_directory):
@@ -352,8 +364,8 @@ def get_calibration_simulation_parameters(calibration_number):
     """
     Takes calibration number (as a string) and returns the calibration simulations key parameters. 
     """
-    ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    with open(os.path.expanduser(CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + '/params.json'), 'r') as file:
+    ensemble_path = SUBFOLDER_BASE_NAME + '_' + calibration_number 
+    with open(os.path.expanduser(CALIBRATION_ENSEMBLE_ROOT_PATH + ensemble_path + '/params.json'), 'r') as file:
         data  = json.load(file)
     
     # Get all the calibration paramters:
@@ -414,8 +426,8 @@ def create_excluded_simulations_table(excluded_simulations, save_directory):
 # This method loads a csv file from the spesific result (calibration number) spesified
 def get_spesific_calibration_present_day_volume(calibration_number, year=2000):
     # calibration number must be converted to two digit string (e.g. "08")
-    ensemble_path = CURRENT_ENSEMBLE_NAME + '_' + calibration_number 
-    result_csv_path = CALIBRATION_ENSEMBLE_BASE_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/glacier_extent_and_volume.csv'
+    ensemble_path = SUBFOLDER_BASE_NAME + '_' + calibration_number 
+    result_csv_path = CALIBRATION_ENSEMBLE_ROOT_PATH + ensemble_path + RESULT_LINK_FOLDER + ensemble_path + '_result' + '/glacier_extent_and_volume.csv'
     result_dataframe = pd.read_csv(result_csv_path)
 
     row_index_of_target_year = result_dataframe.index[result_dataframe['time']  == year][0]

@@ -103,7 +103,7 @@ from pyproj import CRS
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
-OUTPUT_NAME="mount_kenya_and_kili_expanded_masked"
+OUTPUT_NAME="mount_kenya_and_kilimanjaro_500m_new_paf"
 VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
 BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
 
@@ -111,7 +111,7 @@ CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanj
 CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
 
 RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 54
+NUMBER_OF_SIMS = 27
 use_validation_mask=True
 
 
@@ -147,6 +147,19 @@ use_validation_mask=True
 # RESULT_LINK_FOLDER="/results/"
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
+
+
+# OUTPUT_NAME="alps_500m_full"
+# VALIDATION_BASE_PATH="../../data/validation/7_european_alps/european_alps/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/european_alps_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/alps_500m_full_calibration/"
+# CURRENT_ENSEMBLE_NAME="alps_500m_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 26
+# use_validation_mask=False
+
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -35000
