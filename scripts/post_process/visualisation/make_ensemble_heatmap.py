@@ -6,10 +6,10 @@ This script takes a folder containing ice extent shapefiles from multiple simula
 and creates a heatmap showing the overlap/frequency of ice coverage across all simulations.
 
 Usage:
-    python ice_extent_overlap.py <path_to_folder>
+    python make_ensemble_heatmap.py <path_to_folder>
 
 Example:
-    python ice_extent_overlap.py ~/internal/top_simulations_extent_files/caucasus_500m_full_calibration_ensemble/
+    python make_ensemble_heatmap.py ~/internal/top_simulations_extent_files/caucasus_500m_full_calibration_ensemble/
 """
 
 import sys
@@ -23,11 +23,58 @@ import rasterio
 from rasterio import features
 from rasterio.transform import from_bounds
 
+def main():
+    if len(sys.argv) != 2:
+        print("Usage: python ice_extent_overlap.py <path_to_folder>")
+        print("\nExample:")
+        print("  python ice_extent_overlap.py ~/internal/top_simulations_extent_files/caucasus_500m_full_calibration_ensemble/")
+        sys.exit(1)
+    
+    folder_path = sys.argv[1]
+    
+    if not os.path.isdir(folder_path):
+        print(f"Error: {folder_path} is not a valid directory")
+        sys.exit(1)
+    
+    print(f"Processing folder: {folder_path}\n")
+    
+    # Extract location name from folder path
+    location_name = Path(folder_path).name
+    
+    # Find shapefiles
+    shapefiles_LGM = find_shapefiles_LGM(folder_path)
+    shapefiles_PD = find_shapefiles_PD(folder_path)
+    
+    # Load data and get extent
+    gdfs_LGM, crs_LGM, bounds_LGM = load_and_combine_extents(shapefiles_LGM)
+    gdfs_PD, crs_PD, bounds_PD = load_and_combine_extents(shapefiles_PD)
+    
+    # Calculate resolution
+    resolution_LGM, nrows_LGM, ncols_LGM = calculate_resolution(bounds_LGM, target_pixels=1000)
+    resolution_PD, nrows_PD, ncols_PD = calculate_resolution(bounds_LGM, target_pixels=1000)
+    
+    # Create overlap heatmap
+    heatmap_LGM = create_overlap_heatmap(gdfs_LGM, bounds_LGM, resolution_LGM, nrows_LGM, ncols_LGM)
+    heatmap_PD = create_overlap_heatmap(gdfs_PD, bounds_PD, resolution_PD, nrows_PD, ncols_PD)
+    
+    # Create output filenames
+    png_output = Path(folder_path) / f"{location_name}_overlap_heatmap.png"
+    tif_output_LGM = Path(folder_path) / f"{location_name}_heatmap_LGM.tif"
+    tif_output_PD = Path(folder_path) / f"{location_name}_heatmap_PD.tif"
+    
+    # Save raster as GeoTIFF
+    save_raster(heatmap_LGM, bounds_LGM, crs_LGM, resolution_LGM, nrows_LGM, ncols_LGM, tif_output_LGM)
+    save_raster(heatmap_PD, bounds_PD, crs_PD, resolution_PD, nrows_PD, ncols_PD, tif_output_PD)
+    
+    # Plot and save PNG
+    #plot_overlap(overlap, bounds, crs, png_output, location_name)
+    
+    print("\n Processing complete!")
 
-def find_shapefiles(folder_path):
+def find_shapefiles_LGM(folder_path):
     """Find all sim_*_ICE02920.shp files in the folder."""
     folder = Path(folder_path)
-    shapefiles = sorted(folder.glob("sim_*_ICE*.shp"))
+    shapefiles = sorted(folder.glob("sim_*_LGM_ICE*.shp"))
     
     if not shapefiles:
         raise ValueError(f"No shapefiles matching pattern 'sim_*_ICE*.shp' found in {folder_path}")
@@ -38,6 +85,19 @@ def find_shapefiles(folder_path):
     
     return shapefiles
 
+def find_shapefiles_PD(folder_path):
+    """Find all sim_*_ICE02920.shp files in the folder."""
+    folder = Path(folder_path)
+    shapefiles = sorted(folder.glob("sim_*_PD_ICE*.shp"))
+    
+    if not shapefiles:
+        raise ValueError(f"No shapefiles matching pattern 'sim_*_ICE*.shp' found in {folder_path}")
+    
+    print(f"Found {len(shapefiles)} shapefiles:")
+    for shp in shapefiles:
+        print(f"  - {shp.name}")
+    
+    return shapefiles
 
 def load_and_combine_extents(shapefiles):
     """Load all shapefiles and get combined extent and CRS."""
@@ -201,50 +261,6 @@ def plot_overlap(overlap, bounds, crs, output_path, location_name):
     print(f"Figure saved to: {output_path}")
     
     plt.close()
-
-
-def main():
-    if len(sys.argv) != 2:
-        print("Usage: python ice_extent_overlap.py <path_to_folder>")
-        print("\nExample:")
-        print("  python ice_extent_overlap.py ~/internal/top_simulations_extent_files/caucasus_500m_full_calibration_ensemble/")
-        sys.exit(1)
-    
-    folder_path = sys.argv[1]
-    
-    if not os.path.isdir(folder_path):
-        print(f"Error: {folder_path} is not a valid directory")
-        sys.exit(1)
-    
-    print(f"Processing folder: {folder_path}\n")
-    
-    # Extract location name from folder path
-    location_name = Path(folder_path).name
-    
-    # Find shapefiles
-    shapefiles = find_shapefiles(folder_path)
-    
-    # Load data and get extent
-    gdfs, crs, bounds = load_and_combine_extents(shapefiles)
-    
-    # Calculate resolution
-    resolution, nrows, ncols = calculate_resolution(bounds, target_pixels=1000)
-    
-    # Create overlap heatmap
-    overlap = create_overlap_heatmap(gdfs, bounds, resolution, nrows, ncols)
-    
-    # Create output filenames
-    png_output = Path(folder_path) / f"{location_name}_overlap_heatmap.png"
-    tif_output = Path(folder_path) / f"{location_name}_overlap.tif"
-    
-    # Save raster as GeoTIFF
-    save_raster(overlap, bounds, crs, resolution, nrows, ncols, tif_output)
-    
-    # Plot and save PNG
-    plot_overlap(overlap, bounds, crs, png_output, location_name)
-    
-    print("\n Processing complete!")
-
 
 if __name__ == "__main__":
     main()
