@@ -1,231 +1,250 @@
 #!/usr/bin/env python3
 """
-This script to extract TOP_N simulation extents from ranked simulations in the ensemble.  CSV file.
+Ice Extent Overlap Visualization Script
+
+This script takes a folder containing ice extent shapefiles from multiple simulations
+and creates a heatmap showing the overlap/frequency of ice coverage across all simulations.
+
+Usage:
+    python ice_extent_overlap.py <path_to_folder>
+
+Example:
+    python ice_extent_overlap.py ~/internal/top_simulations_extent_files/caucasus_500m_full_calibration_ensemble/
 """
 
-import argparse
-import os
-import glob
-import pandas as pd
 import sys
-import shutil
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-from utils import convert_year_to_timestep, set_name_with_timestep_format
+import os
+from pathlib import Path
+import geopandas as gpd
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap
+import rasterio
+from rasterio import features
+from rasterio.transform import from_bounds
 
-# Configurable parameters
-TOP_N = 20  # Number of top simulations to extract
-DESTINATION_FOLDER = os.path.expanduser("~/internal/top_simulations_extent_files/")  # Where to copy extent files
 
-def find_csv_file(folder_path):
-    """Find the CSV file matching the pattern *_summary_percentage_rankings.csv"""
-    pattern = os.path.join(folder_path, "*_summary_percentage_rankings.csv")
-    csv_files = glob.glob(pattern)
+def find_shapefiles(folder_path):
+    """Find all sim_*_ICE02920.shp files in the folder."""
+    folder = Path(folder_path)
+    shapefiles = sorted(folder.glob("sim_*_ICE*.shp"))
     
-    if not csv_files:
-        print(f"Error: No CSV file matching pattern '*_summary_percentage_rankings.csv' found in {folder_path}")
-        sys.exit(1)
-    elif len(csv_files) > 1:
-        print(f"Warning: Multiple CSV files found, using: {csv_files[0]}")
+    if not shapefiles:
+        raise ValueError(f"No shapefiles matching pattern 'sim_*_ICE*.shp' found in {folder_path}")
     
-    return csv_files[0]
+    print(f"Found {len(shapefiles)} shapefiles:")
+    for shp in shapefiles:
+        print(f"  - {shp.name}")
+    
+    return shapefiles
 
-def extract_simulation_data(csv_file_path):
-    """Extract simulation data from the CSV file"""
-    try:
-        df = pd.read_csv(csv_file_path)
-    except Exception as e:
-        print(f"Error reading CSV file: {e}")
-        sys.exit(1)
-    
-    if len(df) == 0:
-        print("Error: CSV file is empty")
-        sys.exit(1)
-    
-    # Get top N rows
-    top_rows = df.head(TOP_N)
-    
-    simulation_data = {}
-    
-    for idx, row in top_rows.iterrows():
-        # Get simulation ID from first column
-        simulation_id = int(row.iloc[0])
-        
-        # Get the last column and extract year from array structure [year, area]
-        last_column = row.iloc[-1]
-        if isinstance(last_column, str):
-            # Remove brackets and split by comma to get year (first element)
-            array_content = last_column.strip('[]"')
-            year_value = array_content.split(',')[0].strip()
-            try:
-                year = int(year_value)
-            except ValueError:
-                print(f"Warning: Could not parse year from '{year_value}' for simulation {simulation_id}")
-                year = None
-        else:
-            year = last_column
-        
-        simulation_data[simulation_id] = {
-            'year': year,
-            'rank': idx + 1
-        }
-    
-    return simulation_data
 
-def convert_years_to_ice_filenames(simulation_data):
-    """Convert years to ICE filename format using utility functions"""
-    ice_filenames = {}
+def load_and_combine_extents(shapefiles):
+    """Load all shapefiles and get combined extent and CRS."""
+    gdfs = []
     
-    for sim_id, data in simulation_data.items():
-        if data['year'] is not None:
-            try:
-                timestep = convert_year_to_timestep(data['year'])
-                ice_filename = set_name_with_timestep_format(timestep)
-                ice_filenames[sim_id] = {
-                    'ice_filename': ice_filename,
-                    'year': data['year'],
-                    'rank': data['rank']
-                }
-            except Exception as e:
-                print(f"Warning: Could not convert year {data['year']} for simulation {sim_id}: {e}")
-        else:
-            print(f"Warning: No year data for simulation {sim_id}")
+    for shp in shapefiles:
+        gdf = gpd.read_file(shp)
+        gdfs.append(gdf)
     
-    return ice_filenames
+    # Get CRS from first file (all should be the same)
+    crs = gdfs[0].crs
+    print(f"\nCoordinate Reference System: {crs}")
+    
+    # Get combined bounds (minx, miny, maxx, maxy)
+    all_bounds = [gdf.total_bounds for gdf in gdfs]
+    minx = min(b[0] for b in all_bounds)
+    miny = min(b[1] for b in all_bounds)
+    maxx = max(b[2] for b in all_bounds)
+    maxy = max(b[3] for b in all_bounds)
+    
+    combined_bounds = (minx, miny, maxx, maxy)
+    print(f"Combined extent: {combined_bounds}")
+    
+    return gdfs, crs, combined_bounds
 
-def find_simulation_folders(ensemble_path, simulation_ids):
-    """Find folders in ensemble path that match simulation IDs"""
-    if not os.path.exists(ensemble_path):
-        print(f"Error: Ensemble path {ensemble_path} does not exist")
-        return {}
-    
-    # Get all directories in ensemble path
-    all_dirs = [d for d in os.listdir(ensemble_path) 
-                if os.path.isdir(os.path.join(ensemble_path, d))]
-    
-    matching_folders = {}
-    
-    for sim_id in simulation_ids:
-        # Look for folders ending with the simulation ID
-        matching_dirs = [d for d in all_dirs if d.endswith(str(sim_id))]
-        
-        if matching_dirs:
-            if len(matching_dirs) == 1:
-                matching_folders[sim_id] = matching_dirs[0]
-            else:
-                print(f"Warning: Multiple folders found for simulation {sim_id}: {matching_dirs}")
-                matching_folders[sim_id] = matching_dirs[0]  # Take first match
-        else:
-            print(f"Warning: No folder found for simulation {sim_id}")
-    
-    return matching_folders
 
-def copy_extent_files(ensemble_path, simulation_folders, ice_filenames, destination):
-    """Search for and copy extent files matching ICE filenames"""
-    # Create destination directory if it doesn't exist
-    os.makedirs(destination, exist_ok=True)
+def calculate_resolution(bounds, target_pixels=1000):
+    """Calculate appropriate pixel resolution based on extent."""
+    minx, miny, maxx, maxy = bounds
+    width = maxx - minx
+    height = maxy - miny
     
-    copied_files = []
+    # Use the smaller dimension to set resolution
+    min_dimension = min(width, height)
+    resolution = min_dimension / target_pixels
     
-    for sim_id, folder_name in simulation_folders.items():
-        if sim_id not in ice_filenames:
-            continue
-            
-        ice_filename = ice_filenames[sim_id]['ice_filename']
-        simulation_folder_path = os.path.join(ensemble_path, folder_name)
-        
-        print(f"Searching for {ice_filename}.* files in {folder_name}...")
-        
-        # Search for files matching the ICE filename pattern
-        extent_files = []
-        for root, dirs, files in os.walk(simulation_folder_path):
-            for file in files:
-                if file.startswith(ice_filename + "."):
-                    extent_files.append(os.path.join(root, file))
-        
-        if extent_files:
-            print(f"  Found {len(extent_files)} files for simulation {sim_id}")
-            
-            # Copy each file to destination
-            for file_path in extent_files:
-                filename = os.path.basename(file_path)
-                dest_path = os.path.join(destination, f"sim_{sim_id}_{filename}")
-                
-                try:
-                    shutil.copy2(file_path, dest_path)
-                    copied_files.append(dest_path)
-                    print(f"  Copied: {filename} -> {os.path.basename(dest_path)}")
-                except Exception as e:
-                    print(f"  Error copying {filename}: {e}")
-        else:
-            print(f"  No extent files found for simulation {sim_id} (looking for {ice_filename}.*)")
+    # Calculate raster dimensions
+    ncols = int(np.ceil(width / resolution))
+    nrows = int(np.ceil(height / resolution))
     
-    return copied_files
+    print(f"\nRaster dimensions: {ncols} x {nrows} pixels")
+    print(f"Pixel resolution: {resolution:.2f} units")
+    
+    return resolution, nrows, ncols
+
+
+def rasterize_extent(gdf, bounds, resolution, nrows, ncols):
+    """Rasterize a single ice extent shapefile."""
+    minx, miny, maxx, maxy = bounds
+    
+    # Create transform
+    transform = from_bounds(minx, miny, maxx, maxy, ncols, nrows)
+    
+    # Rasterize - fill polygons with value 1
+    shapes = ((geom, 1) for geom in gdf.geometry)
+    raster = features.rasterize(
+        shapes=shapes,
+        out_shape=(nrows, ncols),
+        transform=transform,
+        fill=0,
+        dtype=np.uint8
+    )
+    
+    return raster
+
+
+def create_overlap_heatmap(gdfs, bounds, resolution, nrows, ncols):
+    """Create overlap heatmap by summing all rasterized extents."""
+    print("\nRasterizing extents...")
+    
+    # Initialize accumulator
+    overlap = np.zeros((nrows, ncols), dtype=np.uint16)
+    
+    # Rasterize and sum each extent
+    for i, gdf in enumerate(gdfs, 1):
+        print(f"  Processing extent {i}/{len(gdfs)}")
+        raster = rasterize_extent(gdf, bounds, resolution, nrows, ncols)
+        overlap += raster
+    
+    print(f"Overlap range: {overlap.min()} to {overlap.max()}")
+    
+    return overlap
+
+
+def save_raster(overlap, bounds, crs, resolution, nrows, ncols, output_path):
+    """Save the overlap raster as a GeoTIFF file."""
+    print("\nSaving raster as GeoTIFF...")
+    
+    minx, miny, maxx, maxy = bounds
+    
+    # Create transform
+    transform = from_bounds(minx, miny, maxx, maxy, ncols, nrows)
+    
+    # Write GeoTIFF
+    with rasterio.open(
+        output_path,
+        'w',
+        driver='GTiff',
+        height=nrows,
+        width=ncols,
+        count=1,
+        dtype=overlap.dtype,
+        crs=crs,
+        transform=transform,
+        compress='lzw'  # Compress to save space
+    ) as dst:
+        dst.write(overlap, 1)
+    
+    print(f"GeoTIFF saved to: {output_path}")
+
+
+def plot_overlap(overlap, bounds, crs, output_path, location_name):
+    """Create and save the overlap heatmap figure."""
+    print("\nCreating visualization...")
+    
+    # Create custom colormap: white (0) -> blue (low) -> red (high)
+    colors = ['white', '#deebf7', '#9ecae1', '#4292c6', '#08519c', '#08306b']
+    n_bins = overlap.max() + 1
+    cmap = LinearSegmentedColormap.from_list('overlap', colors, N=n_bins)
+    
+    # Create figure
+    fig, ax = plt.subplots(figsize=(12, 10))
+    
+    minx, miny, maxx, maxy = bounds
+    
+    # Plot overlap
+    im = ax.imshow(
+        overlap,
+        extent=[minx, maxx, miny, maxy],
+        origin='upper',
+        cmap=cmap,
+        vmin=0,
+        vmax=overlap.max(),
+        aspect='auto'
+    )
+    
+    # Add colorbar
+    cbar = plt.colorbar(im, ax=ax, label='Number of simulations with ice coverage')
+    cbar.set_ticks(np.arange(0, overlap.max() + 1))
+    
+    # Labels and title
+    ax.set_xlabel('X coordinate')
+    ax.set_ylabel('Y coordinate')
+    ax.set_title(f'Ice Extent Overlap - {location_name}\n({len(overlap[overlap > 0])} simulations)', 
+                 fontsize=14, fontweight='bold')
+    
+    # Add grid
+    ax.grid(True, alpha=0.3, linestyle='--')
+    
+    # Add text with CRS info
+    ax.text(0.02, 0.02, f'CRS: {crs}', 
+            transform=ax.transAxes, 
+            fontsize=8, 
+            verticalalignment='bottom',
+            bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+    
+    plt.tight_layout()
+    
+    # Save figure
+    plt.savefig(output_path, dpi=300, bbox_inches='tight')
+    print(f"Figure saved to: {output_path}")
+    
+    plt.close()
+
 
 def main():
-    parser = argparse.ArgumentParser(description='Extract top simulation data and copy extent files')
-    parser.add_argument('csv_folder', help='Path to folder containing the CSV file')
-    parser.add_argument('ensemble_path', help='Path to calibration ensemble folder')
-    
-    args = parser.parse_args()
-    
-    if not os.path.exists(args.csv_folder):
-        print(f"Error: CSV folder {args.csv_folder} does not exist")
+    if len(sys.argv) != 2:
+        print("Usage: python ice_extent_overlap.py <path_to_folder>")
+        print("\nExample:")
+        print("  python ice_extent_overlap.py ~/internal/top_simulations_extent_files/caucasus_500m_full_calibration_ensemble/")
         sys.exit(1)
     
-    if not os.path.exists(args.ensemble_path):
-        print(f"Error: Ensemble path {args.ensemble_path} does not exist")
+    folder_path = sys.argv[1]
+    
+    if not os.path.isdir(folder_path):
+        print(f"Error: {folder_path} is not a valid directory")
         sys.exit(1)
     
-    # Find the CSV file
-    csv_file = find_csv_file(args.csv_folder)
-    print(f"Found CSV file: {csv_file}")
+    print(f"Processing folder: {folder_path}\n")
     
-    # Extract simulation data
-    simulation_data = extract_simulation_data(csv_file)
+    # Extract location name from folder path
+    location_name = Path(folder_path).name
     
-    print(f"\nTop {TOP_N} simulations:")
-    for sim_id, data in simulation_data.items():
-        print(f"Simulation {sim_id}: Year {data['year']}, Rank {data['rank']}")
+    # Find shapefiles
+    shapefiles = find_shapefiles(folder_path)
     
-    # Convert years to ICE filenames
-    ice_filenames = convert_years_to_ice_filenames(simulation_data)
+    # Load data and get extent
+    gdfs, crs, bounds = load_and_combine_extents(shapefiles)
     
-    print(f"\nConverted to ICE filenames:")
-    for sim_id, data in ice_filenames.items():
-        print(f"Simulation {sim_id}: {data['ice_filename']} (Year {data['year']})")
+    # Calculate resolution
+    resolution, nrows, ncols = calculate_resolution(bounds, target_pixels=1000)
     
-    # Find matching simulation folders
-    simulation_folders = find_simulation_folders(args.ensemble_path, ice_filenames.keys())
+    # Create overlap heatmap
+    overlap = create_overlap_heatmap(gdfs, bounds, resolution, nrows, ncols)
     
-    print(f"\nFound simulation folders:")
-    for sim_id, folder_name in simulation_folders.items():
-        print(f"Simulation {sim_id}: {folder_name}")
+    # Create output filenames
+    png_output = Path(folder_path) / f"{location_name}_overlap_heatmap.png"
+    tif_output = Path(folder_path) / f"{location_name}_overlap.tif"
     
-    # Copy extent files
-    if simulation_folders:
-        # Create specific destination folder based on ensemble path basename
-        ensemble_basename = os.path.basename(args.ensemble_path.rstrip('/'))
-        # ensemble_basename += "_test"
-        specific_destination = os.path.join(DESTINATION_FOLDER, ensemble_basename)
-        
-        print(f"\nCopying extent files to {specific_destination}...")
-        copied_files = copy_extent_files(args.ensemble_path, simulation_folders, 
-                                       ice_filenames, specific_destination)
-        
-        print(f"\nSummary:")
-        print(f"- Found {len(simulation_data)} top simulations")
-        print(f"- Converted {len(ice_filenames)} to ICE filenames")
-        print(f"- Located {len(simulation_folders)} simulation folders")
-        print(f"- Copied {len(copied_files)} extent files")
-        
-        if copied_files:
-            print(f"\nFiles copied to {specific_destination}:")
-            for file_path in copied_files:
-                print(f"  {os.path.basename(file_path)}")
-    else:
-        print("No matching simulation folders found!")
+    # Save raster as GeoTIFF
+    save_raster(overlap, bounds, crs, resolution, nrows, ncols, tif_output)
     
-    return simulation_data
+    # Plot and save PNG
+    plot_overlap(overlap, bounds, crs, png_output, location_name)
+    
+    print("\n Processing complete!")
+
 
 if __name__ == "__main__":
     main()
