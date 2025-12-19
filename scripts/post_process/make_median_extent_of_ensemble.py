@@ -43,7 +43,7 @@ def main():
         print("  csv_file_path: Optional path to a CSV file for rankings/calibration data")
         print("\nExamples:")
         print("  python full_cycle_median_extent.py ~/external/caucasus_500m_full_calibration_ensemble/")
-        print("  python full_cycle_median_extent.py ~/external/caucasus_500m_full_calibration_ensemble/ ~/git_repositories/paleo_glacier/scripts/validation/caucasus_500m_full_calibration_rankings/rankings.csv")
+        print("  python full_cycle_median_extent.py ~/external/caucasus_500m_full_calibration_ensemble/ ~/git_repositories/paleo_glacier/scripts/validation/caucasus_500m_full_calibration_rankings/*summary_rankings.csv")
         sys.exit(1)
 
     elif len(sys.argv) == 3:

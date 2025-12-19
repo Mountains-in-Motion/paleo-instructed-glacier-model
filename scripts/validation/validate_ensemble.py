@@ -103,17 +103,18 @@ from pyproj import CRS
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 #
-# OUTPUT_NAME="mount_kenya_and_kilimanjaro_500m_new_paf"
-# VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
-#
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
-#
-# RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 27
-# use_validation_mask=True
-#
+OUTPUT_NAME="mount_kenya_and_kilimanjaro_500m_newpaf_expanded"
+VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
+
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 54
+SKIP_SIM_NUMBERS = []
+use_validation_mask=True
+
 
 # OUTPUT_NAME="mount_elgon_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_elgon/"
@@ -137,7 +138,7 @@ from pyproj import CRS
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
-# OUTPUT_NAME="pyrenees_500m_full"
+# OUTPUT_NAME="pyrenees_500m_expanded"
 # VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
 # BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
 #
@@ -145,21 +146,22 @@ from pyproj import CRS
 # CURRENT_ENSEMBLE_NAME="pyrenees_500m_full_calibration" # the folder name inside directory above, sans _# 
 #
 # RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 27
+# NUMBER_OF_SIMS = 54
+# SKIP_SIM_NUMBERS = []
 # use_validation_mask=False
 
 
-OUTPUT_NAME="alps_500m_full_added_sims"
-VALIDATION_BASE_PATH="../../data/validation/7_european_alps/european_alps/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/european_alps_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/alps_500m_full_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="alps_500m_full_calibration" # the folder name inside directory above, sans _# 
-
-RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 54
-SKIP_SIM_NUMBERS = [27, 52, 53]
-use_validation_mask=False
+# OUTPUT_NAME="alps_500m_full_added_sims"
+# VALIDATION_BASE_PATH="../../data/validation/7_european_alps/european_alps/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/european_alps_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/alps_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="alps_500m_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 54
+# SKIP_SIM_NUMBERS = [27, 52, 53]
+# use_validation_mask=False
 
 # OUTPUT_NAME="bale_mountains_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_sarte_yetarara/"
