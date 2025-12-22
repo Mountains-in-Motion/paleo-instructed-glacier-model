@@ -353,8 +353,8 @@ def main():
                                              volume_difference_rank,
                                              lgm_csi_rank,
                                              present_day_csi_rank,
-                                             # weights=[0, 0, 1/5, 1/5, 1/5, 1/5, 1/5])
-                                             weights=[0, 0, 1/2, 0, 0, 1/2, 0])
+                                             weights=[0, 0, 1/5, 1/5, 1/5, 1/5, 1/5])
+                                             # weights=[0, 0, 1/2, 0, 0, 1/2, 0])
    
     print(f"\nFinal ranked list: {final_ranked_list}")
 

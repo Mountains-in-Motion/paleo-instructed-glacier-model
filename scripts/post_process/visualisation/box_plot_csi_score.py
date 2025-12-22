@@ -17,6 +17,7 @@ CONFIG = {
         '../../validation/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_rankings': 'Ecuadorian Cordillera',
         '../../validation/semien_mountains_500m_full_calibration_rankings': 'Semien Mountains',
         '../../validation/mount_elgon_500m_full_calibration_rankings': 'Mount Elgon',
+        '../../validation/mount_kenya_and_kilimanjaro_500m_newpaf_expanded_calibration_rankings': 'Mt. Kenya & Kilimanjaro',
         '../../validation/albertine_rift_ruwenzori_500m_full_calibration_rankings': 'Albertine Rift Ruwenzori',
         '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings': 'Caucasus',
         '../../validation/pyrenees_500m_expanded_2_calibration_rankings': 'Pyrenees',
