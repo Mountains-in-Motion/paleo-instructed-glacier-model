@@ -19,7 +19,7 @@ CONFIG = {
         '../../validation/mount_elgon_500m_full_calibration_rankings': 'Mount Elgon',
         '../../validation/albertine_rift_ruwenzori_500m_full_calibration_rankings': 'Albertine Rift Ruwenzori',
         '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings': 'Caucasus',
-        '../../validation/pyrenees_500m_full_calibration_rankings': 'Pyrenees',
+        '../../validation/pyrenees_500m_expanded_2_calibration_rankings': 'Pyrenees',
         '../../validation/alps_500m_full_calibration_rankings': 'Alps'
     },
     'plot_title': 'LGM Critical Success Index (CSI) Scores by Location',

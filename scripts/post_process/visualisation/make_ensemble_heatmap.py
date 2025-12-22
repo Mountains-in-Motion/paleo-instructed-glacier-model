@@ -49,9 +49,10 @@ def main():
     gdfs_LGM, crs_LGM, bounds_LGM = load_and_combine_extents(shapefiles_LGM)
     gdfs_PD, crs_PD, bounds_PD = load_and_combine_extents(shapefiles_PD)
     
-    # Calculate resolution
-    resolution_LGM, nrows_LGM, ncols_LGM = calculate_resolution(bounds_LGM, target_pixels=1000)
-    resolution_PD, nrows_PD, ncols_PD = calculate_resolution(bounds_LGM, target_pixels=1000)
+    # Calculate resolution (500m per pixel)
+    target_resolution_meters = 500  # meters per pixel
+    resolution_LGM, nrows_LGM, ncols_LGM = calculate_resolution(bounds_LGM, crs_LGM, target_resolution_meters)
+    resolution_PD, nrows_PD, ncols_PD = calculate_resolution(bounds_PD, crs_PD, target_resolution_meters)
     
     # Create overlap heatmap
     heatmap_LGM = create_overlap_heatmap(gdfs_LGM, bounds_LGM, resolution_LGM, nrows_LGM, ncols_LGM)
@@ -124,22 +125,44 @@ def load_and_combine_extents(shapefiles):
     return gdfs, crs, combined_bounds
 
 
-def calculate_resolution(bounds, target_pixels=1000):
-    """Calculate appropriate pixel resolution based on extent."""
+def calculate_resolution(bounds, crs, target_resolution_meters=500):
+    """Calculate raster dimensions for a fixed pixel resolution in meters."""
     minx, miny, maxx, maxy = bounds
     width = maxx - minx
     height = maxy - miny
     
-    # Use the smaller dimension to set resolution
-    min_dimension = min(width, height)
-    resolution = min_dimension / target_pixels
+    # Detect coordinate system units
+    crs_string = str(crs).lower()
+    print(f"\nCRS: {crs}")
+    
+    # Convert target resolution to coordinate system units
+    if 'utm' in crs_string or 'epsg:326' in crs_string or 'epsg:327' in crs_string:
+        # UTM zones - units are meters
+        resolution = target_resolution_meters
+        print(f"UTM coordinate system detected - using {resolution}m resolution")
+    elif 'epsg:4326' in crs_string or 'wgs84' in crs_string:
+        # Geographic coordinates - convert meters to degrees (rough approximation)
+        resolution = target_resolution_meters / 111000  # ~111km per degree
+        print(f"Geographic coordinate system detected - using {resolution:.6f}° resolution")
+    else:
+        # Try to detect from extent size - if very small numbers, likely geographic
+        if width < 10 and height < 10:
+            # Likely geographic coordinates
+            resolution = target_resolution_meters / 111000
+            print(f"Small extent detected (likely geographic) - using {resolution:.6f}° resolution")
+        else:
+            # Assume projected coordinates in meters
+            resolution = target_resolution_meters
+            print(f"Large extent detected (likely projected) - using {resolution}m resolution")
     
     # Calculate raster dimensions
     ncols = int(np.ceil(width / resolution))
     nrows = int(np.ceil(height / resolution))
     
-    print(f"\nRaster dimensions: {ncols} x {nrows} pixels")
-    print(f"Pixel resolution: {resolution:.2f} units")
+    print(f"Extent: width={width:.6f}, height={height:.6f}")
+    print(f"Raster dimensions: {ncols} x {nrows} pixels")
+    print(f"Pixel resolution: {resolution:.6f} coordinate units")
+    print(f"Effective pixel size: width/ncols={width/ncols:.6f}, height/nrows={height/nrows:.6f}")
     
     return resolution, nrows, ncols
 
@@ -174,7 +197,11 @@ def create_overlap_heatmap(gdfs, bounds, resolution, nrows, ncols):
     # Rasterize and sum each extent
     for i, gdf in enumerate(gdfs, 1):
         print(f"  Processing extent {i}/{len(gdfs)}")
+        print(f"    Geometry count: {len(gdf)}")
+        print(f"    Geometry bounds: {gdf.total_bounds}")
         raster = rasterize_extent(gdf, bounds, resolution, nrows, ncols)
+        raster_sum = raster.sum()
+        print(f"    Raster pixels set: {raster_sum}")
         overlap += raster
     
     print(f"Overlap range: {overlap.min()} to {overlap.max()}")

@@ -102,18 +102,18 @@ from pyproj import CRS
 # RESULT_LINK_FOLDER="/results/"
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
+
+# OUTPUT_NAME="mount_kenya_and_kilimanjaro_500m_newpaf_expanded"
+# VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
 #
-OUTPUT_NAME="mount_kenya_and_kilimanjaro_500m_newpaf_expanded"
-VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_kenya_and_kilimanjaro/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/4_east_african_rift/mount_kenya_and_kilimanjaro_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
-
-RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 54
-SKIP_SIM_NUMBERS = []
-use_validation_mask=True
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="mount_kenya_and_kilimanjaro_500m_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 54
+# SKIP_SIM_NUMBERS = []
+# use_validation_mask=True
 
 
 # OUTPUT_NAME="mount_elgon_500m_full"
@@ -138,17 +138,17 @@ use_validation_mask=True
 # NUMBER_OF_SIMS = 27
 # use_validation_mask=False
 
-# OUTPUT_NAME="pyrenees_500m_expanded"
-# VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
-#
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/pyrenees_500m_full_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="pyrenees_500m_full_calibration" # the folder name inside directory above, sans _# 
-#
-# RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 54
-# SKIP_SIM_NUMBERS = []
-# use_validation_mask=False
+OUTPUT_NAME="pyrenees_500m_expanded_2"
+VALIDATION_BASE_PATH="../../data/validation/7_european_alps/pyrenees/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/7_european_alps/pyrenees_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/pyrenees_500m_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="pyrenees_500m_full_calibration" # the folder name inside directory above, sans _# 
+
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 81
+SKIP_SIM_NUMBERS = []
+use_validation_mask=False
 
 
 # OUTPUT_NAME="alps_500m_full_added_sims"
@@ -234,6 +234,10 @@ def main():
         print("\nFinding local LGM year for " + OUTPUT_NAME + ":")
         local_LGMs = get_local_lgm_for_each_calibration_simulation(local_mountain_range_utm_crs, LOCAL_LGM_RANGE_START, LOCAL_LGM_RANGE_END, LGM_RANGE_TIMESTEP)
         save_dict_to_csv(local_LGMs, save_directory + "/" + OUTPUT_NAME+"_lgm_year.csv")
+
+    # print("\nLOCAL LGMs test:")
+    # print(local_LGMs)
+    # print("\n OVER")
 
     # ---- Run validation methods to get indevidual ranked lists
     if SKIP_SIM_NUMBERS:
@@ -773,7 +777,7 @@ def validate_area_difference_at_lgm(local_lgm_year_areas, validation_data, utm_c
                 continue
             simulation_number = str(simulation_index)
 
-            local_lgm_area = local_lgm_year_areas[simulation_number][0] #'21': [-24000, 482.0],
+            local_lgm_area = local_lgm_year_areas[simulation_number][1] #'21': [-24000, 482.0],
 
             # compare area to validation data
             area_difference = abs(local_lgm_area - validation_area) 
