@@ -153,17 +153,17 @@ from pyproj import CRS
 # SKIP_SIMULATION_NUMBER=[]
 # use_validation_mask=False
 
-OUTPUT_NAME="ahmar_mountains_pre_cal_5"
-VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_ahmar_mountains/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ahmar_mountains_seh_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/ahmar_mountains_pre_calibration_ensemble/" # include trailing /
-SUBFOLDER_BASE_NAME="ahmar_mountains_pre_calibration" #subfolder, individual simulation folder base names (without the trailing underscore and number)
-RESULT_LINK_FOLDER="/results/"  # include preceding and trailing /
-
-LAST_SIMULATION_NUMBER=4 #Default will be 27 
-SKIP_SIMULATION_NUMBER=[]
-use_validation_mask=False
+# OUTPUT_NAME="ahmar_mountains_pre_cal_5"
+# VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_ahmar_mountains/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/3_ethiopian_highlands/ahmar_mountains_seh_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/ahmar_mountains_pre_calibration_ensemble/" # include trailing /
+# SUBFOLDER_BASE_NAME="ahmar_mountains_pre_calibration" #subfolder, individual simulation folder base names (without the trailing underscore and number)
+# RESULT_LINK_FOLDER="/results/"  # include preceding and trailing /
+#
+# LAST_SIMULATION_NUMBER=4 #Default will be 27 
+# SKIP_SIMULATION_NUMBER=[]
+# use_validation_mask=False
 
 # OUTPUT_NAME="bale_mountains_precal"
 # VALIDATION_BASE_PATH="../../data/validation/3_ethiopian_highlands/ethiopian_highlands_sarte_yetarara/"
@@ -176,6 +176,19 @@ use_validation_mask=False
 # LAST_SIMULATION_NUMBER=8 #Default will be 27 
 # SKIP_SIMULATION_NUMBER=[]
 # use_validation_mask=False
+
+
+OUTPUT_NAME="south_central_andes_precal_2"
+VALIDATION_BASE_PATH="../../data/validation/2_central_andes/south_central_andes/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/south_central_andes/south_central_andes_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/south_central_andes_pre_calibration_ensemble_2/" # include trailing /
+SUBFOLDER_BASE_NAME="south_central_andes_pre_calibration" #subfolder, individual simulation folder base names (without the trailing underscore and number)
+RESULT_LINK_FOLDER="/results/"  # include preceding and trailing /
+
+LAST_SIMULATION_NUMBER=75 #Default will be 27 
+SKIP_SIMULATION_NUMBER=[51]
+use_validation_mask=False
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -34000

@@ -114,10 +114,6 @@ def update(params, state):
     #   This mass balance routine implements the surface mass balance model of OGGM
 
 
-    #TODO: convert precipitation to year first
-    #state.precipitation = state.precipitation.sum(axis=0) # Convert from month to year
-    #state.precipitation /= state.precipitation.shape[0] # Convert from month to year
-
     # update smb each X years
     if (state.t - state.tlast_mb) >= params.smb_paleo_update_freq:
         if hasattr(state, "logger"):
@@ -131,7 +127,7 @@ def update(params, state):
         smb_precipitation = tf.math.reduce_sum(state.precipitation, axis=0) # Convert from monthly to yearly 
 
         # plot_stuff(state.precipitation, "prec", 0)
-        #plot_stuff(state.air_temp, "air_temp", 0)
+        # plot_stuff(state.air_temp, "air_temp", 0)
         
         # keep solid precipitation when temperature < thr_temp_snow
         # with linear transition to 0 between thr_temp_snow and thr_temp_rain

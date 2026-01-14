@@ -113,10 +113,11 @@ def main():
             if not matching_paths:
                 continue #This ends the current iteration of the inner loop
             
+            shapefile_path = matching_paths[0] # first match, should only be one...
             if len(matching_paths) > 1:
                 print(f"Warning: Found {len(matching_paths)} matching paths for simulation {simulation_number}")
+                print(f"   --- Using first path: {shapefile_path}")
             
-            shapefile_path = matching_paths[0] # first match, should only be one...
             
             try:
                 loaded_shape = gpd.read_file(shapefile_path)

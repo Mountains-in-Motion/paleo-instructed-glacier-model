@@ -11,7 +11,6 @@ import shutil
 import glob
 from pathlib import Path
 
-# Hardcoded default destination path
 DEFAULT_DESTINATION = os.path.expanduser("~/one_drive/Eline Sterre Rentier's files - Sjur- glacier reconstructions/median_extents_mountain_range_results/")
 
 def parse_arguments():
