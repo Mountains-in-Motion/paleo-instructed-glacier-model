@@ -16,20 +16,21 @@ CONFIG = {
         '../../validation/east_and_merida_500m_full_calibration_rankings': 'Eastern Cordillera\n& Merida',
         '../../validation/northern_andes_wc_cordillera_calibration_rankings/': 'Western & Central\nCordilleras',
         '../../validation/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_rankings': 'Ecuadorian\nCordillera',
-        '../../validation/semien_mountains_500m_full_calibration_rankings': 'Semien Mountains',
-        '../../validation/bale_mountains_500m_full_calibration_rankings': 'Bale Mountains',
+        '../../validation/semien_mountains_500m_full_calibration_rankings': 'Semien\nMountains',
+        '../../validation/bale_mountains_500m_full_calibration_rankings': 'Bale\nMountains',
         '../../validation/ahmar_mountains_expanded_bounding_500m_full_calibration_rankings': 'Arsi Mountains',
         '../../validation/mount_elgon_500m_full_calibration_rankings': 'Mount Elgon',
         '../../validation/mount_kenya_and_kilimanjaro_500m_newpaf_expanded_calibration_rankings': 'Mount Kenya &\nKilimanjaro',
         '../../validation/albertine_rift_ruwenzori_500m_full_calibration_rankings': 'Ruwenzori\nMountains',
         '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings': 'The Greater\nCaucasus',
         '../../validation/pyrenees_500m_expanded_2_calibration_rankings': 'The Pyrenees',
-        '../../validation/sierra_nevada_500m_calibration_rankings/': 'California\nSierra Nevada',
+        '../../validation/sierra_nevada_500m_calibration_rankings/': 'California -\nSierra Nevada',
         '../../validation/alps_500m_full_calibration_rankings': 'European Alps'
     },
     'figure_size': (10, 10),
     'output_filename': 'lgm_pd_csi_scores_grouped_horizontal_boxplot.png',
     'dpi': 300,
+    'location_font_size': 12,  # Font size for location names (y-axis labels)
     'colors': {
         'LGM': '#2E86AB',  # Blue
         'PD': '#A23B72'    # Magenta/Purple
@@ -163,8 +164,20 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
     """
     fig, ax = plt.subplots(figsize=config['figure_size'])
     
-    # Get unique locations
-    locations = data['Location'].unique()
+    # Get unique locations and sort by median LGM score (descending)
+    unique_locations = data['Location'].unique()
+    lgm_medians = {}
+    
+    for location in unique_locations:
+        lgm_data = data[(data['Location'] == location) & (data['Time_Period'] == 'LGM')]['CSI_Score']
+        if len(lgm_data) > 0:
+            lgm_medians[location] = lgm_data.median()
+        else:
+            # If no LGM data, assign a very low value to sort to bottom
+            lgm_medians[location] = -1
+    
+    # Sort locations by median LGM score (descending - highest scores first)
+    locations = sorted(unique_locations, key=lambda x: lgm_medians[x], reverse=True)
     
     # Calculate ranges for each location to determine positioning
     positioning_data = []
@@ -279,17 +292,16 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
                                             markersize=4, alpha=0.6))
     
     # Set up y-axis labels with uniform spacing
-    unique_locations = list(locations)
     label_positions = list(range(len(locations)))  # Simple: 0, 1, 2, 3, ...
     
     # Add background stripes with exactly uniform height
-    for i in range(len(unique_locations)):
+    for i in range(len(locations)):
         if i % 2 == 0:  # Even rows get light gray background
             # Each location gets exactly 1 unit of space: from i-0.5 to i+0.5
             ax.axhspan(i - 0.5, i + 0.5, alpha=0.1, color='gray', zorder=0)
     
     ax.set_yticks(label_positions)
-    ax.set_yticklabels(unique_locations)
+    ax.set_yticklabels(locations)
     
     
     # Customize plot
@@ -297,7 +309,7 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
                 fontsize=16, fontweight='bold', pad=20)
     ax.set_xlabel('Critical Success Index (%) Score', fontsize=12)
     ax.set_ylabel('Location', fontsize=12)
-    ax.tick_params(axis='y', labelsize=9)
+    ax.tick_params(axis='y', labelsize=config['location_font_size'])
     ax.grid(True, alpha=0.2, axis='x', zorder=0)
     
     # Set y-axis limits with uniform spacing
@@ -309,8 +321,8 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
     if locations_with_perfect_pd:
         x_max = ax.get_xlim()[1]
         for location in locations_with_perfect_pd:
-            if location in unique_locations:
-                location_idx = unique_locations.index(location)
+            if location in locations:
+                location_idx = locations.index(location)
                 y_pos = label_positions[location_idx]
                 
                 # Add annotation to the right side of the plot
@@ -322,8 +334,8 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
     # Add PD (0%) annotations for locations with zero scores
     if locations_with_zero_pd:
         for location in locations_with_zero_pd:
-            if location in unique_locations:
-                location_idx = unique_locations.index(location)
+            if location in locations:
+                location_idx = locations.index(location)
                 y_pos = label_positions[location_idx]
                 
                 # Position at 0% with slight padding to the left
@@ -339,7 +351,7 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
     from matplotlib.patches import Patch
     legend_elements = [Patch(facecolor=config['colors']['LGM'], alpha=0.7, label='LGM'),
                       Patch(facecolor=config['colors']['PD'], alpha=0.7, label='PD')]
-    legend = ax.legend(handles=legend_elements, title='Time Period', loc='lower right', 
+    legend = ax.legend(handles=legend_elements, title='Time Period', loc='upper left', 
                       fontsize=11, frameon=True, fancybox=True, shadow=True)
     legend.get_title().set_fontweight('bold')
     legend.get_frame().set_facecolor('white')
