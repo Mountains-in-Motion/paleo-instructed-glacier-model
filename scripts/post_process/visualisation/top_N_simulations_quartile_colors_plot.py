@@ -223,6 +223,10 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     ax1.legend(loc='upper left')
     ax1.grid(True, alpha=0.3)
     
+    # Add panel label
+    ax1.text(0.98, 0.95, 'a)', transform=ax1.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
+             verticalalignment='top', horizontalalignment='right')
+    
     # Plot volume with simplified quartile colors
     volume_colors = CONFIG['quartile_colors']['volume']
     volume_alpha = CONFIG['transparency']['volume']
@@ -249,6 +253,10 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     # ax2.set_title(f'{CONFIG["location_name"]} - Top {CONFIG["top_N"]} Simulations: Glacier Volume (Quartile Colors)')
     ax2.legend(loc='upper left')
     ax2.grid(True, alpha=0.3)
+    
+    # Add panel label
+    ax2.text(0.98, 0.95, 'b)', transform=ax2.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
+             verticalalignment='top', horizontalalignment='right')
     
     # Add climate parameter lines if enabled
     if CONFIG['climate_parameters']['enabled'] and climate_data is not None:
