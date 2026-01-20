@@ -22,7 +22,7 @@ CONFIG = {
     'dpi': 300,
     'font_size': 12, 
     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-    'start_year': -40_000,
+    'start_year': -30_000,
     'end_year': 2000,
     'validation': {
         'lgm_year': -27200,  # LGM time (adjustable)
@@ -31,41 +31,64 @@ CONFIG = {
         'pd_area': 1255.6721,     # Validation PD area in km²
         'pd_volume': 50.728,   # Validation PD volume in km³
         'marker_style': {
-            'marker': 'x',
-            'size': 100,
+            'marker': '+',
+            'size': 200,
             'color': 'black',
-            'linewidth': 3
+            'linewidth': 2
         }
     },
     'quartile_colors': {
         'extent': {
-            'q0_q1': '#BFE9FF',    # 0% (best) to 25% (Q1) - dark blue
-            'q1_median': '#4D9CFF',  # 25% to 50% (median) - light blue
-            'median_q3': '#0062EE',  # 50% to 75% (Q3) - orange
-            'q3_q4': '#002673',      # 75% to 100% (worst) - light orange
-            'median_line': '#000000' # median line - green
+            'inner_range': '#4D9CFF',    # Q1 to Q3 (inner quartile range)
+            'outer_range': '#BFE9FF',    # Min-Q1 and Q3-Max (outer ranges)
+            'median_line': '#000000'     # median line
         },
         'volume': {
-            'q0_q1': '#d62728',      # 0% (best) to 25% (Q1) - dark red
-            'q1_median': '#ff9896',  # 25% to 50% (median) - light red
-            'median_q3': '#9467bd',  # 50% to 75% (Q3) - purple
-            'q3_q4': '#c5b0d5',      # 75% to 100% (worst) - light purple
-            'median_line': '#2ca02c' # median line - green
+            'inner_range': '#ff7f7f',    # Q1 to Q3 (inner quartile range) 
+            'outer_range': '#ffb3b3',    # Min-Q1 and Q3-Max (outer ranges)
+            'median_line': '#000000'     # median line
         }
     },
     'transparency': {
         'extent': {
-            'q0_q1': 1,      # 0% to 25% (Q1) (leas likeley)
-            'q1_median': 1,  # 25% to 50% (median)
-            'median_q3': 1,  # 50% to 75% (Q3)
-            'q3_q4': 1      # 75% to 100% (most likely)
+            'inner_range': 0.8,    # Q1 to Q3 (less transparent)
+            'outer_range': 0.5     # Min-Q1 and Q3-Max (more transparent)
         },
         'volume': {
-            'q0_q1': 0.8,      # 0% (best) to 25% (Q1)
-            'q1_median': 0.6,  # 25% to 50% (median)
-            'median_q3': 0.4,  # 50% to 75% (Q3)
-            'q3_q4': 0.4       # 75% to 100% (worst)
+            'inner_range': 0.8,    # Q1 to Q3 (less transparent)  
+            'outer_range': 0.5     # Min-Q1 and Q3-Max (more transparent)
         }
+    },
+    'climate_parameters': {
+        'enabled': True,  # Set to True to include climate parameters as overlay lines
+        'filename': 'climate_output.csv',  # Name of the climate file
+        'lines_to_show': {
+            'Domain_Avg_Prec_kg_m_month': {
+                'plot': 'volume', 
+                'color': 'grey', 
+                'linewidth': 1, 
+                'linestyle': '-', 
+                'alpha': 0.8,
+                'label': 'Precipitation (kg/m²/month)'
+            },
+            'original_dt': {
+                'plot': 'extent', 
+                'color': 'green', 
+                'linewidth': 1, 
+                'linestyle': '--', 
+                'alpha': 1,
+                'label': 'Original Epica Δ$_T$ (°C)'
+            }, 
+            'Delta_Temp_C': {
+                'plot': 'extent', 
+                'color': 'grey', 
+                'linewidth': 1, 
+                'linestyle': '-', 
+                'alpha': 0.8,
+                'label': 'Regional Δ$_T$ (°C)'
+            }
+        },
+        'simulation_to_use': 'first'  # Use 'first' to use the top-ranked simulation, or specify a simulation number
     }
 }
 
@@ -75,6 +98,37 @@ def get_top_N_simulation_numbers_list(validation_path, N):
     simulation_number_column = validation_data["Simulation"].tolist()
     top_N_simulation_numbers = simulation_number_column[0:N]
     return top_N_simulation_numbers
+
+def load_climate_time_series(simulation_numbers, csv_files):
+    """Load climate parameter time series for plotting as overlay lines."""
+    # Determine which simulation to use
+    if CONFIG['climate_parameters']['simulation_to_use'] == 'first':
+        sim_num = simulation_numbers[0]
+    else:
+        sim_num = CONFIG['climate_parameters']['simulation_to_use']
+    
+    # Find the CSV file that corresponds to this simulation number
+    target_csv = None
+    for csv_file in csv_files:
+        if f"_{sim_num}" in str(csv_file):
+            target_csv = csv_file
+            break
+    
+    if target_csv is None:
+        print(f"Warning: Could not find CSV file for simulation {sim_num}")
+        return None
+        
+    # Get the climate file path - the CSV and climate file are in the same directory
+    csv_path = Path(target_csv)
+    climate_file = csv_path.parent / CONFIG['climate_parameters']['filename']
+    
+    try:
+        climate_data = pd.read_csv(climate_file)
+        print(f"Loaded climate data from {climate_file} for simulation {sim_num}")
+        return climate_data
+    except FileNotFoundError:
+        print(f"Warning: Climate file not found: {climate_file}")
+        return None
 
 def resort_data_per_time_step(csv_files, column_name):
     # Read all files and stack them as columns
@@ -122,8 +176,14 @@ def calculate_stats(combined_df, time_values, start_year, end_year):
     print(f"Filtered data contains {len(df)} time steps")
     return df
 
-def create_ensemble_plots(extent_stats, volume_stats):
-    """Create seaborn lineplot with median lines and shaded confidence intervals using quartile colors."""
+def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
+    """Create seaborn lineplot with median lines and shaded confidence intervals using quartile colors.
+    
+    Args:
+        extent_stats: DataFrame with extent statistics
+        volume_stats: DataFrame with volume statistics  
+        climate_data: DataFrame with climate time series data (optional)
+    """
     
     # Filter data to the specified year range
     year_mask = (extent_stats['year'] >= CONFIG['start_year']) & (extent_stats['year'] <= CONFIG['end_year'])
@@ -137,99 +197,201 @@ def create_ensemble_plots(extent_stats, volume_stats):
     # Create subplots
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=CONFIG['figure_size'], sharex=True)
     
-    # Plot extent with quartile colors
+    # Plot extent with simplified quartile colors
     extent_colors = CONFIG['quartile_colors']['extent']
     extent_alpha = CONFIG['transparency']['extent']
     
-    # Fill quartile ranges (from outer to inner)
-    ax1.fill_between(extent_filtered['year'], extent_filtered['min'], extent_filtered['max'], 
-                     alpha=extent_alpha['q3_q4'], color=extent_colors['q3_q4'], 
-                     edgecolor='none', label='75%-100% range (Q3-Max)')
-    ax1.fill_between(extent_filtered['year'], extent_filtered['Q1'], extent_filtered['Q3'], 
-                     alpha=extent_alpha['median_q3'], color=extent_colors['median_q3'], 
-                     edgecolor='none', label='50%-75% range (Median-Q3)')
-    ax1.fill_between(extent_filtered['year'], extent_filtered['Q1'], extent_filtered['median'], 
-                     alpha=extent_alpha['q1_median'], color=extent_colors['q1_median'], 
-                     edgecolor='none', label='25%-50% range (Q1-Median)')
+    # Fill outer ranges (min-Q1 and Q3-max) - more transparent
     ax1.fill_between(extent_filtered['year'], extent_filtered['min'], extent_filtered['Q1'], 
-                     alpha=extent_alpha['q0_q1'], color=extent_colors['q0_q1'], 
-                     edgecolor='none', label='0%-25% range (Min-Q1)')
+                     alpha=extent_alpha['outer_range'], color=extent_colors['outer_range'], 
+                     edgecolor='none', label='Range (Min-Max)')
+    ax1.fill_between(extent_filtered['year'], extent_filtered['Q3'], extent_filtered['max'], 
+                     alpha=extent_alpha['outer_range'], color=extent_colors['outer_range'], 
+                     edgecolor='none')
+    
+    # Fill inner range (Q1-Q3) - less transparent  
+    ax1.fill_between(extent_filtered['year'], extent_filtered['Q1'], extent_filtered['Q3'], 
+                     alpha=extent_alpha['inner_range'], color=extent_colors['inner_range'], 
+                     edgecolor='none', label='Interquartile range')
     
     # Plot median line
     ax1.plot(extent_filtered['year'], extent_filtered['median'], 
-             color=extent_colors['median_line'], linewidth=2, label='Median')
+             color=extent_colors['median_line'], linewidth=2, label='Median ice extent')
     
     ax1.set_ylabel('Extent (km²)')
-    ax1.set_title(f'{CONFIG["location_name"]} - Top {CONFIG["top_N"]} Simulations: Glacier Extent (Quartile Colors)')
-    ax1.legend()
+    # ax1.set_title(f'{CONFIG["location_name"]} - Top {CONFIG["top_N"]} Simulations: Glacier Extent (Quartile Colors)')
+    ax1.legend(loc='upper left')
     ax1.grid(True, alpha=0.3)
     
-    # Plot volume with quartile colors
+    # Plot volume with simplified quartile colors
     volume_colors = CONFIG['quartile_colors']['volume']
     volume_alpha = CONFIG['transparency']['volume']
     
-    # Fill quartile ranges (from outer to inner)
-    ax2.fill_between(volume_filtered['year'], volume_filtered['min'], volume_filtered['max'], 
-                     alpha=volume_alpha['q3_q4'], color=volume_colors['q3_q4'], 
-                     edgecolor='none', label='75%-100% range (Q3-Max)')
-    ax2.fill_between(volume_filtered['year'], volume_filtered['Q1'], volume_filtered['Q3'], 
-                     alpha=volume_alpha['median_q3'], color=volume_colors['median_q3'], 
-                     edgecolor='none', label='50%-75% range (Median-Q3)')
-    ax2.fill_between(volume_filtered['year'], volume_filtered['Q1'], volume_filtered['median'], 
-                     alpha=volume_alpha['q1_median'], color=volume_colors['q1_median'], 
-                     edgecolor='none', label='25%-50% range (Q1-Median)')
+    # Fill outer ranges (min-Q1 and Q3-max) - more transparent
     ax2.fill_between(volume_filtered['year'], volume_filtered['min'], volume_filtered['Q1'], 
-                     alpha=volume_alpha['q0_q1'], color=volume_colors['q0_q1'], 
-                     edgecolor='none', label='0%-25% range (Min-Q1)')
+                     alpha=volume_alpha['outer_range'], color=volume_colors['outer_range'], 
+                     edgecolor='none', label='Range (Min-Max)')
+    ax2.fill_between(volume_filtered['year'], volume_filtered['Q3'], volume_filtered['max'], 
+                     alpha=volume_alpha['outer_range'], color=volume_colors['outer_range'], 
+                     edgecolor='none')
+    
+    # Fill inner range (Q1-Q3) - less transparent
+    ax2.fill_between(volume_filtered['year'], volume_filtered['Q1'], volume_filtered['Q3'], 
+                     alpha=volume_alpha['inner_range'], color=volume_colors['inner_range'], 
+                     edgecolor='none', label='Interquartile range')
     
     # Plot median line
     ax2.plot(volume_filtered['year'], volume_filtered['median'], 
-             color=volume_colors['median_line'], linewidth=2, label='Median')
+             color=volume_colors['median_line'], linewidth=2, label='Median ice volume')
     
-    ax2.set_xlabel('Year (BP)')
+    ax2.set_xlabel('Year')
     ax2.set_ylabel('Volume (km³)')
-    ax2.set_title(f'{CONFIG["location_name"]} - Top {CONFIG["top_N"]} Simulations: Glacier Volume (Quartile Colors)')
-    ax2.legend()
+    # ax2.set_title(f'{CONFIG["location_name"]} - Top {CONFIG["top_N"]} Simulations: Glacier Volume (Quartile Colors)')
+    ax2.legend(loc='upper left')
     ax2.grid(True, alpha=0.3)
+    
+    # Add climate parameter lines if enabled
+    if CONFIG['climate_parameters']['enabled'] and climate_data is not None:
+        # Debug: print available columns
+        print(f"Available climate columns: {list(climate_data.columns)}")
+        
+        # Filter climate data to the specified year range
+        time_column = 'Time' if 'Time' in climate_data.columns else 'time'
+        climate_time_mask = (climate_data[time_column] >= CONFIG['start_year']) & (climate_data[time_column] <= CONFIG['end_year'])
+        climate_filtered = climate_data[climate_time_mask]
+        
+        # Create twin axes for climate parameters
+        extent_twin_axes = {}
+        volume_twin_axes = {}
+        
+        # Plot each configured climate parameter line
+        for param_name, line_config in CONFIG['climate_parameters']['lines_to_show'].items():
+            if param_name not in climate_data.columns:
+                print(f"Warning: Column '{param_name}' not found in climate data")
+                continue
+                
+            # Get the raw climate parameter values (no scaling)
+            climate_values = climate_filtered[param_name]
+            
+            # Determine which plot(s) to add the line to
+            target_axes = []
+            if line_config['plot'] == 'extent':
+                # Create or get twin axis for extent plot
+                if param_name not in extent_twin_axes:
+                    extent_twin_axes[param_name] = ax1.twinx()
+                target_axes = [(extent_twin_axes[param_name], 'right')]
+                
+            elif line_config['plot'] == 'volume':
+                # Create or get twin axis for volume plot
+                if param_name not in volume_twin_axes:
+                    volume_twin_axes[param_name] = ax2.twinx()
+                target_axes = [(volume_twin_axes[param_name], 'right')]
+                
+            elif line_config['plot'] == 'both':
+                # Create twin axes for both plots
+                if param_name not in extent_twin_axes:
+                    extent_twin_axes[param_name] = ax1.twinx()
+                if param_name not in volume_twin_axes:
+                    volume_twin_axes[param_name] = ax2.twinx()
+                target_axes = [(extent_twin_axes[param_name], 'right'), (volume_twin_axes[param_name], 'right')]
+            
+            # Get the display label (use custom label if provided, otherwise use column name)
+            display_label = line_config.get('label', param_name)
+            
+            # Add the line to the specified plot(s)
+            for twin_ax, spine_side in target_axes:
+                twin_ax.plot(climate_filtered[time_column], climate_values,
+                           color=line_config['color'],
+                           linewidth=line_config['linewidth'],
+                           linestyle=line_config['linestyle'],
+                           alpha=line_config['alpha'],
+                           label=display_label)
+                
+                # Set the y-axis label and color for the twin axis
+                twin_ax.set_ylabel(display_label, color=line_config['color'])
+                twin_ax.tick_params(axis='y', labelcolor=line_config['color'])
+                
+                # Disable grid on twin axis to avoid overlapping grids
+                twin_ax.grid(False)
+                
+                # Position multiple twin axes if needed
+                if len(extent_twin_axes) > 1 and twin_ax in extent_twin_axes.values():
+                    twin_ax.spines[spine_side].set_position(('outward', 60 * (list(extent_twin_axes.values()).index(twin_ax))))
+                if len(volume_twin_axes) > 1 and twin_ax in volume_twin_axes.values():
+                    twin_ax.spines[spine_side].set_position(('outward', 60 * (list(volume_twin_axes.values()).index(twin_ax))))
+                    
+                print(f"Added {param_name} line to plot with {len(climate_values)} data points")
     
     # Add validation markers if data is provided and within time range
     validation = CONFIG['validation']
     marker_style = validation['marker_style']
     
-    # Add LGM area validation marker
+    # Add LGM area validation marker with annotation
     if (validation['lgm_area'] is not None and 
         CONFIG['start_year'] <= validation['lgm_year'] <= CONFIG['end_year']):
         ax1.scatter(validation['lgm_year'], validation['lgm_area'], 
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
-                   label='Validation LGM Area', zorder=10)
+                   zorder=10)
+        ax1.annotate('LGM Validation', 
+                    xy=(validation['lgm_year'], validation['lgm_area']),
+                    xytext=(5, -10), textcoords='offset points',
+                    fontsize=10, fontweight='bold')
     
-    # Add PD area validation marker
+    # Add PD area validation marker with annotation
     if (validation['pd_area'] is not None and 
         CONFIG['start_year'] <= validation['pd_year'] <= CONFIG['end_year']):
         ax1.scatter(validation['pd_year'], validation['pd_area'], 
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
-                   label='Validation PD Area', zorder=10)
+                   zorder=10)
+        ax1.annotate('PD Validation', 
+                    xy=(validation['pd_year'], validation['pd_area']),
+                    xytext=(-5, 5), textcoords='offset points',
+                    fontsize=10, fontweight='bold', ha='right')
     
-    # Add PD volume validation marker
+    # Add PD volume validation marker with annotation
     if (validation['pd_volume'] is not None and 
         CONFIG['start_year'] <= validation['pd_year'] <= CONFIG['end_year']):
         ax2.scatter(validation['pd_year'], validation['pd_volume'], 
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
-                   label='Validation PD Volume', zorder=10)
+                   zorder=10)
+        ax2.annotate('PD Validation', 
+                    xy=(validation['pd_year'], validation['pd_volume']),
+                    xytext=(-10, -5), textcoords='offset points',
+                    fontsize=10, fontweight='bold', ha='right')
     
-    # Update legends if validation markers were added
-    if (validation['lgm_area'] is not None and CONFIG['start_year'] <= validation['lgm_year'] <= CONFIG['end_year']) or \
-       (validation['pd_area'] is not None and CONFIG['start_year'] <= validation['pd_year'] <= CONFIG['end_year']):
-        ax1.legend()
     
-    if (validation['pd_volume'] is not None and CONFIG['start_year'] <= validation['pd_year'] <= CONFIG['end_year']):
-        ax2.legend()
+    # Set x-axis limits to the configured range with padding
+    x_range = CONFIG['end_year'] - CONFIG['start_year']
+    x_padding = x_range * 0.02  # 2% padding on each side
+    ax2.set_xlim(CONFIG['start_year'] - x_padding, CONFIG['end_year'] + x_padding)
     
-    # Set x-axis limits to the configured range
-    ax2.set_xlim(CONFIG['start_year'], CONFIG['end_year'])
+    # Add y-axis padding to ensure markers are fully visible
+    # Include validation markers in y-axis range calculation
+    extent_y_values = [extent_filtered['min'].min(), extent_filtered['max'].max()]
+    if (validation['lgm_area'] is not None and 
+        CONFIG['start_year'] <= validation['lgm_year'] <= CONFIG['end_year']):
+        extent_y_values.append(validation['lgm_area'])
+    if (validation['pd_area'] is not None and 
+        CONFIG['start_year'] <= validation['pd_year'] <= CONFIG['end_year']):
+        extent_y_values.append(validation['pd_area'])
+    
+    extent_y_min, extent_y_max = min(extent_y_values), max(extent_y_values)
+    extent_y_range = extent_y_max - extent_y_min
+    extent_y_padding = extent_y_range * 0.1  # 10% padding on each side
+    ax1.set_ylim(extent_y_min - extent_y_padding, extent_y_max + extent_y_padding)
+    
+    volume_y_values = [volume_filtered['min'].min(), volume_filtered['max'].max()]
+    if (validation['pd_volume'] is not None and 
+        CONFIG['start_year'] <= validation['pd_year'] <= CONFIG['end_year']):
+        volume_y_values.append(validation['pd_volume'])
+    
+    volume_y_min, volume_y_max = min(volume_y_values), max(volume_y_values)
+    volume_y_range = volume_y_max - volume_y_min
+    volume_y_padding = volume_y_range * 0.1  # 10% padding on each side
+    ax2.set_ylim(volume_y_min - volume_y_padding, volume_y_max + volume_y_padding)
     
     # Adjust layout and save
     plt.tight_layout()
@@ -270,8 +432,13 @@ def main():
     extent_stats = calculate_stats(combined_extent, time_values, CONFIG['start_year'], CONFIG['end_year'])
     volume_stats = calculate_stats(combined_volume, time_values, CONFIG['start_year'], CONFIG['end_year'])
     
+    # Load climate time series if enabled
+    climate_data = None
+    if CONFIG['climate_parameters']['enabled']:
+        climate_data = load_climate_time_series(simulation_numbers, csv_files)
+    
     # Create plots
-    create_ensemble_plots(extent_stats, volume_stats)
+    create_ensemble_plots(extent_stats, volume_stats, climate_data)
 
 if __name__ == "__main__":
     main()
