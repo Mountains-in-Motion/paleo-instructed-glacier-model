@@ -18,11 +18,11 @@ CONFIG = {
     'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
     'location_name': 'The Greater Caucasus',
     'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
-    'figure_size': (10, 10),
+    'figure_size': (15, 10),
     'dpi': 300,
     'font_size': 12, 
     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-    'start_year': -30_000,
+    'start_year': -35_000,
     'end_year': 2000,
     'validation': {
         'lgm_year': -27200,  # LGM time (adjustable)
@@ -39,13 +39,15 @@ CONFIG = {
     },
     'quartile_colors': {
         'extent': {
-            'inner_range': '#4D9CFF',    # Q1 to Q3 (inner quartile range)
-            'outer_range': '#BFE9FF',    # Min-Q1 and Q3-Max (outer ranges)
+            # 'inner_range': '#4D9CFF',    # Q1 to Q3 (inner quartile range)
+            # 'outer_range': '#BFE9FF',    # Min-Q1 and Q3-Max (outer ranges)
+            'inner_range': '#00a8c1',    # Q1 to Q3 (inner quartile range)
+            'outer_range': '#7cd9d8',    # Min-Q1 and Q3-Max (outer ranges)
             'median_line': '#000000'     # median line
         },
         'volume': {
-            'inner_range': '#ff7f7f',    # Q1 to Q3 (inner quartile range) 
-            'outer_range': '#ffb3b3',    # Min-Q1 and Q3-Max (outer ranges)
+            'inner_range': '#93003a',    # Min-Q1 and Q3-Max (outer ranges)
+            'outer_range': '#f4777f',    # Q1 to Q3 (inner quartile range) 
             'median_line': '#000000'     # median line
         }
     },
@@ -68,15 +70,23 @@ CONFIG = {
                 'color': 'grey', 
                 'linewidth': 1, 
                 'linestyle': '-', 
-                'alpha': 0.8,
+                'alpha': 0,
                 'label': 'Precipitation (kg/m²/month)'
             },
+            'Glacial_Index':{
+                'plot': 'volume',
+                'color': 'grey',
+                'linewidth': 1, 
+                'linestyle': '-', 
+                'alpha': 0.7,
+                'label': 'Glacial index (G)'
+           },
             'original_dt': {
                 'plot': 'extent', 
-                'color': 'green', 
+                'color': 'grey', 
                 'linewidth': 1, 
-                'linestyle': '--', 
-                'alpha': 1,
+                'linestyle': '-', 
+                'alpha': 0,
                 'label': 'Original Epica Δ$_T$ (°C)'
             }, 
             'Delta_Temp_C': {
@@ -84,7 +94,7 @@ CONFIG = {
                 'color': 'grey', 
                 'linewidth': 1, 
                 'linestyle': '-', 
-                'alpha': 0.8,
+                'alpha': 0.7,
                 'label': 'Regional Δ$_T$ (°C)'
             }
         },
@@ -224,7 +234,7 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     ax1.grid(True, alpha=0.3)
     
     # Add panel label
-    ax1.text(0.98, 0.95, 'a)', transform=ax1.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
+    ax1.text(0.98, 0.95, 'a)', transform=ax1.transAxes, fontsize=17, fontweight='bold',
              verticalalignment='top', horizontalalignment='right')
     
     # Plot volume with simplified quartile colors
@@ -255,7 +265,7 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     ax2.grid(True, alpha=0.3)
     
     # Add panel label
-    ax2.text(0.98, 0.95, 'b)', transform=ax2.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
+    ax2.text(0.98, 0.95, 'b)', transform=ax2.transAxes, fontsize=17, fontweight='bold',
              verticalalignment='top', horizontalalignment='right')
     
     # Add climate parameter lines if enabled
@@ -341,9 +351,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        ax1.annotate('LGM Validation', 
+        ax1.annotate('Validation LGM\n11190.6 $\\mathbf{km^2}$', 
                     xy=(validation['lgm_year'], validation['lgm_area']),
-                    xytext=(5, -10), textcoords='offset points',
+                    xytext=(8, -13), textcoords='offset points',
                     fontsize=10, fontweight='bold')
     
     # Add PD area validation marker with annotation
@@ -353,9 +363,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        ax1.annotate('PD Validation', 
+        ax1.annotate('Validation PD\n 1255.6 $\\mathbf{km^2}$', 
                     xy=(validation['pd_year'], validation['pd_area']),
-                    xytext=(-5, 5), textcoords='offset points',
+                    xytext=(-10, -10), textcoords='offset points',
                     fontsize=10, fontweight='bold', ha='right')
     
     # Add PD volume validation marker with annotation
@@ -365,9 +375,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        ax2.annotate('PD Validation', 
+        ax2.annotate('Validation PD\n50.7$\\mathbf{km^3}$', 
                     xy=(validation['pd_year'], validation['pd_volume']),
-                    xytext=(-10, -5), textcoords='offset points',
+                    xytext=(-10, -20), textcoords='offset points',
                     fontsize=10, fontweight='bold', ha='right')
     
     
