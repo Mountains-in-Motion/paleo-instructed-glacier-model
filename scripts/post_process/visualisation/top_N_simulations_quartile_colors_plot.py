@@ -13,11 +13,35 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 # from typing import Dict, List, Tuple
 
+# CONFIG = {
+#     'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
+#     'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
+#     'location_name': 'The Greater Caucasus',
+#     'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
+#     'figure_size': (15, 10),
+#     'dpi': 300,
+#     'font_size': 12, 
+#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
+#     'start_year': -35_000,
+#     'end_year': 2000,
+#     'validation': {
+#         'lgm_year': -27200,  # LGM time (adjustable)
+#         'pd_year': 2000,     # Present day time
+#         'lgm_area': 11190.6607,    # Validation LGM area in km²
+#         'pd_area': 1255.6721,     # Validation PD area in km²
+#         'pd_volume': 50.728,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 200,
+#             'color': 'black',
+#             'linewidth': 2
+#         }
+#     },
 CONFIG = {
-    'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
-    'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
-    'location_name': 'The Greater Caucasus',
-    'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
+    'validation_data_path': '../../validation/alps_500m_full_added_sims_calibration_rankings/alps_500m_full_added_sims_calibration_parameters_ranked.csv',
+    'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
+    'location_name': 'The European Alps',
+    'output_filename': 'alps_top_extent_and_volume_quartile_colors.png',
     'figure_size': (15, 10),
     'dpi': 300,
     'font_size': 12, 
@@ -25,11 +49,11 @@ CONFIG = {
     'start_year': -35_000,
     'end_year': 2000,
     'validation': {
-        'lgm_year': -27200,  # LGM time (adjustable)
+        'lgm_year': -26500,  # LGM time (adjustable)
+        'lgm_area': 129790.51,    # Validation LGM area in km²
         'pd_year': 2000,     # Present day time
-        'lgm_area': 11190.6607,    # Validation LGM area in km²
-        'pd_area': 1255.6721,     # Validation PD area in km²
-        'pd_volume': 50.728,   # Validation PD volume in km³
+        'pd_area': 2088.2,     # Validation PD area in km²
+        'pd_volume': 102.96,   # Validation PD volume in km³
         'marker_style': {
             'marker': '+',
             'size': 200,
@@ -344,6 +368,11 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     validation = CONFIG['validation']
     marker_style = validation['marker_style']
     
+    # Add vertical dashed line at LGM year
+    if CONFIG['start_year'] <= validation['lgm_year'] <= CONFIG['end_year']:
+        ax1.axvline(x=validation['lgm_year'], color='grey', linestyle='--', alpha=0.7, linewidth=1)
+        ax2.axvline(x=validation['lgm_year'], color='grey', linestyle='--', alpha=0.7, linewidth=1)
+    
     # Add LGM area validation marker with annotation
     if (validation['lgm_area'] is not None and 
         CONFIG['start_year'] <= validation['lgm_year'] <= CONFIG['end_year']):
@@ -351,7 +380,8 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        ax1.annotate('Validation LGM\n11190.6 $\\mathbf{km^2}$', 
+        lgm_area_text = f"Validation LGM\n{validation['lgm_area']} $\\mathbf{{km^2}}$"
+        ax1.annotate(lgm_area_text, 
                     xy=(validation['lgm_year'], validation['lgm_area']),
                     xytext=(8, -13), textcoords='offset points',
                     fontsize=10, fontweight='bold')
@@ -363,7 +393,8 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        ax1.annotate('Validation PD\n 1255.6 $\\mathbf{km^2}$', 
+        pd_area_text = f"Validation PD\n{validation['pd_area']} $\\mathbf{{km^2}}$"
+        ax1.annotate(pd_area_text, 
                     xy=(validation['pd_year'], validation['pd_area']),
                     xytext=(-10, -10), textcoords='offset points',
                     fontsize=10, fontweight='bold', ha='right')
@@ -375,7 +406,8 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        ax2.annotate('Validation PD\n50.7$\\mathbf{km^3}$', 
+        pd_volume_text = f"Validation PD\n{validation['pd_volume']} $\\mathbf{{km^3}}$"
+        ax2.annotate(pd_volume_text, 
                     xy=(validation['pd_year'], validation['pd_volume']),
                     xytext=(-10, -20), textcoords='offset points',
                     fontsize=10, fontweight='bold', ha='right')
