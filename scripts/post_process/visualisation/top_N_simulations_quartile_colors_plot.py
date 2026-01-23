@@ -13,35 +13,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 # from typing import Dict, List, Tuple
 
-# CONFIG = {
-#     'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
-#     'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
-#     'location_name': 'The Greater Caucasus',
-#     'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
-#     'figure_size': (15, 10),
-#     'dpi': 300,
-#     'font_size': 12, 
-#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-#     'start_year': -35_000,
-#     'end_year': 2000,
-#     'validation': {
-#         'lgm_year': -27200,  # LGM time (adjustable)
-#         'pd_year': 2000,     # Present day time
-#         'lgm_area': 11190.6607,    # Validation LGM area in km²
-#         'pd_area': 1255.6721,     # Validation PD area in km²
-#         'pd_volume': 50.728,   # Validation PD volume in km³
-#         'marker_style': {
-#             'marker': '+',
-#             'size': 200,
-#             'color': 'black',
-#             'linewidth': 2
-#         }
-#     },
 CONFIG = {
-    'validation_data_path': '../../validation/alps_500m_full_added_sims_calibration_rankings/alps_500m_full_added_sims_calibration_parameters_ranked.csv',
-    'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
-    'location_name': 'The European Alps',
-    'output_filename': 'alps_top_extent_and_volume_quartile_colors.png',
+    'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
+    'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
+    'location_name': 'The Greater Caucasus',
+    'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
     'figure_size': (15, 10),
     'dpi': 300,
     'font_size': 12, 
@@ -49,18 +25,52 @@ CONFIG = {
     'start_year': -35_000,
     'end_year': 2000,
     'validation': {
-        'lgm_year': -26500,  # LGM time (adjustable)
-        'lgm_area': 129790.51,    # Validation LGM area in km²
+        'lgm_year': -27200,  # LGM time (adjustable)
         'pd_year': 2000,     # Present day time
-        'pd_area': 2088.2,     # Validation PD area in km²
-        'pd_volume': 102.96,   # Validation PD volume in km³
+        'lgm_area': 11190.6607,    # Validation LGM area in km²
+        'pd_area': 1255.6721,     # Validation PD area in km²
+        'pd_volume': 50.728,   # Validation PD volume in km³
         'marker_style': {
             'marker': '+',
             'size': 200,
             'color': 'black',
             'linewidth': 2
+        },
+        'annotation_offsets': {
+            'lgm_area': {'x': 8, 'y': -30, 'ha': 'left'},  # Horizontal and vertical offset in points
+            'pd_area': {'x': -10, 'y': -12, 'ha': 'right'},
+            'pd_volume': {'x': -10, 'y': -20, 'ha': 'right'}
         }
     },
+# CONFIG = {
+#     'validation_data_path': '../../validation/alps_500m_full_added_sims_calibration_rankings/alps_500m_full_added_sims_calibration_parameters_ranked.csv',
+#     'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
+#     'location_name': 'The European Alps',
+#     'output_filename': 'alps_top_extent_and_volume_quartile_colors.png',
+#     'figure_size': (15, 10),
+#     'dpi': 300,
+#     'font_size': 12, 
+#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
+#     'start_year': -35_000,
+#     'end_year': 2000,
+#     'validation': {
+#         'lgm_year': -26500,  # LGM time (adjustable)
+#         'lgm_area': 129790.51,    # Validation LGM area in km²
+#         'pd_year': 2000,     # Present day time
+#         'pd_area': 2088.2,     # Validation PD area in km²
+#         'pd_volume': 102.96,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 200,
+#             'color': 'black',
+#             'linewidth': 2
+#         },
+#         'annotation_offsets': {
+#             'lgm_area': {'x': 8, 'y': 12, 'ha': 'left'},  # Horizontal and vertical offset in points
+#             'pd_area': {'x': -10, 'y': -25, 'ha': 'right'},
+#             'pd_volume': {'x': -10, 'y': -25, 'ha': 'right'}
+#         }
+    # },
     'quartile_colors': {
         'extent': {
             # 'inner_range': '#4D9CFF',    # Q1 to Q3 (inner quartile range)
@@ -85,13 +95,25 @@ CONFIG = {
             'outer_range': 0.5     # Min-Q1 and Q3-Max (more transparent)
         }
     },
+    'best_fit_line': {
+        'enabled': True,  # Set to True to include best-fit simulation line
+        'plots': 'both',  # Options: 'extent', 'volume', 'both'
+        'line_style': {
+            'color': 'black',
+            'linewidth': 2,
+            'linestyle': 'dotted',
+            'alpha': 0.8,
+            'zorder': 5
+        },
+        'label': 'Best-fit simulation'
+    },
     'climate_parameters': {
         'enabled': True,  # Set to True to include climate parameters as overlay lines
         'filename': 'climate_output.csv',  # Name of the climate file
         'lines_to_show': {
             'Domain_Avg_Prec_kg_m_month': {
                 'plot': 'volume', 
-                'color': 'grey', 
+                'color': 'grey',
                 'linewidth': 1, 
                 'linestyle': '-', 
                 'alpha': 0,
@@ -102,7 +124,7 @@ CONFIG = {
                 'color': 'grey',
                 'linewidth': 1, 
                 'linestyle': '-', 
-                'alpha': 0.7,
+                'alpha': 1,
                 'label': 'Glacial index (G)'
            },
             'original_dt': {
@@ -115,10 +137,10 @@ CONFIG = {
             }, 
             'Delta_Temp_C': {
                 'plot': 'extent', 
-                'color': 'grey', 
+                'color': 'grey',
                 'linewidth': 1, 
                 'linestyle': '-', 
-                'alpha': 0.7,
+                'alpha': 1,
                 'label': 'Regional Δ$_T$ (°C)'
             }
         },
@@ -132,6 +154,38 @@ def get_top_N_simulation_numbers_list(validation_path, N):
     simulation_number_column = validation_data["Simulation"].tolist()
     top_N_simulation_numbers = simulation_number_column[0:N]
     return top_N_simulation_numbers
+
+def get_best_fit_simulation_number(validation_path):
+    """Get the best-fit simulation number from the top row of the validation CSV file."""
+    validation_data = pd.read_csv(validation_path)
+    best_fit_simulation = validation_data["Simulation"].iloc[0]
+    return best_fit_simulation
+
+def load_best_fit_simulation_data(best_fit_sim_number, simulation_ensemble_path):
+    """Load extent and volume data for the best-fit simulation."""
+    base_path = Path(simulation_ensemble_path).expanduser()
+    
+    # Find ALL glacier_extent_and_volume.csv files under base_path
+    all_csvs = list(base_path.glob("**/glacier_extent_and_volume.csv"))
+    
+    # Look for the file containing the best-fit simulation number
+    best_fit_csv = None
+    for csv_file in all_csvs:
+        if re.search(rf"_{best_fit_sim_number}\b", str(csv_file)):
+            best_fit_csv = csv_file
+            break
+    
+    if best_fit_csv is None:
+        print(f"Warning: No CSV file found for best-fit simulation {best_fit_sim_number}")
+        return None, None
+    
+    try:
+        best_fit_data = pd.read_csv(best_fit_csv)
+        print(f"Loaded best-fit simulation data from {best_fit_csv}")
+        return best_fit_data['extent'], best_fit_data['volume']
+    except Exception as e:
+        print(f"Error loading best-fit simulation data: {e}")
+        return None, None
 
 def load_climate_time_series(simulation_numbers, csv_files):
     """Load climate parameter time series for plotting as overlay lines."""
@@ -210,13 +264,14 @@ def calculate_stats(combined_df, time_values, start_year, end_year):
     print(f"Filtered data contains {len(df)} time steps")
     return df
 
-def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
+def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, best_fit_data=None):
     """Create seaborn lineplot with median lines and shaded confidence intervals using quartile colors.
     
     Args:
         extent_stats: DataFrame with extent statistics
         volume_stats: DataFrame with volume statistics  
         climate_data: DataFrame with climate time series data (optional)
+        best_fit_data: Tuple of (best_fit_extent, best_fit_volume, time_values) (optional)
     """
     
     # Filter data to the specified year range
@@ -252,6 +307,22 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     ax1.plot(extent_filtered['year'], extent_filtered['median'], 
              color=extent_colors['median_line'], linewidth=2, label='Median ice extent')
     
+    # Add best-fit simulation line for extent if enabled
+    if (CONFIG['best_fit_line']['enabled'] and best_fit_data is not None and 
+        CONFIG['best_fit_line']['plots'] in ['extent', 'both']):
+        best_fit_extent, best_fit_volume, best_fit_time = best_fit_data
+        
+        # Filter best-fit data to the specified year range
+        time_mask = (best_fit_time >= CONFIG['start_year']) & (best_fit_time <= CONFIG['end_year'])
+        best_fit_time_filtered = best_fit_time[time_mask]
+        best_fit_extent_filtered = best_fit_extent[time_mask]
+        
+        line_style = CONFIG['best_fit_line']['line_style']
+        ax1.plot(best_fit_time_filtered, best_fit_extent_filtered,
+                color=line_style['color'], linewidth=line_style['linewidth'],
+                linestyle=line_style['linestyle'], alpha=line_style['alpha'],
+                zorder=line_style['zorder'], label=CONFIG['best_fit_line']['label'])
+    
     ax1.set_ylabel('Extent (km²)')
     # ax1.set_title(f'{CONFIG["location_name"]} - Top {CONFIG["top_N"]} Simulations: Glacier Extent (Quartile Colors)')
     ax1.legend(loc='upper left')
@@ -281,6 +352,22 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
     # Plot median line
     ax2.plot(volume_filtered['year'], volume_filtered['median'], 
              color=volume_colors['median_line'], linewidth=2, label='Median ice volume')
+    
+    # Add best-fit simulation line for volume if enabled
+    if (CONFIG['best_fit_line']['enabled'] and best_fit_data is not None and 
+        CONFIG['best_fit_line']['plots'] in ['volume', 'both']):
+        best_fit_extent, best_fit_volume, best_fit_time = best_fit_data
+        
+        # Filter best-fit data to the specified year range
+        time_mask = (best_fit_time >= CONFIG['start_year']) & (best_fit_time <= CONFIG['end_year'])
+        best_fit_time_filtered = best_fit_time[time_mask]
+        best_fit_volume_filtered = best_fit_volume[time_mask]
+        
+        line_style = CONFIG['best_fit_line']['line_style']
+        ax2.plot(best_fit_time_filtered, best_fit_volume_filtered,
+                color=line_style['color'], linewidth=line_style['linewidth'],
+                linestyle=line_style['linestyle'], alpha=line_style['alpha'],
+                zorder=line_style['zorder'], label=CONFIG['best_fit_line']['label'])
     
     ax2.set_xlabel('Year')
     ax2.set_ylabel('Volume (km³)')
@@ -381,10 +468,11 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
         lgm_area_text = f"Validation LGM\n{validation['lgm_area']} $\\mathbf{{km^2}}$"
+        lgm_offset = validation['annotation_offsets']['lgm_area']
         ax1.annotate(lgm_area_text, 
                     xy=(validation['lgm_year'], validation['lgm_area']),
-                    xytext=(8, -13), textcoords='offset points',
-                    fontsize=10, fontweight='bold')
+                    xytext=(lgm_offset['x'], lgm_offset['y']), textcoords='offset points',
+                    fontsize=10, fontweight='bold', ha=lgm_offset['ha'])
     
     # Add PD area validation marker with annotation
     if (validation['pd_area'] is not None and 
@@ -394,10 +482,11 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
         pd_area_text = f"Validation PD\n{validation['pd_area']} $\\mathbf{{km^2}}$"
+        pd_area_offset = validation['annotation_offsets']['pd_area']
         ax1.annotate(pd_area_text, 
                     xy=(validation['pd_year'], validation['pd_area']),
-                    xytext=(-10, -10), textcoords='offset points',
-                    fontsize=10, fontweight='bold', ha='right')
+                    xytext=(pd_area_offset['x'], pd_area_offset['y']), textcoords='offset points',
+                    fontsize=10, fontweight='bold', ha=pd_area_offset['ha'])
     
     # Add PD volume validation marker with annotation
     if (validation['pd_volume'] is not None and 
@@ -407,10 +496,11 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None):
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
         pd_volume_text = f"Validation PD\n{validation['pd_volume']} $\\mathbf{{km^3}}$"
+        pd_volume_offset = validation['annotation_offsets']['pd_volume']
         ax2.annotate(pd_volume_text, 
                     xy=(validation['pd_year'], validation['pd_volume']),
-                    xytext=(-10, -20), textcoords='offset points',
-                    fontsize=10, fontweight='bold', ha='right')
+                    xytext=(pd_volume_offset['x'], pd_volume_offset['y']), textcoords='offset points',
+                    fontsize=10, fontweight='bold', ha=pd_volume_offset['ha'])
     
     
     # Set x-axis limits to the configured range with padding
@@ -487,8 +577,16 @@ def main():
     if CONFIG['climate_parameters']['enabled']:
         climate_data = load_climate_time_series(simulation_numbers, csv_files)
     
+    # Load best-fit simulation data if enabled
+    best_fit_data = None
+    if CONFIG['best_fit_line']['enabled']:
+        best_fit_sim_number = get_best_fit_simulation_number(CONFIG['validation_data_path'])
+        best_fit_extent, best_fit_volume = load_best_fit_simulation_data(best_fit_sim_number, CONFIG['simulation_ensemble_path'])
+        if best_fit_extent is not None and best_fit_volume is not None:
+            best_fit_data = (best_fit_extent, best_fit_volume, time_values)
+    
     # Create plots
-    create_ensemble_plots(extent_stats, volume_stats, climate_data)
+    create_ensemble_plots(extent_stats, volume_stats, climate_data, best_fit_data)
 
 if __name__ == "__main__":
     main()
