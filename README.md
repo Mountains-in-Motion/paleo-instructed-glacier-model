@@ -1,28 +1,31 @@
 # IGM Paleo Glacier Model
 
 ## 1. Overview
-This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below.
+This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below. An example step-by-step guide of how to use these modules to simulate a mountain region at paleo time scales are also included.
 
 ### 1.1 Directory structure
 ```
 /
 ├── data/
-│   ├── benchmark/                   # validation-data and previously published numerical simulations for benchmarking our validation workflow.
-│   ├── processed/                   # pre-processed and clipped input data per location
-│   └── raw/
-│       ├── climate/                 # raw climate data downloads  
-│       └── location_boundaries/     # shape file boundary for each location 
-├── igm_run/                         # simulation run directory
+│   ├── benchmark/                              # validation-data and previously published numerical simulations for benchmarking our validation workflow.
+│   ├── processed/                              # pre-processed and clipped input data per location
+│   ├── raw/      
+│   │   ├── climate/                            # raw climate data download folder  
+│   │   └── location_boundaries/                # shape file boundary for each location 
+│   └── validation/                             # validation-data: ESRI shapefiles of mountain glacier extent
+├── igm_run/                                    # simulation ensemble and output directory
 ├── scripts/
-│   ├── download/                    # scripts for downloading and converting data
+│   ├── download/                               # scripts for downloading and converting paleo-climate data
 │   ├── make_simulation_directory/
-│   │   ├── modules_custom/
+│   │   ├── simulation_default_files/           
+│   │   │   ├── modules_custom/                 # custom modules for IGM, see [chapter 7](## 7. Custom modules)
+│   │   │   └── paleo_igm.sh                    # simulation start script.
 │   │   └── make_new_simulation_directory.sh    # makes a simulation run directory for new location
 │   ├── post_process/
 │   └── pre_process/
 │       ├── pre_processing_scripts
 │       └── clip_glacial_index_method.py        # clips and pre-processes data to boundary
-└── README.md
+└── README.md   # <----- You are here!
 ```
 
 ## 2. Background
@@ -37,7 +40,7 @@ IGM is well suited to grab glacier data from the Randolph Glacier Inventory and 
 - Anaconda (recommended for environments)
 
 ## 4. First time setup 
-The model consists of four parts,*download* (downloading relevant data sets), *pre-processing* (for processing climate data), *simulation* (running IGM with the processed climate data) and *post-processing* (converts results to shapefiles).
+The model consists of four parts, *download* (downloading relevant paleo climate data sets and topography data), *pre-processing* (for processing climate data), *simulation* (running IGM with the processed climate data) and *post-processing* (converts results to shapefiles).
 
 >This installation process has been tested in WSL (Windows Subsystem for Linux).
 
