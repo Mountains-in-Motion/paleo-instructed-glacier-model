@@ -80,11 +80,13 @@ def params(parser):
         default=0.0,
         help="Development parameter: temperature additon (e.g., 5 for 5 degrees warming)",
     )
+
 def plot_an_array(array, name):
-   plt.figure()
-   plt.plot(array)
-   plt.savefig(name+".png")
-   plt.close()
+    # Development function to plot the climate inputs for quick visual verification
+    plt.figure()
+    plt.plot(array)
+    plt.savefig(name+".png")
+    plt.close()
 
 
 def initialize(params, state):
@@ -93,7 +95,7 @@ def initialize(params, state):
     observed_elevation = np.squeeze(observed_atmosphere.variables["elevation"]).astype("float32")  # CHELSA Elevation that includes present day ice elevation.
     observed_precipitation = np.squeeze(observed_atmosphere.variables["precipitation"]).astype("float32")  # unit : kg * m^(-2) * month^(-1). This is monthly amounts. 
     observed_temperature= np.squeeze(observed_atmosphere.variables["air_temp"]).astype("float32")  # unit : degree Celsius. This is monthly data (mean daily air temp for the month).
-    observed_atmosphere_time = np.squeeze(observed_atmosphere.variables["time"]).astype("float32") # unit: years, TODO:  this is a test
+    observed_atmosphere_time = np.squeeze(observed_atmosphere.variables["time"]).astype("float32") # unit: years
     observed_atmosphere.close()
 
     # Add chelsa elvation to state
@@ -131,7 +133,6 @@ def initialize(params, state):
     print(f"minimum_temperature_year: {minimum_temperature_year}")
 
     # Find the closest index and value for the present(1950)/historical, corresponding to the 1 value in the glacial index
-    # TODO: This should perhaps be 1850, i.e preindustrial. Or even the year 2000? Not sure the effect htis would have
     closest_1950_index = np.argmin(np.abs(time_data - 0))
     temperature_1950 = delta_T_data[closest_1950_index]
 
@@ -145,7 +146,6 @@ def initialize(params, state):
 
     # Convert time from "years before present (1950) / BP" to "calander years"
     calendar_years = time_data - params.year_0
-
 
     # plot_an_array(glacial_index, "glacial_index_test")
     # plot_an_array(delta_T_raw, "delta_raw_test")

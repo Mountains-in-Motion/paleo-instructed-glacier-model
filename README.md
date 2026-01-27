@@ -180,14 +180,19 @@ The `modules_custom` directory contains custom modules that are used by IGM to l
 - `paleo_clim.py`: A module for initializing and updating the paleo climate variables using the Glacial Index Method.
 - `paleo_smb.py`: A module for calculating surface mass balance.  
 
-### 7.1 Climate module: `paleo_clim.py`
-TODO: Update this with "simplified glaciel index"
+### 7.1 Climate module: `simplified_glacial_index_clim.py`
+This module computes the spatial temperature, glacial index, and precipitation for each time step of the simulation at runtime.
+It takes the mean lapse rate, precipitation adjustment parameter, and the polar adjustment factor (PAF) from `params.json`. It also takes the clipped CHELSA climate variables and elevation, and the EPICA delta temperature file (both NetCDF's from `data/processed/`). 
 
-#### Glacial Index Method
+To compute a new air temperature at each point in the domain, the module use the CHELSA elevation combined with the simulated ice-surface elevation at runtime, to apply the lapse rate. This updates the temperature at each grid point:
+
+$$\text{air}_{T} = \text{air}_{T} + (\text{lapse_rate} * (U_{\text{surf} - \text{observed surface}}))$$
+
+#### 7.1.1 Glacial Index Method
 The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.  
 There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the temperature and precipitation are interpolated linearly between the two climate states.
 
-The modeled anomaly ($\delta X) is derived from climate model data at the LCM ($X_{LGM}$) and historical present 1950-2010 ($X_{PI}$):
+The modeled anomaly ($\delta X$) is derived from climate model data at the LCM ($X_{LGM}$) and historical present 1950-2010 ($X_{PI}$):
 
 $$\Delta X = X_{PI} - X_{LGM}$$
 
@@ -197,7 +202,7 @@ $$X(x,y,t) = X_{obs} + (1-G)*\Delta X$$
 
 
 
-### 7.2 Surface Mass Balance: `paleo_smb.py`
+### 7.2 Surface Mass Balance module: `paleo_smb.py`
 //TODO
 
 ## 8. Running on remote cluster
@@ -223,5 +228,4 @@ First, configure the `validate_ensemble.py` script with input paths (top of file
 analyze_score_lgm_pd.py caucasus_500m_full_calibation_rankings/ 
 ```
 
-This path should contain the CSV files generated from validate_ensemble, and produce a paramter analysis box plot. 
-
+This path should contain the CSV files generated from `validate_ensemble.py`, and produce a paramter analysis box plot. 
