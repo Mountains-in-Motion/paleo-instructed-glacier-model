@@ -34,7 +34,7 @@ This repository contains the resources necessary for running the "Paleo IGM" gla
 
 ## 2. Background
 IGM is well suited to grab glacier data from the Randolph Glacier Inventory and adding available climate/mass balance and topography data. This is mostly focused towards recent and future projections. Here we instead load paleo climate data and use them in a custom module:
-- [**Chelsa**](https://chelsa-climate.org): Paleo climate data (Precipitation and surface air temperature)
+- [**CHELSA**](https://chelsa-climate.org): Paleo climate data (Precipitation and surface air temperature)
 - [**GEBCO**](https://www.gebco.net/): Topography data
 - [**RGI and ice thickness**](https://www.nature.com/articles/s41561-019-0300-3#data-availability): Optional ice thickness data for amending GEBCO.
 - [**EPICA**](https://doi.pangaea.de/10.1594/PANGAEA.683655): Ice core data and delta T as a proxy for temperature
@@ -71,7 +71,7 @@ pip install -r requirements.txt
 
 Install IGM ([see IGM wiki](https://github.com/jouvetg/igm/wiki/1.-Installation)). Installing IGM on a separate conda environment (separate from the pre_process) is recommended. 
 
->Here we use IGM v2.2.3. This version uses JSON config files for simulation paramaters, instead of the newer YAML format. The new version is compatible with the custom modules, but not with most of the workflow scripts in this project.
+>Here we use IGM v2.2.3. This version uses JSON config files for simulation parameters, instead of the newer YAML format. The new version is compatible with the custom modules, but not with most of the workflow scripts in this project.
 
 ```shell
 git clone https://github.com/jouvetg/igm.git
@@ -87,7 +87,7 @@ python download_climate_data.py
 ```
 The script will download the data from various sources and store it under the `data/raw/climate/` directory. The total amount of data is ~18 GB, it may take some time to download. 
 
->Important note: The GEBCO topography dataset includes the present day ice surface elvation. Manual download of the [Farinotti/RGI data](https://www.nature.com/articles/s41561-019-0300-3#data-availability) and pre-processing required to get ice-free elevation.
+>Important note: The GEBCO topography dataset includes the present day ice surface elevation. Manual download of the [Farinotti/RGI data](https://www.nature.com/articles/s41561-019-0300-3#data-availability) and pre-processing required to get ice-free elevation.
 
 
 #### CHELSA data file errors
@@ -146,7 +146,7 @@ This will generate and place new files under the `igm_run/caucasus_500m/` direct
     │       └── topography.nc
 ```
 
-After pre processing with `clip_simplified_glacial_index_method.py` run `./make_new_simulation_directory.sh caucasus_test ../../data/processed/caucasus` from the run_sripts folder to generate a simulation directory automatically. The script `make_new_simulation_directory.sh` will create a new directory `igm_run/caucasus_test/` and fill it with links to the required scrips (from the `simulation_default_files/` dir) and links to the processed data folder (`processed/caucasus_500m/`). 
+After pre processing with `clip_simplified_glacial_index_method.py` run `./make_new_simulation_directory.sh caucasus_test ../../data/processed/caucasus` from the run_scripts folder to generate a simulation directory automatically. The script `make_new_simulation_directory.sh` will create a new directory `igm_run/caucasus_test/` and fill it with links to the required scrips (from the `simulation_default_files/` dir) and links to the processed data folder (`processed/caucasus_500m/`). 
 
 
 ## 6. Running IGM with paleo data
@@ -155,7 +155,7 @@ After pre processing with `clip_simplified_glacial_index_method.py` run `./make_
 Redefine your `params.json` and run the script `paleo_igm.sh` to use the data in the example above (`igm_run/caucasus_test/`). This script will also run some post-processing script like converting the ice thickness files to an outline shapefile.
 
 ### 6.2 Calibration ensemble experiment
-To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](#7-Custom-modules) for a description. 
+To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the parameters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](#7-Custom-modules) for a description. 
 
 For example, you want to run a combination testing all these values:
 ```
@@ -163,7 +163,7 @@ Precipitation values - 0.5, 0.6, and 0.7
 Sliding coefficients -  0.0225, 0.045, and 0.09 
 Melt Rate Factors -  1.0, 1.5, and 2.0
 ```
-and a polar amplification adjustment factor (PAF) of 0.44. Naviage to the `make_simulation_directory/` and modify `create_calibration_folders.sh` with the above values:
+and a polar amplification adjustment factor (PAF) of 0.44. Navigate to the `make_simulation_directory/` and modify `create_calibration_folders.sh` with the above values:
 
 ```
 3   # SET PARAMETER VALUES
@@ -188,7 +188,14 @@ To compute a new air temperature at each point in the domain, the module use the
 
 $$\text{air}_{T} = \text{air}_{T} + (\text{lapse rate} * (\text{simulated surface} - \text{observed surface}))$$
 
+To compute a new precipitation value at each point in the domain, 
+
+$$\text{precipitation} = \text{observed precipitation} * (G + \text{precipitation adjustment} * (1-G)) $$ 
+where $G$ is the glacial index. Glacial index is also computed before simulation as described below.
+
+
 #### 7.1.1 Glacial Index Method
+TODO: This needs and update excluding the PMIP6 anomaly!!!
 The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.  
 There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the temperature and precipitation are interpolated linearly between the two climate states.
 
@@ -201,11 +208,11 @@ Each variable is calculated in the same way:
 $$X(x,y,t) = X_{obs} + (1-G)*\Delta X$$
 
 
-
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`
-//TODO
+The SMB module computes the surface mass balance values at each grid point for each year in the simulation. It takes as input the  
 
-## 8. Running on remote cluster
+
+## 8. Notes on running on a remote cluster
 A dedicated make and run directory is created intended for running Paleo IGM on a remote cluster: `scripts/sigma_make_simulation_directory/`. These files are spesifically made to be run on [Sigma2/Saga](https://www.sigma2.no/documentation/hpc_machines/saga.html). Install IGM and this github project on the server before starting these steps.  
 
 A slightly different workflow is in order for the project to run on the cluster. First, downloading data and pre-processing (Sections 4.2 to 5.1) should be done locally before syncing the produced files to the project on the cluster. 
@@ -217,7 +224,7 @@ rsync -avz ./processed/ saga:/cluster/projects/nnXXXXXk/igm-paleo-glacier/data/p
 ```
 Where `XXXXX` is your project code. Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. A slurm batch script will be generated to queue the entire ensemble, this needs editing to decide alotted time, partition and other parameters before running with `sbatch submit.sh`
 
->Note: Spesific paths and handling of server spaces are likely needed to make it all work together.
+>Note: Specific paths and handling of server spaces are likely needed to make it all work together.
 
 
 ## 9. Validation and analysis 
@@ -228,4 +235,4 @@ First, configure the `validate_ensemble.py` script with input paths (top of file
 analyze_score_lgm_pd.py caucasus_500m_full_calibation_rankings/ 
 ```
 
-This path should contain the CSV files generated from `validate_ensemble.py`, and produce a paramter analysis box plot. 
+This path should contain the CSV files generated from `validate_ensemble.py`, and produce a parameter analysis box plot. 
