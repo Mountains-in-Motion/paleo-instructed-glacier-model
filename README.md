@@ -151,7 +151,7 @@ After pre processing with `clip_simplified_glacial_index_method.py` run `./make_
 Redefine your `params.json` and run the script `paleo_igm.sh` with data and file structure in the example above.
 
 ### 6.2 Calibration ensemble experiment
-To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](##-7.-Custom-Modules) for a description. 
+To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](#7.-Custom-Modules) for a description. 
 
 For example, you want to run a combination testing all these values:
 ```
