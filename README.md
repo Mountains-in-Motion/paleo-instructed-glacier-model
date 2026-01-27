@@ -191,12 +191,14 @@ $$\text{air}_{T} = \text{air}_{T} + (\text{lapse rate} * (\text{simulated surfac
 To compute a new precipitation value at each point in the domain, 
 
 $$\text{precipitation} = \text{observed precipitation} * (G + \text{precipitation adjustment} * (1-G)) $$ 
+
 where $G$ is the glacial index. Glacial index is also computed before simulation as described below.
 
 
 #### 7.1.1 Glacial Index Method
 TODO: This needs and update excluding the PMIP6 anomaly!!!
-The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.  
+
+The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.
 There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the temperature and precipitation are interpolated linearly between the two climate states.
 
 The modeled anomaly ($\delta X$) is derived from climate model data at the LCM ($X_{LGM}$) and historical present 1950-2010 ($X_{PI}$):
@@ -209,7 +211,10 @@ $$X(x,y,t) = X_{obs} + (1-G)*\Delta X$$
 
 
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`
-The SMB module computes the surface mass balance values at each grid point for each year in the simulation. It takes as input the  
+The SMB module computes the surface mass balance values at each grid point for each year in the simulation. It takes as input the melt rate factor, and optionally changes to the default ice-physics parameters like melting thresholds, densities and refreezing factors. 
+
+Here we use a common factor to adjust the melt rate of both snow and ice in unison (`smb_melt`, or `smb_melt_factors_calibration`). Surface mass balance is estimated using the positive degree-day method. With precipitation, and run-time air temperature causing accumulation or
+ablation. Snow depth is also considered for the two melt factors. 
 
 
 ## 8. Notes on running on a remote cluster
@@ -222,7 +227,11 @@ To copy the processed data to the cluster, run (swap out path for project):
 cd data/
 rsync -avz ./processed/ saga:/cluster/projects/nnXXXXXk/igm-paleo-glacier/data/processed/
 ```
-Where `XXXXX` is your project code. Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. A slurm batch script will be generated to queue the entire ensemble, this needs editing to decide alotted time, partition and other parameters before running with `sbatch submit.sh`
+Where `XXXXX` is your project code. Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. 
+
+Then, modify and run `sigma_make_simulation_directory/create_calibration_folders.sh` with the base simulation made above as input path. Before running the ensemble (which now lies in your Sigma2 project folder) move it to the work directory (no storage restrictions) with the move script `move_sim_directory_to_userwork.sh`.  
+
+A slurm batch script will be generated to queue the entire ensemble, this needs editing to decide allotted time, partition and other parameters before running with `sbatch submit.sh`. If you have gotten this far, we applaud you!
 
 >Note: Specific paths and handling of server spaces are likely needed to make it all work together.
 
