@@ -148,7 +148,7 @@ After pre processing with `clip_simplified_glacial_index_method.py` run `./make_
 ## 6. Running IGM with paleo data
 
 ### 6.1 Simple run experiment
-Redefine your `params.json` and run the script `paleo_igm.sh` with data and file structure in the example above.
+Redefine your `params.json` and run the script `paleo_igm.sh` to use the data in the example above (`igm_run/caucasus_test/`).
 
 ### 6.2 Calibration ensemble experiment
 To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](#7-Custom-modules) for a description. 
@@ -162,14 +162,14 @@ Melt Rate Factors -  1.0, 1.5, and 2.0
 and a polar amplification adjustment factor (PAF) of 0.44. Naviage to the `make_simulation_directory/` and modify `create_calibration_folders.sh` with the above values:
 
 ```
-3 # SET PARAMETER VALUES
-4 lgm_precip=(0.5 0.6 0.7)
-5 iflo_sliding=(0.0225 0.045 0.09)
-6 smb_melt=(1.0 1.5 2.0)
-7 polar_amplification_adjustment=0.44
+3   # SET PARAMETER VALUES
+4   lgm_precip=(0.5 0.6 0.7)
+5   iflo_sliding=(0.0225 0.045 0.09)
+6   smb_melt=(1.0 1.5 2.0)
+7   polar_amplification_adjustment=0.44
 ```
 
-Run the script with the `caucasus_test/` as input argument. This will generate 27 sub-directories that are copies of `caucasus_test/`, with the params.json input file modified for the above set. 
+Run the script with the `caucasus_test/` as input argument. This will generate 27 sub-directories that are copies of `caucasus_test/`, with the params.json input file modified for the above set. Run all 27 sub-directory simulations one by one or make a "run-all" script. To vary other parameters than those listed, the full script has to be modified.
 
 ## 7. Custom modules
 The `modules_custom` directory contains custom modules that are used by IGM to load the paleo climate data inputs. These modules include:
@@ -205,12 +205,20 @@ The Greenland core composite data ends at 129.081 ka BP, while Antarctica has da
 //TODO
 
 ## 8. Running on remote cluster
-A dedicated make and run directory is created intended for running Paleo IGM on a remote cluster: `scripts/sigma_make_simulation_directory/`. 
+A dedicated make and run directory is created intended for running Paleo IGM on a remote cluster: `scripts/sigma_make_simulation_directory/`. These files are spesifically made to be run on [Sigma2/Saga](https://www.sigma2.no/documentation/hpc_machines/saga.html). Install IGM and this github project on the server before starting these steps.  
 
-First, to copy the processed data to the cluster, run (swap out path for project): 
+A slightly different workflow is in order for the project to run on the cluster. First, downloading data and pre-processing (Sections 4.2 to 5.1) should be done locally before syncing the produced files to the project on the cluster. 
+
+To copy the processed data to the cluster, run (swap out path for project): 
 ```
 cd data/
-rsync -avz ./processed/ saga:/cluster/projects/nn12060k/igm-paleo-glacier/data/processed/
+rsync -avz ./processed/ saga:/cluster/projects/nnXXXXXk/igm-paleo-glacier/data/processed/
 ```
+Where `XXXXX` is your project code. Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. 
 
-Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. 
+>Note: Spesific paths and handling of server spaces are likely needed to make it all work together.
+
+
+## 9. Validation and analysis 
+
+
