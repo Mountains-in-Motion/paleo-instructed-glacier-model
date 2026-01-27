@@ -1,7 +1,8 @@
 # IGM Paleo Glacier Model
+Publication (Preprint): https://doi.org/10.5281/zenodo.18195704 
 
 ## 1. Overview
-This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below. An example step-by-step guide of how to use these modules to simulate a mountain region at paleo time scales are also included.
+This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below. An example step-by-step guide of how to use these modules to simulate a mountain region at paleo time scales are also included. 
 
 ### 1.1 Directory overview
 ```
@@ -22,7 +23,7 @@ This repository contains the resources necessary for running the "Paleo IGM" gla
 │   │   │   └── paleo_igm.sh                    # simulation start script
 │   │   ├── make_new_simulation_directory.sh    # makes simulation run files for a new location
 │   │   └── create_calibration_folders.sh       # generates a calibration ensemble based on simulation_default_files/ and make_new_simulation_directory.sh 
-│   ├── post_process/                           # Visualisation and data extraction, see 9. Post processing 
+│   ├── post_process/                           # Visualisation and data extraction scripts 
 │   ├── pre_process/
 │   │   ├── pre_processing_scripts
 │   │   └── clip_simplified_glacial_index_method.py        # clips and pre-processes data to boundary
@@ -112,6 +113,9 @@ wget --no-host-directories --force-directories --input-file=envidatS3paths.txt
 
 If the files are located in sub folders, extract them all to  the same `climate/chelsa/` folder.
 
+### 4.3 Unavailable data: Local lapse Rate
+For each region, a mean lapse rate is calculated for the bounding box by clipping and averaging a global lapse rate dataset (TODO: Link to Eline Paper here). This file must be placed in the `data/` folder before clipping can occur. 
+
 ## 5. Clipping data for a new region
 Crop and automatically pre-process climate and topography data for selected regions. Suggested workflow:
 
@@ -148,7 +152,7 @@ After pre processing with `clip_simplified_glacial_index_method.py` run `./make_
 ## 6. Running IGM with paleo data
 
 ### 6.1 Simple run experiment
-Redefine your `params.json` and run the script `paleo_igm.sh` to use the data in the example above (`igm_run/caucasus_test/`).
+Redefine your `params.json` and run the script `paleo_igm.sh` to use the data in the example above (`igm_run/caucasus_test/`). This script will also run some post-processing script like converting the ice thickness files to an outline shapefile.
 
 ### 6.2 Calibration ensemble experiment
 To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](#7-Custom-modules) for a description. 
@@ -179,7 +183,7 @@ The `modules_custom` directory contains custom modules that are used by IGM to l
 ### 7.1 Climate module: `paleo_clim.py`
 TODO: Update this with "simplified glaciel index"
 
-#### The Glacial Index Method
+#### Glacial Index Method
 The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.  
 There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the temperature and precipitation are interpolated linearly between the two climate states.
 
@@ -191,14 +195,6 @@ Each variable is calculated in the same way:
 
 $$X(x,y,t) = X_{obs} + (1-G)*\Delta X$$
 
-#### Latitudinally weighted delta temperature signal
-As the shape file is loaded by the `clip_glacial_index_method.py`, the center latitude is extracted and passed on to the `delta_temperature_at_latitude.py` functions. The latitude is normalised so that Antarctica has the weight 0, equator is 0.5, and the North Pole (TODO: change to Greenland/middle of cores) is 1.   
-
-Placeholder formula for weighting:
-
-$$dT_{weighted} = (dT_{Antarctica}*(1-weight)+dT_{Greenland}*weight)/2$$
-
-The Greenland core composite data ends at 129.081 ka BP, while Antarctica has data much further back. At the time period before 129 ka BP the core composites can't be combined as the data is missing. Here only the Antarctic core is used, with a polar amplification adjustment factor of 0.5 to account for the difference. 
 
 
 ### 7.2 Surface Mass Balance: `paleo_smb.py`
@@ -214,11 +210,18 @@ To copy the processed data to the cluster, run (swap out path for project):
 cd data/
 rsync -avz ./processed/ saga:/cluster/projects/nnXXXXXk/igm-paleo-glacier/data/processed/
 ```
-Where `XXXXX` is your project code. Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. 
+Where `XXXXX` is your project code. Then make the run-directories with the `script/sigma_make_simulation_directory/make_new_simulation_directory.sh` etc. Assuming that all the correct run-directories are made prior to this step, no climate data is needed on the remote cluster. A slurm batch script will be generated to queue the entire ensemble, this needs editing to decide alotted time, partition and other parameters before running with `sbatch submit.sh`
 
 >Note: Spesific paths and handling of server spaces are likely needed to make it all work together.
 
 
 ## 9. Validation and analysis 
+After a full calibration ensemble is performed, the simulation extent files can be compared to the validation extent files and analysed with the scripts `validate_ensemble.py` and `analyze_score_lgm_pd.py`. This requires that the simulations cover both the LGM and present-day (year 2000). The script also requires validation shape files in the correct format (ESRI shape files exported in WGS84 standard format) and clipped to the same bounding box as the simulation ensemble. 
 
+First, configure the `validate_ensemble.py` script with input paths (top of file) with the correct paths and names for the ensemble output directory. Then run it. For a visual analysis (box plots per input paramater) run the `analyze_score_lgm_pd.py` script with the previous output dir as input argument. for example:
+```
+analyze_score_lgm_pd.py caucasus_500m_full_calibation_rankings/ 
+```
+
+This path should contain the CSV files generated from validate_ensemble, and produce a paramter analysis box plot. 
 
