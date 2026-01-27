@@ -35,6 +35,7 @@ This repository contains the resources necessary for running the "Paleo IGM" gla
 IGM is well suited to grab glacier data from the Randolph Glacier Inventory and adding available climate/mass balance and topography data. This is mostly focused towards recent and future projections. Here we instead load paleo climate data and use them in a custom module:
 - [**Chelsa**](https://chelsa-climate.org): Paleo climate data (Precipitation and surface air temperature)
 - [**GEBCO**](https://www.gebco.net/): Topography data
+- [**RGI and ice thickness**](https://www.nature.com/articles/s41561-019-0300-3#data-availability): Optional ice thickness data for amending GEBCO.
 - [**EPICA**](https://doi.pangaea.de/10.1594/PANGAEA.683655): Ice core data and delta T as a proxy for temperature
 
 ## 3. Prerequisites
@@ -85,7 +86,7 @@ python download_climate_data.py
 ```
 The script will download the data from various sources and store it under the `data/raw/climate/` directory. The total amount of data is ~18 GB, it may take some time to download. 
 
->TODO: This script does not yet download the core composites nor the modeled anomaly ESM data. Manual download and pre-processing required.
+>Important note: The GEBCO topography dataset includes the present day ice surface elvation. Manual download of the [Farinotti/RGI data](https://www.nature.com/articles/s41561-019-0300-3#data-availability) and pre-processing required to get ice-free elevation.
 
 
 #### CHELSA data file errors
@@ -114,24 +115,23 @@ If the files are located in sub folders, extract them all to  the same `climate/
 ## 5. Clipping data for a new region
 Crop and automatically pre-process climate and topography data for selected regions. Suggested workflow:
 
-- Create a bounding box in ArcGIS
-    - Export its extent in EPSG format (e.g. `-52549.60008263553 4495896.221676036 856472.3595563626 4927057.129636544` )
-- Create a polygon bounding box in ArcGIS to limit the area
-    - Export its shapefile
-    - Place the shapefile in data/raw/location_boundaries/'area name'
+- Create a polygon bounding box in GIS to define the area
+    - Export its shapefile (Must be in NSIDC EASE-Grid 2.0 Global for this workflow)
+        - Place the shapefile in data/raw/location_boundaries/<area-name>
+    - Note down its extent in EPSG format (e.g. `-52549.60008263553 4495896.221676036 856472.3595563626 4927057.129636544` )
 - Process the data with the extent information as described in example below.
 
 ### 5.1 Example: The Caucasus mountain range
 ```shell
-python clip_glacial_index_method.py --crs "EPSG:6933" --bounds 3813003.992500 4767963.246100 4748752.838900 5133150.315100 --polygon ../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp --output_dir caucasus
+python clip_simplified_glacial_index_method.py --crs "EPSG:6933" --bounds 3813003.992500 4767963.246100 4748752.838900 5133150.315100 --polygon ../../data/raw/location_boundaries/5_caucasus/caucasus_bb.shp --output_dir caucasus_500m --resolution 500
 ```
 
-This will generate and place new files under the `caucasus/` directory like specified above. The new files will be all the data required to run the model:
+This will generate and place new files under the `igm_run/caucasus_500m/` directory like specified above. The new files will be all the data required to run the model:
 ```shell
 /
 └── data/
     ├── processed/
-    │   └── caucasus/
+    │   └── caucasus_500m/
     │       ├── dT_composite_at_latitude.nc
     │       ├── dT_epica.nc
     │       ├── localised_lapse_rate.nc
@@ -142,11 +142,34 @@ This will generate and place new files under the `caucasus/` directory like spec
     │       └── topography.nc
 ```
 
-After pre processing with `clip_glacial_index_method.py` run `./make_new_simulation_directory.sh caucasus_test ../../data/processed/caucasus` from the run_sripts folder to generate a simulation directory automatically. The script `make_new_simulation_directory.sh` will create a new directory `igm_run/caucasus_test/` and fill it with links to the required scrips (from the `simulation_default_files/` dir) and links to the data folder. 
+After pre processing with `clip_simplified_glacial_index_method.py` run `./make_new_simulation_directory.sh caucasus_test ../../data/processed/caucasus` from the run_sripts folder to generate a simulation directory automatically. The script `make_new_simulation_directory.sh` will create a new directory `igm_run/caucasus_test/` and fill it with links to the required scrips (from the `simulation_default_files/` dir) and links to the processed data folder (`processed/caucasus_500m/`). 
 
 
 ## 6. Running IGM with paleo data
+
+### 6.1 Simple run experiment
 Redefine your `params.json` and run the script `paleo_igm.sh` with data and file structure in the example above.
+
+### 6.2 Calibration ensemble experiment
+To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom Modules](##7. Custome Modules) for a description. 
+
+For example, you want to run a combination testing all these values:
+```
+Precipitation values - 0.5, 0.6, and 0.7
+Sliding coefficients -  0.0225, 0.045, and 0.09 
+Melt Rate Factors -  1.0, 1.5, and 2.0
+```
+and a polar amplification adjustment factor (PAF) of 0.44. Naviage to the `make_simulation_directory/` and modify `create_calibration_folders.sh` with the above values:
+
+```
+3 # SET PARAMETER VALUES
+4 lgm_precip=(0.5 0.6 0.7)
+5 iflo_sliding=(0.0225 0.045 0.09)
+6 smb_melt=(1.0 1.5 2.0)
+7 polar_amplification_adjustment=0.44
+```
+
+Run the script with the `caucasus_test/` as input argument. This will generate 27 sub-directories that are copies of `caucasus_test/`, with the params.json input file modified for the above set. 
 
 ## 7. Custom Modules
 The `modules_custom` directory contains custom modules that are used by IGM to load the paleo climate data inputs. These modules include:
