@@ -191,17 +191,53 @@ from pyproj import CRS
 # use_validation_mask=False
 
 
-OUTPUT_NAME="north_central_andes_precal_4_with_validation_mask"
-VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes/north_central_andes_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="north_central_andes_precal_4_with_validation_mask"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes/north_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/north_central_andes_pre_calibration_ensemble_4/"
+# SUBFOLDER_BASE_NAME="north_central_andes_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER = 58
+# SKIP_SIMULATION_NUMBER = []
+# use_validation_mask=True
 
-CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/north_central_andes_pre_calibration_ensemble_4/"
-SUBFOLDER_BASE_NAME="north_central_andes_pre_calibration" # the folder name inside directory above, sans _# 
+OUTPUT_NAME="north_central_andes_v2_precal_2"
+VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes_v2/north_central_andes_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/north_central_andes_v2_pre_calibration_ensemble_2/"
+SUBFOLDER_BASE_NAME="north_central_andes_v2_pre_calibration" # the folder name inside directory above, sans _# 
 
 RESULT_LINK_FOLDER="/results/"
-LAST_SIMULATION_NUMBER = 58
+LAST_SIMULATION_NUMBER = 6
 SKIP_SIMULATION_NUMBER = []
-use_validation_mask=True
+use_validation_mask=False
+
+# OUTPUT_NAME="south_central_andes_v2_precal_1"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/south_central_andes_v2/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/south_central_andes_v2/south_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/south_central_andes_v2_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="south_central_andes_v2_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER = 9 # Missing 10-18 due to sbatch script mistake.
+# SKIP_SIMULATION_NUMBER = []
+# use_validation_mask=False
+
+# OUTPUT_NAME="centre_central_andes_v2_precal_1"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/centre_central_andes_v2/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/centre_central_andes_v2/centre_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/centre_central_andes_v2_pre_calibration_ensemble/"
+# SUBFOLDER_BASE_NAME="centre_central_andes_v2_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER = 40 # Missing 10-18 due to sbatch script mistake.
+# SKIP_SIMULATION_NUMBER = []
+# use_validation_mask=False
 
 # OUTPUT_NAME="centre_central_andes_precal_4"
 # VALIDATION_BASE_PATH="../../data/validation/2_central_andes/centre_central_andes/"

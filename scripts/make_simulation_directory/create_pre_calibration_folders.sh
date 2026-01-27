@@ -1,9 +1,11 @@
 #!/bin/bash
 
 # SET PARAMETER VALUES
-lgm_precip_values=(0.3 0.5 0.6 0.7)
-paf_values=(1.1)
-smb_melt_values=(1.4 1.5)
+lgm_precip_values=(0.3 0.35 0.4)
+paf_values=(0.35)
+sliding_co_values=(0.01 0.0225 0.045 0.18)
+smb_melt_values=(3.0 3.5 4.0)
+
 
 # Check if required arguments are provided
 if [ $# -lt 1 ]; then
@@ -57,23 +59,24 @@ cd "$ENSEMBLE_DIR"
 for lgm in "${lgm_precip_values[@]}"; do
     for paf in "${paf_values[@]}"; do
         for smb in "${smb_melt_values[@]}"; do
-            # Create directory with preserved symlinks, excluding result_links/
-            CALIBRATION_DIR="${TARGET_DIR_NAME}_pre_calibration_$counter"
-            cp -a "../$TARGET_DIR" "$CALIBRATION_DIR"
-            rm -rf "$CALIBRATION_DIR/result_links"
-            
-            # Fix symlinks - they need an extra ../ since we're now one directory deeper
-            find "$CALIBRATION_DIR" -type l | while read -r symlink; do
-                target=$(readlink "$symlink")
-                if [[ "$target" == ../../* ]]; then
-                    # Remove the symlink and create a new one with updated path
-                    rm "$symlink"
-                    ln -s "../$target" "$symlink"
-                fi
-            done
-            
-            # Update params.json with current parameter combination
-            cat > "$CALIBRATION_DIR/params.json" << EOF
+            for sli in "${sliding_co_values[@]}"; do
+                # Create directory with preserved symlinks, excluding result_links/
+                CALIBRATION_DIR="${TARGET_DIR_NAME}_pre_calibration_$counter"
+                cp -a "../$TARGET_DIR" "$CALIBRATION_DIR"
+                rm -rf "$CALIBRATION_DIR/result_links"
+                
+                # Fix symlinks - they need an extra ../ since we're now one directory deeper
+                find "$CALIBRATION_DIR" -type l | while read -r symlink; do
+                    target=$(readlink "$symlink")
+                    if [[ "$target" == ../../* ]]; then
+                        # Remove the symlink and create a new one with updated path
+                        rm "$symlink"
+                        ln -s "../$target" "$symlink"
+                    fi
+                done
+                
+                # Update params.json with current parameter combination
+                cat > "$CALIBRATION_DIR/params.json" << EOF
 {
   "modules_preproc": [
     "load_ncdf"
@@ -108,15 +111,16 @@ for lgm in "${lgm_precip_values[@]}"; do
   "time_end": -26000.0,
   "time_save": 1000.0,
   "LGM_precip_adjustment" : $lgm,
-  "iflo_init_slidingco" : 0.045,
+  "iflo_init_slidingco" : $sli,
   "smb_melt_factors_calibration": $smb,
   "polar_amplification_adjustment" : $paf,
   "temp_default_gradient": $lapserate
 }
 EOF
             
-            echo "Created $CALIBRATION_DIR with LGM_precip=$lgm, smb_melt=$smb, polar_amp=$paf"
-            ((counter++))
+                echo "Created $CALIBRATION_DIR with LGM_precip=$lgm, smb_melt=$smb, polar_amp=$paf"
+                ((counter++))
+            done
         done
     done
 done
