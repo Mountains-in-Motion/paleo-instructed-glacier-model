@@ -117,7 +117,7 @@ Crop and automatically pre-process climate and topography data for selected regi
 
 - Create a polygon bounding box in GIS to define the area
     - Export its shapefile (Must be in NSIDC EASE-Grid 2.0 Global for this workflow)
-        - Place the shapefile in data/raw/location_boundaries/<area-name>
+        - Place the shapefile in `data/raw/location_boundaries/<area-name>`
     - Note down its extent in EPSG format (e.g. `-52549.60008263553 4495896.221676036 856472.3595563626 4927057.129636544` )
 - Process the data with the extent information as described in example below.
 
