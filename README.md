@@ -3,11 +3,11 @@
 ## 1. Overview
 This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below. An example step-by-step guide of how to use these modules to simulate a mountain region at paleo time scales are also included.
 
-### 1.1 Directory structure
+### 1.1 Directory overview
 ```
 /
 ├── data/
-│   ├── benchmark/                              # validation-data and previously published numerical simulations for benchmarking our validation workflow.
+│   ├── benchmark/                              # previously published numerical simulations for benchmarking our validation workflow
 │   ├── processed/                              # pre-processed and clipped input data per location
 │   ├── raw/      
 │   │   ├── climate/                            # raw climate data download folder  
@@ -18,19 +18,22 @@ This repository contains the resources necessary for running the "Paleo IGM" gla
 │   ├── download/                               # scripts for downloading and converting paleo-climate data
 │   ├── make_simulation_directory/
 │   │   ├── simulation_default_files/           
-│   │   │   ├── modules_custom/                 # custom modules for IGM, see [chapter 7](## 7. Custom modules)
-│   │   │   └── paleo_igm.sh                    # simulation start script.
-│   │   └── make_new_simulation_directory.sh    # makes a simulation run directory for new location
-│   ├── post_process/
-│   └── pre_process/
-│       ├── pre_processing_scripts
-│       └── clip_glacial_index_method.py        # clips and pre-processes data to boundary
-└── README.md   # <----- You are here!
+│   │   │   ├── modules_custom/                 # custom modules for IGM, see 7. Custom Modules
+│   │   │   └── paleo_igm.sh                    # simulation start script
+│   │   ├── make_new_simulation_directory.sh    # makes simulation run files for a new location
+│   │   └── create_calibration_folders.sh       # generates a calibration ensemble based on simulation_default_files/ and make_new_simulation_directory.sh 
+│   ├── post_process/                           # Visualisation and data extraction, see 9. Post processing 
+│   ├── pre_process/
+│   │   ├── pre_processing_scripts
+│   │   └── clip_simplified_glacial_index_method.py        # clips and pre-processes data to boundary
+│   ├── sigma_make_simulation_directory/        # generates simulation run files for Sigma2 (HPC cluster) spesific environment.
+│   └── validation/                             # validation and analysis scripts
+└── README.md                               # <----- You are here!
 ```
 
 ## 2. Background
-IGM is well suited to grab glacier data from the Randolph Glacier Inventory and adding available climate/mass balance and topography data. This is mostly focused towards recent and  future projections. Here we load paleo data and use them in a custom module:
-- [**Chelsa**](https://chelsa-climate.org): Paleo climate data
+IGM is well suited to grab glacier data from the Randolph Glacier Inventory and adding available climate/mass balance and topography data. This is mostly focused towards recent and future projections. Here we instead load paleo climate data and use them in a custom module:
+- [**Chelsa**](https://chelsa-climate.org): Paleo climate data (Precipitation and surface air temperature)
 - [**GEBCO**](https://www.gebco.net/): Topography data
 - [**EPICA**](https://doi.pangaea.de/10.1594/PANGAEA.683655): Ice core data and delta T as a proxy for temperature
 
@@ -40,7 +43,7 @@ IGM is well suited to grab glacier data from the Randolph Glacier Inventory and 
 - Anaconda (recommended for environments)
 
 ## 4. First time setup 
-The model consists of four parts, *download* (downloading relevant paleo climate data sets and topography data), *pre-processing* (for processing climate data), *simulation* (running IGM with the processed climate data) and *post-processing* (converts results to shapefiles).
+The project consists of four parts, *download* (downloading relevant paleo climate data sets and topography data), *pre-processing* (for processing climate data), *simulation* (running IGM with the processed climate data) and *post-processing* (converts results to shapefiles).
 
 >This installation process has been tested in WSL (Windows Subsystem for Linux).
 
@@ -64,7 +67,9 @@ cd scripts/
 pip install -r requirements.txt
 ```
 
-Install IGM ([see IGM wiki](https://github.com/jouvetg/igm/wiki/1.-Installation)). Installing IGM on a separate conda environment (separate from the pre_process) is recommended.
+Install IGM ([see IGM wiki](https://github.com/jouvetg/igm/wiki/1.-Installation)). Installing IGM on a separate conda environment (separate from the pre_process) is recommended. 
+
+>Here we use IGM v2.2.3. This version uses JSON config files for simulation paramaters, instead of the newer YAML format. The new version is compatible with the custom modules, but not with most of the workflow scripts in this project.
 
 ```shell
 git clone https://github.com/jouvetg/igm.git
