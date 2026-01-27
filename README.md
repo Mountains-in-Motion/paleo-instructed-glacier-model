@@ -1,13 +1,14 @@
 # IGM Paleo Glacier Model
 
 ## 1. Overview
-This project contains the resources necessary for running the world wide IGM Paleo Glacier model. The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run very fast on GPU's. Here we use custom modules to download and use paleo-climate data with the IGM model. Required dependencies and installation steps are described in detail below.
+This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below.
 
 ### 1.1 Directory structure
 ```
 /
 ├── data/
-│   ├── processed/                   # pre-processed and clipped data per location
+│   ├── benchmark/                   # validation-data and previously published numerical simulations for benchmarking our validation workflow.
+│   ├── processed/                   # pre-processed and clipped input data per location
 │   └── raw/
 │       ├── climate/                 # raw climate data downloads  
 │       └── location_boundaries/     # shape file boundary for each location 
