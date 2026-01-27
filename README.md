@@ -186,7 +186,7 @@ It takes the mean lapse rate, precipitation adjustment parameter, and the polar 
 
 To compute a new air temperature at each point in the domain, the module use the CHELSA elevation combined with the simulated ice-surface elevation at runtime, to apply the lapse rate. This updates the temperature at each grid point:
 
-$$\text{air}_{T} = \text{air}_{T} + (\text{lapse_rate} * (U_{\text{surf} - \text{observed surface}}))$$
+$$\text{air}_{T} = \text{air}_{T} + (\text{lapse rate} * (\text{simulated surface} - \text{observed surface}}))$$
 
 #### 7.1.1 Glacial Index Method
 The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.  
