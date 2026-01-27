@@ -151,7 +151,7 @@ After pre processing with `clip_simplified_glacial_index_method.py` run `./make_
 Redefine your `params.json` and run the script `paleo_igm.sh` with data and file structure in the example above.
 
 ### 6.2 Calibration ensemble experiment
-To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom Modules](##7. Custome Modules) for a description. 
+To define a calibration ensemble, first decide on a set of input value ranges for the whatever parameters is of interest. In this workflow, the scripts are set up for varying the paramters: LGM precipitation adjustment, sliding coefficient and degree day melt factors for ice and snow. See [Section 7. Custom modules](##-7.-Custom-Modules) for a description. 
 
 For example, you want to run a combination testing all these values:
 ```
@@ -171,7 +171,7 @@ and a polar amplification adjustment factor (PAF) of 0.44. Naviage to the `make_
 
 Run the script with the `caucasus_test/` as input argument. This will generate 27 sub-directories that are copies of `caucasus_test/`, with the params.json input file modified for the above set. 
 
-## 7. Custom Modules
+## 7. Custom modules
 The `modules_custom` directory contains custom modules that are used by IGM to load the paleo climate data inputs. These modules include:
 - `paleo_clim.py`: A module for initializing and updating the paleo climate variables using the Glacial Index Method.
 - `paleo_smb.py`: A module for calculating surface mass balance.  
