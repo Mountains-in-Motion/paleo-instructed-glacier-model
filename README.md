@@ -204,7 +204,7 @@ Glacial index ($G$) is calculated as:
 $$G(t)=\frac{\Delta T(t)-\Delta T_{\text{LGM}}}{\Delta T_{\text{PD}} - \Delta T_{\text{LGM}}} $$
 
 
-$$\text{Precipitation}_{x,y,t} = \text{Precipitation}_{obs} (G + \text{precipitation}_{\text{LGM}} (1-G))$
+$$\text{Precipitation}_{x,y,t} = \text{Precipitation}_{obs} (G + \text{precipitation}_{\text{LGM}} (1-G))$$
 
 
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`
