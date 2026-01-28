@@ -197,9 +197,7 @@ where $G$ is the glacial index. Glacial index is also computed before simulation
 
 #### 7.1.1 Glacial Index Method
 The glacial index method is a climate forcing approach to create, taking the present day climate observations and modulating them with an ice core delta temperature signal.
-There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the precipitation is interpolated linearly between the two climate states.
-
-Glacial index ($G$) is calculated as:
+To create the glacial index the EPICA delta temperature signal ($\Delta T(t)) is used with the values for LGM and present-day. The temperature signal is converted to a glacial index ($G$), by setting the LGM as 0 and present day to 1 as normalised scale. This way the precipitation is interpolated linearly between the two climate states. Glacial index ($G$) is calculated as:
 
 $$G(t)=\frac{\Delta T(t)-\Delta T_{\text{LGM}}}{\Delta T_{\text{PD}} - \Delta T_{\text{LGM}}} $$
 
@@ -207,7 +205,7 @@ where $\Delta T_{\text{LGM}}$ and $\Delta T_{\text{PD}}$ is the EPICA temperatur
 
 $$P_{x,y,t} = P_{\text{observed}} (G + P_{\text{LGM}} (1-G))$$
 
-where $P_{\text{observed}}$ is the CHELSA precipitation input and $P_{\text{LGM}}$ is the CHELSA precipitation at LGM. 
+where $P_{\text{observed}}$ is the CHELSA precipitation input and $P_{\text{LGM}}$ is the CHELSA precipitation at LGM.$$$ 
 
 
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`
