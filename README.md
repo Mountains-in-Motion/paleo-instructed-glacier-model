@@ -177,7 +177,7 @@ Run the script with the `caucasus_test/` as input argument. This will generate 2
 
 ## 7. Custom modules
 The `modules_custom` directory contains custom modules that are used by IGM to load the paleo climate data inputs. These modules include:
-- `paleo_clim.py`: A module for initializing and updating the paleo climate variables using the Glacial Index Method.
+- `simplified_glacial_index_clim.py`: A module for initializing and updating the paleo climate variables using the Glacial Index Method.
 - `paleo_smb.py`: A module for calculating surface mass balance.  
 
 ### 7.1 Climate module: `simplified_glacial_index_clim.py`
@@ -188,11 +188,11 @@ To compute a new air temperature at each point in the domain, the module use the
 
 $$\text{air}_{T} = \text{air}_{T} + (\text{lapse rate} * (\text{simulated surface} - \text{observed surface}))$$
 
-To compute a new precipitation value at each point in the domain, 
+where simulated and observed surface refer to the ice surface elevation of the simulation (at runtime) and CHELSA input elevation respectively. To compute a new precipitation value at each point in the domain, 
 
-$$\text{precipitation} = \text{observed precipitation} * (G + \text{precipitation adjustment} * (1-G)) $$ 
+$$P_{x,y,t} = P_{\text{observed}} (G + P_{\text{LGM adjustment}} (1-G))$$
 
-where $G$ is the glacial index. Glacial index is also computed before simulation as described below.
+where $G$ is the glacial index (See 7.1.1), and $P_{\text{LGM adjustment}}$ is the LGM precipitation adjustment factor. Glacial index is also computed before simulation as described below.
 
 
 #### 7.1.1 Glacial Index Method
@@ -201,11 +201,8 @@ To create the glacial index the EPICA delta temperature signal ($\Delta T(t)) is
 
 $$G(t)=\frac{\Delta T(t)-\Delta T_{\text{LGM}}}{\Delta T_{\text{PD}} - \Delta T_{\text{LGM}}} $$
 
-where $\Delta T_{\text{LGM}}$ and $\Delta T_{\text{PD}}$ is the EPICA temperature at LGM and present day respectively. Then precipitation is calculated as follows:     
+where $\Delta T_{\text{LGM}}$ and $\Delta T_{\text{PD}}$ is the EPICA temperature at LGM and present day respectively.
 
-$$P_{x,y,t} = P_{\text{observed}} (G + P_{\text{LGM}} (1-G))$$
-
-where $P_{\text{observed}}$ is the CHELSA precipitation input and $P_{\text{LGM}}$ is the CHELSA precipitation at LGM.$$$ 
 
 
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`
