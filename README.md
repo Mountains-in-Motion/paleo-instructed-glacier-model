@@ -196,18 +196,15 @@ where $G$ is the glacial index. Glacial index is also computed before simulation
 
 
 #### 7.1.1 Glacial Index Method
-TODO: This needs and update excluding the PMIP6 anomaly!!!
+The glacial index method is a climate forcing approach to create, taking the present day climate observations and modulating them with an ice core delta temperature signal.
+There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the precipitation is interpolated linearly between the two climate states.
 
-The glacial index method is a climate forcing approach taking the present day climate observations and modulating them with an ice core delta temperature signal.
-There are three components to the method, the present day observed climate from CHELSA ($X_{obs}$), the modeled anomaly from PMIP6 ($\Delta X$), and the delta temperature signal obtained from ice sheet cores. The temperature signal is converted to a glacial index ($G$), by setting LGM as 0 and present day to 1 in a normalised scale. This way the temperature and precipitation are interpolated linearly between the two climate states.
+Glacial index ($G$) is calculated as:
 
-The modeled anomaly ($\delta X$) is derived from climate model data at the LCM ($X_{LGM}$) and historical present 1950-2010 ($X_{PI}$):
+$$G(t)=\frac{\Delta T(t)-\Delta T_{\text{LGM}}}{\Delta T_{\text{PD}} - \Delta T_{\text{LGM}}} $$
 
-$$\Delta X = X_{PI} - X_{LGM}$$
 
-Each variable is calculated in the same way: 
-
-$$X(x,y,t) = X_{obs} + (1-G)*\Delta X$$
+$$\text{Precipitation}_{x,y,t} = \text{Precipitation}_{obs} (G + \text{precipitation}_{\text{LGM}} (1-G))$
 
 
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`

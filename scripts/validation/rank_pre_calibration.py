@@ -203,17 +203,17 @@ from pyproj import CRS
 # SKIP_SIMULATION_NUMBER = []
 # use_validation_mask=True
 
-OUTPUT_NAME="north_central_andes_v2_precal_2"
-VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes_v2/north_central_andes_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/north_central_andes_v2_pre_calibration_ensemble_2/"
-SUBFOLDER_BASE_NAME="north_central_andes_v2_pre_calibration" # the folder name inside directory above, sans _# 
-
-RESULT_LINK_FOLDER="/results/"
-LAST_SIMULATION_NUMBER = 6
-SKIP_SIMULATION_NUMBER = []
-use_validation_mask=False
+# OUTPUT_NAME="north_central_andes_v2_precal_2"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes_v2/north_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_ROOT_PATH="~/external/saga_results/north_central_andes_v2_pre_calibration_ensemble_2/"
+# SUBFOLDER_BASE_NAME="north_central_andes_v2_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# LAST_SIMULATION_NUMBER = 6
+# SKIP_SIMULATION_NUMBER = []
+# use_validation_mask=False
 
 # OUTPUT_NAME="south_central_andes_v2_precal_1"
 # VALIDATION_BASE_PATH="../../data/validation/2_central_andes/south_central_andes_v2/"
@@ -252,6 +252,17 @@ use_validation_mask=False
 # use_validation_mask=False
 
 
+OUTPUT_NAME="centre_central_andes_v3_precal_1"
+VALIDATION_BASE_PATH="../../data/validation/2_central_andes/centre_central_andes_v3/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/centre_central_andes_v3/centre_central_andes_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_ROOT_PATH="~/git_repositories/paleo-glacier/igm_run/centre_central_andes_v3_pre_calibration_ensemble/"
+SUBFOLDER_BASE_NAME="centre_central_andes_v3_pre_calibration" # the folder name inside directory above, sans _# 
+
+RESULT_LINK_FOLDER="/result_links/"
+LAST_SIMULATION_NUMBER = 33 # Missing 10-18 due to sbatch script mistake.
+SKIP_SIMULATION_NUMBER = []
+use_validation_mask=False
 
 # Specify the local LGM time range 
 LOCAL_LGM_RANGE_START = -34000

@@ -140,17 +140,30 @@ from pyproj import CRS
 # SKIP_SIM_NUMBERS = [1,2,3,4,5,7,13,14,15,16,17,18,19,20,21,22,25,26,27,28,29,30,31,32,33,34,35]
 # use_validation_mask=False
 
-OUTPUT_NAME="north_central_andes_precal_1"
-VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes/north_central_andes_bb.shp" # full path to the bounding box
+OUTPUT_NAME="south_central_andes_500m_v3_full_calibration_1"
+VALIDATION_BASE_PATH="../../data/validation/2_central_andes/south_central_andes_v3/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/south_central_andes/south_central_andes_bb.shp" # full path to the bounding box
 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/north_central_andes_pre_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="north_central_andes_pre_calibration" # the folder name inside directory above, sans _# 
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="south_central_andes_500m_v3_full_calibration" # the folder name inside directory above, sans _# 
 
 RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 16
+NUMBER_OF_SIMS = 27
 SKIP_SIM_NUMBERS = []
 use_validation_mask=False
+
+
+# OUTPUT_NAME="north_central_andes_precal_1"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes/north_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/north_central_andes_pre_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="north_central_andes_pre_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 16
+# SKIP_SIM_NUMBERS = []
+# use_validation_mask=False
 
 
 
