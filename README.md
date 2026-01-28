@@ -203,8 +203,11 @@ Glacial index ($G$) is calculated as:
 
 $$G(t)=\frac{\Delta T(t)-\Delta T_{\text{LGM}}}{\Delta T_{\text{PD}} - \Delta T_{\text{LGM}}} $$
 
+where $\Delta T_{\text{LGM}}$ and $\Delta T_{\text{PD}}$ is the EPICA temperature at LGM and present day respectively. Then precipitation is calculated as follows:     
 
-$$\text{Precipitation}_{x,y,t} = \text{Precipitation}_{obs} (G + \text{precipitation}_{\text{LGM}} (1-G))$$
+$$P_{x,y,t} = P_{\text{observed}} (G + P_{\text{LGM}} (1-G))$$
+
+where $P_{\text{observed}}$ is the CHELSA precipitation input and $P_{\text{LGM}}$ is the CHELSA precipitation at LGM. 
 
 
 ### 7.2 Surface Mass Balance module: `paleo_smb.py`
