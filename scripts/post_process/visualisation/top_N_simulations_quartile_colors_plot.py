@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 This script creates a plot of the top N simulations from a single location/ensemble. It plots Volume and Extent seperately.
-Enhanced version with customizable quartile-based coloring.
+It takes two paths as input, and some configuration to decide time frame and optional validation plot points. The paths are for the simulation ensemble result files and the corresponding validation csv file. The script used the first (top ranked) simulation to plot a dotted best-fit line.
 """
 
 import os
@@ -11,25 +11,53 @@ import pandas as pd
 import seaborn as sns
 from pathlib import Path
 import matplotlib.pyplot as plt
-# from typing import Dict, List, Tuple
 
+# CONFIG = {
+#     'validation_data_path': '../../validation/south_central_andes_500m_v3_full_calibration_1_calibration_rankings/south_central_andes_500m_v3_full_calibration_1_calibration_parameters_ranked.csv',
+#     'simulation_ensemble_path': '~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/',
+#     'location_name': 'South Central Andes',
+#     'output_filename': 'south_central_andes_top_extent_and_volume_quartile_colors.png',
+#     'figure_size': (15, 10),
+#     'dpi': 300,
+#     'font_size': 12, 
+#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
+#     'start_year': -120_000,
+#     'end_year': 2_000,
+#     'validation': {
+#         'lgm_year': -27200,  # LGM time (adjustable)
+#         'pd_year': 2000,     # Present day time
+#         'lgm_area': 4045.85,    # Validation LGM area in km²
+#         'pd_area': 329.55 ,     # Validation PD area in km²
+#         'pd_volume': 47.29,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 200,
+#             'color': 'grey',
+#             'linewidth': 2
+#         },
+#         'annotation_offsets': {
+#             'lgm_area': {'x': 8, 'y': -45, 'ha': 'left'},  # Horizontal and vertical offset in points
+#             'pd_area': {'x': -10, 'y': -12, 'ha': 'right'},
+#             'pd_volume': {'x': -10, 'y': -20, 'ha': 'right'}
+#         }
+#     },
 CONFIG = {
-    'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
-    'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
-    'location_name': 'The Greater Caucasus',
-    'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
+    'validation_data_path': '../../validation/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_rankings/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_parameters_ranked.csv',
+    'simulation_ensemble_path': '~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/',
+    'location_name': 'Mount Kenya and Kilimanjaro',
+    'output_filename': 'kenya_kilimanjaro_top_extent_and_volume_lgm_pd.png',
     'figure_size': (15, 10),
     'dpi': 300,
     'font_size': 12, 
     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
     'start_year': -35_000,
-    'end_year': 2000,
+    'end_year': 2_000,
     'validation': {
-        'lgm_year': -27200,  # LGM time (adjustable)
+        'lgm_year': -22400,  # LGM time (adjustable)
         'pd_year': 2000,     # Present day time
-        'lgm_area': 11190.6607,    # Validation LGM area in km²
-        'pd_area': 1255.6721,     # Validation PD area in km²
-        'pd_volume': 50.728,   # Validation PD volume in km³
+        'lgm_area': 419.75,    # Validation LGM area in km²
+        'pd_area': 129.25,     # Validation PD area in km²
+        'pd_volume': 8.86,   # Validation PD volume in km³
         'marker_style': {
             'marker': '+',
             'size': 200,
@@ -37,11 +65,43 @@ CONFIG = {
             'linewidth': 2
         },
         'annotation_offsets': {
-            'lgm_area': {'x': 8, 'y': -30, 'ha': 'left'},  # Horizontal and vertical offset in points
-            'pd_area': {'x': -10, 'y': -12, 'ha': 'right'},
-            'pd_volume': {'x': -10, 'y': -20, 'ha': 'right'}
+            'lgm_area': {'x': -10, 'y': 0, 'ha': 'right'},  # Horizontal and vertical offset in points
+            'pd_area': {'x': 0, 'y': 30, 'ha': 'right'},
+            'pd_volume': {'x': -10, 'y': -40, 'ha': 'right'}
         }
     },
+
+
+
+# CONFIG = {
+#     'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
+#     'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
+#     'location_name': 'The Greater Caucasus',
+#     'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
+#     'figure_size': (15, 10),
+#     'dpi': 300,
+#     'font_size': 12, 
+#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
+#     'start_year': -35_000,
+#     'end_year': 2000,
+#     'validation': {
+#         'lgm_year': -27200,  # LGM time (adjustable)
+#         'pd_year': 2000,     # Present day time
+#         'lgm_area': 11190.6607,    # Validation LGM area in km²
+#         'pd_area': 1255.6721,     # Validation PD area in km²
+#         'pd_volume': 50.728,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 200,
+#             'color': 'black',
+#             'linewidth': 2
+#         },
+#         'annotation_offsets': {
+#             'lgm_area': {'x': 8, 'y': -30, 'ha': 'left'},  # Horizontal and vertical offset in points
+#             'pd_area': {'x': -10, 'y': -12, 'ha': 'right'},
+#             'pd_volume': {'x': -10, 'y': -20, 'ha': 'right'}
+#         }
+#     },
 # CONFIG = {
 #     'validation_data_path': '../../validation/alps_500m_full_added_sims_calibration_rankings/alps_500m_full_added_sims_calibration_parameters_ranked.csv',
 #     'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
@@ -116,25 +176,25 @@ CONFIG = {
                 'color': 'grey',
                 'linewidth': 1, 
                 'linestyle': '-', 
-                'alpha': 0,
-                'label': 'Precipitation (kg/m²/month)'
-            },
-            'Glacial_Index':{
-                'plot': 'volume',
-                'color': 'grey',
-                'linewidth': 1, 
-                'linestyle': '-', 
                 'alpha': 1,
-                'label': 'Glacial index (G)'
-           },
-            'original_dt': {
-                'plot': 'extent', 
-                'color': 'grey', 
-                'linewidth': 1, 
-                'linestyle': '-', 
-                'alpha': 0,
-                'label': 'Original Epica Δ$_T$ (°C)'
-            }, 
+                'label': ' Regional mean precipitation (kg/m²/month)'
+            },
+            # 'Glacial_Index':{
+            #     'plot': 'volume',
+            #     'color': 'grey',
+            #     'linewidth': 1, 
+            #     'linestyle': '-', 
+            #     'alpha': 1,
+            #     'label': 'Glacial index (G)'
+           # },
+            # 'original_dt': {
+            #     'plot': 'extent', 
+            #     'color': 'grey', 
+            #     'linewidth': 1, 
+            #     'linestyle': '-', 
+            #     'alpha': 0,
+            #     'label': 'Original Epica Δ$_T$ (°C)'
+            # }, 
             'Delta_Temp_C': {
                 'plot': 'extent', 
                 'color': 'grey',
@@ -329,7 +389,7 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, best_fi
     ax1.grid(True, alpha=0.3)
     
     # Add panel label
-    ax1.text(0.98, 0.95, 'a)', transform=ax1.transAxes, fontsize=17, fontweight='bold',
+    ax1.text(0.98, 0.95, 'a', transform=ax1.transAxes, fontsize=17, fontweight='bold',
              verticalalignment='top', horizontalalignment='right')
     
     # Plot volume with simplified quartile colors
@@ -376,7 +436,7 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, best_fi
     ax2.grid(True, alpha=0.3)
     
     # Add panel label
-    ax2.text(0.98, 0.95, 'b)', transform=ax2.transAxes, fontsize=17, fontweight='bold',
+    ax2.text(0.98, 0.95, 'b', transform=ax2.transAxes, fontsize=17, fontweight='bold',
              verticalalignment='top', horizontalalignment='right')
     
     # Add climate parameter lines if enabled
@@ -457,8 +517,8 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, best_fi
     
     # Add vertical dashed line at LGM year
     if CONFIG['start_year'] <= validation['lgm_year'] <= CONFIG['end_year']:
-        ax1.axvline(x=validation['lgm_year'], color='grey', linestyle='--', alpha=0.7, linewidth=1)
-        ax2.axvline(x=validation['lgm_year'], color='grey', linestyle='--', alpha=0.7, linewidth=1)
+        ax1.axvline(x=validation['lgm_year'], color='black', linestyle='--', alpha=1, linewidth=1)
+        ax2.axvline(x=validation['lgm_year'], color='black', linestyle='--', alpha=1, linewidth=1)
     
     # Add LGM area validation marker with annotation
     if (validation['lgm_area'] is not None and 

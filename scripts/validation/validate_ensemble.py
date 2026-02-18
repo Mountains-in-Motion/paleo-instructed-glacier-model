@@ -140,32 +140,43 @@ from pyproj import CRS
 # SKIP_SIM_NUMBERS = [1,2,3,4,5,7,13,14,15,16,17,18,19,20,21,22,25,26,27,28,29,30,31,32,33,34,35]
 # use_validation_mask=False
 
-OUTPUT_NAME="south_central_andes_500m_v3_full_calibration_1"
-VALIDATION_BASE_PATH="../../data/validation/2_central_andes/south_central_andes_v3/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/south_central_andes/south_central_andes_bb.shp" # full path to the bounding box
+# OUTPUT_NAME="south_central_andes_500m_v3_full_calibration_2_fix" # the fix (chaning bb path to v3) did nothing.
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/south_central_andes_v3/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/south_central_andes_v3/south_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="south_central_andes_500m_v3_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# SKIP_SIM_NUMBERS = []
+# use_validation_mask=False
 
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="south_central_andes_500m_v3_full_calibration" # the folder name inside directory above, sans _# 
+
+# OUTPUT_NAME="north_central_andes_v2_full_ensemble"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes_v2/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes_v2/north_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/north_central_andes_v2_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="north_central_andes_500m_v2_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# SKIP_SIM_NUMBERS = []
+# use_validation_mask=False
+
+
+OUTPUT_NAME="centre_central_andes_v3_full_ensemble"
+VALIDATION_BASE_PATH="../../data/validation/2_central_andes/centre_central_andes_v3/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/centre_central_andes_v3/centre_central_andes_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/centre_central_andes_500m_v3_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="centre_central_andes_500m_v3_full_calibration" # the folder name inside directory above, sans _# 
 
 RESULT_LINK_FOLDER="/results/"
 NUMBER_OF_SIMS = 27
 SKIP_SIM_NUMBERS = []
 use_validation_mask=False
-
-
-# OUTPUT_NAME="north_central_andes_precal_1"
-# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/north_central_andes/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/north_central_andes/north_central_andes_bb.shp" # full path to the bounding box
-#
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/north_central_andes_pre_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="north_central_andes_pre_calibration" # the folder name inside directory above, sans _# 
-#
-# RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 16
-# SKIP_SIM_NUMBERS = []
-# use_validation_mask=False
-
-
 
 # OUTPUT_NAME="mount_elgon_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_elgon/"
@@ -240,7 +251,7 @@ use_validation_mask=False
 LOCAL_LGM_RANGE_START = -35000
 LOCAL_LGM_RANGE_END = -18000
 LGM_RANGE_TIMESTEP = 100
-REDO_LGM_SEARCH = False
+REDO_LGM_SEARCH = True
 LOCAL_PRESENT_DAY_TIME = 2000
 
 

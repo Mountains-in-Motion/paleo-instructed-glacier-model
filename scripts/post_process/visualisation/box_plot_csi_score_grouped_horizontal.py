@@ -21,11 +21,14 @@ CONFIG = {
         '../../validation/ahmar_mountains_expanded_bounding_500m_full_calibration_rankings': 'Arsi Mountains',
         '../../validation/mount_elgon_500m_full_calibration_rankings': 'Mount Elgon',
         '../../validation/mount_kenya_and_kilimanjaro_500m_newpaf_expanded_calibration_rankings': 'Mount Kenya &\nKilimanjaro',
-        '../../validation/albertine_rift_ruwenzori_500m_full_calibration_rankings': 'Ruwenzori\nMountains',
+        '../../validation/albertine_rift_ruwenzori_500m_full_calibration_rankings': 'Ruwenzori\nMountain',
         '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings': 'The Greater\nCaucasus',
         '../../validation/pyrenees_500m_expanded_2_calibration_rankings': 'The Pyrenees',
-        '../../validation/sierra_nevada_500m_calibration_rankings/': 'California -\nSierra Nevada',
-        '../../validation/alps_500m_full_calibration_rankings': 'European Alps'
+        '../../validation/sierra_nevada_500m_calibration_rankings/': 'Sierra Nevada\n(USA)',
+        '../../validation/alps_500m_full_calibration_rankings': 'European Alps',
+        '../../validation/north_central_andes_v2_full_ensemble_calibration_rankings': 'North \nCentral Andes',
+        '../../validation/centre_central_andes_v3_full_ensemble_calibration_rankings': 'Centre \nCentral Andes',
+        '../../validation/south_central_andes_500m_v3_full_calibration_2_fix_calibration_rankings': 'South \nCentral Andes'
     },
     'figure_size': (10, 10),
     'output_filename': 'lgm_pd_csi_scores_grouped_horizontal_boxplot.png',
@@ -305,10 +308,9 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
     
     
     # Customize plot
-    ax.set_title('Critical Success Index (CSI) Scores by Location and Time Period', 
-                fontsize=16, fontweight='bold', pad=20)
+    # ax.set_title('Critical Success Index (CSI) Scores by Location and Time Period', fontsize=16, fontweight='bold', pad=20)
     ax.set_xlabel('Critical Success Index (%) Score', fontsize=12)
-    ax.set_ylabel('Location', fontsize=12)
+    # ax.set_ylabel('Location', fontsize=12)
     ax.tick_params(axis='y', labelsize=config['location_font_size'])
     ax.grid(True, alpha=0.2, axis='x', zorder=0)
     
@@ -326,7 +328,7 @@ def create_horizontal_grouped_box_plot(data: pd.DataFrame, config: Dict, locatio
                 y_pos = label_positions[location_idx]
                 
                 # Add annotation to the right side of the plot
-                ax.text(x_max * 0.98, y_pos, 'PD (100%)', 
+                ax.text(x_max * 0.98, y_pos, 'No PD glacier', 
                        horizontalalignment='right', verticalalignment='center',
                        fontsize=9, color=config['colors']['PD'], 
                        fontweight='bold', alpha=0.8)
