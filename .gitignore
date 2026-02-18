@@ -176,5 +176,9 @@ scripts/validation/*
 !scripts/validation/*.py
 !scripts/validation/*.sh
 
+scripts/post_process/visualisation/simple_epica_plot.py 
+scripts/post_process/visualisation/epica_temperature_data.csv 
+scripts/post_process/visualisation/epica_to_csv.py 
+
 
 *.png
