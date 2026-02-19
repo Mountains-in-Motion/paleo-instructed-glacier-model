@@ -23,6 +23,8 @@ import rasterio
 from rasterio import features
 from rasterio.transform import from_bounds
 
+EXCLUDE_PD = False
+
 def main():
     if len(sys.argv) != 2:
         print("Usage: python ice_extent_overlap.py <path_to_folder>")
@@ -43,29 +45,32 @@ def main():
     
     # Find shapefiles
     shapefiles_LGM = find_shapefiles_LGM(folder_path)
-    shapefiles_PD = find_shapefiles_PD(folder_path)
-    
     # Load data and get extent
     gdfs_LGM, crs_LGM, bounds_LGM = load_and_combine_extents(shapefiles_LGM)
-    gdfs_PD, crs_PD, bounds_PD = load_and_combine_extents(shapefiles_PD)
-    
+
     # Calculate resolution (500m per pixel)
     target_resolution_meters = 500  # meters per pixel
     resolution_LGM, nrows_LGM, ncols_LGM = calculate_resolution(bounds_LGM, crs_LGM, target_resolution_meters)
-    resolution_PD, nrows_PD, ncols_PD = calculate_resolution(bounds_PD, crs_PD, target_resolution_meters)
     
     # Create overlap heatmap
     heatmap_LGM = create_overlap_heatmap(gdfs_LGM, bounds_LGM, resolution_LGM, nrows_LGM, ncols_LGM)
-    heatmap_PD = create_overlap_heatmap(gdfs_PD, bounds_PD, resolution_PD, nrows_PD, ncols_PD)
-    
+
     # Create output filenames
     png_output = Path(folder_path) / f"{location_name}_overlap_heatmap.png"
     tif_output_LGM = Path(folder_path) / f"{location_name}_heatmap_LGM.tif"
-    tif_output_PD = Path(folder_path) / f"{location_name}_heatmap_PD.tif"
     
     # Save raster as GeoTIFF
     save_raster(heatmap_LGM, bounds_LGM, crs_LGM, resolution_LGM, nrows_LGM, ncols_LGM, tif_output_LGM)
-    save_raster(heatmap_PD, bounds_PD, crs_PD, resolution_PD, nrows_PD, ncols_PD, tif_output_PD)
+    
+    if not EXCLUDE_PD:
+        shapefiles_PD = find_shapefiles_PD(folder_path)
+        gdfs_PD, crs_PD, bounds_PD = load_and_combine_extents(shapefiles_PD)
+        resolution_PD, nrows_PD, ncols_PD = calculate_resolution(bounds_PD, crs_PD, target_resolution_meters)
+        heatmap_PD = create_overlap_heatmap(gdfs_PD, bounds_PD, resolution_PD, nrows_PD, ncols_PD)
+        tif_output_PD = Path(folder_path) / f"{location_name}_heatmap_PD.tif"
+        save_raster(heatmap_PD, bounds_PD, crs_PD, resolution_PD, nrows_PD, ncols_PD, tif_output_PD)
+    
+    
     
     # Plot and save PNG
     #plot_overlap(overlap, bounds, crs, png_output, location_name)

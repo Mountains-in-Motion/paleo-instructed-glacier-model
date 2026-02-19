@@ -19,8 +19,8 @@ sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from utils import convert_year_to_timestep, set_name_with_timestep_format
 
 # Configurable parameters
-TOP_N = 20  # Number of top simulations to extract
-DESTINATION_FOLDER = os.path.expanduser("~/internal/top_simulations_lgm_pd_files/")  # Where to copy extent files
+TOP_N = 8  # Number of top simulations to extract
+DESTINATION_FOLDER = os.path.expanduser("~/internal/heatmap_files_for_top_8_sims/")  # Where to copy extent files
 
 def main():
     parser = argparse.ArgumentParser(description='Extract top simulation data and copy extent files')
@@ -67,7 +67,7 @@ def main():
         # Create specific destination folder based on ensemble path basename
         ensemble_basename = os.path.basename(args.ensemble_path.rstrip('/'))
         # ensemble_basename += "_test"
-        specific_destination = os.path.join(DESTINATION_FOLDER, ensemble_basename)
+        specific_destination = os.path.join(DESTINATION_FOLDER, ensemble_basename+'_top_8')
         
         print(f"\nCopying extent files to {specific_destination}...")
         copied_files = copy_extent_files(args.ensemble_path, simulation_folders, 
