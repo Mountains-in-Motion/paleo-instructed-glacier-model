@@ -58,17 +58,17 @@ from utils import convert_year_to_timestep, set_name_with_timestep_format
 ANIMATION_CONFIG = {
     # Data paths (EDIT THESE PATHS AS NEEDED)
 
-    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/pyrenees_500m_full_calibration_ensemble_threshold_0.50',
-    # 'simulation_ensemble_path': '~/external/saga_results/pyrenees_500m_full_calibration_ensemble/',
-    # 'validation_data_path': '../../validation/pyrenees_500m_expanded_2_calibration_rankings/pyrenees_500m_expanded_2_calibration_parameters_ranked.csv',
+    'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/pyrenees_500m_full_calibration_ensemble_threshold_0.50',
+    'simulation_ensemble_path': '~/external/saga_results/pyrenees_500m_full_calibration_ensemble/',
+    'validation_data_path': '../../validation/pyrenees_500m_expanded_2_calibration_rankings/pyrenees_500m_expanded_2_calibration_parameters_ranked.csv',
     
     # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/alps_500m_full_calibration_ensemble_threshold_0.50/',
     # 'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
     # 'validation_data_path': '../../validation/alps_500m_full_added_sims_calibration_rankings/alps_500m_full_added_sims_calibration_parameters_ranked.csv',
 
-    'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/sierra_nevada_500m_full_calibration_ensemble_threshold_0.50/',
-    'simulation_ensemble_path': '~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/',
-    'validation_data_path': '../../validation/sierra_nevada_500m_calibration_rankings/sierra_nevada_500m_calibration_parameters_ranked.csv',
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/sierra_nevada_500m_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/sierra_nevada_500m_calibration_rankings/sierra_nevada_500m_calibration_parameters_ranked.csv',
 
     # Extent plot settings
     'extent_plot': {
@@ -92,7 +92,7 @@ ANIMATION_CONFIG = {
 
     # colors
     'animation_colors': {
-        'ice_interior': 'deepskyblue',
+        'ice_interior': 'turquoise',
         'ice_rim': 'navy'
     },
     
@@ -529,13 +529,17 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
                 
                 # Add background map with fixed bounds (no attribution)
                 try:
-                    ctx.add_basemap(ax_map, crs='EPSG:3857', source=ctx.providers.OpenTopoMap, alpha=0.7, attribution='')
+                    ctx.add_basemap(ax_map, crs='EPSG:3857', source=ctx.providers.Esri.WorldShadedRelief, alpha=1, attribution='')
                 except:
-                    # Fallback to simpler basemap if OpenTopoMap fails
+                    # Fallback to terrain map if WorldShadedRelief fails
                     try:
-                        ctx.add_basemap(ax_map, crs='EPSG:3857', source=ctx.providers.OpenStreetMap.Mapnik, alpha=0.5, attribution='')
+                        ctx.add_basemap(ax_map, crs='EPSG:3857', source=ctx.providers.Esri.WorldTerrain, alpha=1, attribution='')
                     except:
-                        print(f"Warning: Could not add background map for frame {frame_idx}")
+                        # Final fallback to OpenTopoMap
+                        try:
+                            ctx.add_basemap(ax_map, crs='EPSG:3857', source=ctx.providers.OpenTopoMap, alpha=1, attribution='')
+                        except:
+                            print(f"Warning: Could not add background map for frame {frame_idx}")
                 
                 # Reproject ice extent to Web Mercator for plotting
                 if not gdf.empty:
