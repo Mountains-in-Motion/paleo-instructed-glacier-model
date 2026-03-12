@@ -61,7 +61,7 @@ ANIMATION_CONFIG = {
     # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/pyrenees_500m_full_calibration_ensemble_threshold_0.50',
     # 'simulation_ensemble_path': '~/external/saga_results/pyrenees_500m_full_calibration_ensemble/',
     # 'validation_data_path': '../../validation/pyrenees_500m_expanded_2_calibration_rankings/pyrenees_500m_expanded_2_calibration_parameters_ranked.csv',
-    
+    #
     # # Panel layout 
     # 'layout': {
     #     'map_height_ratio': 0.65,  # 65% of figure height for map
@@ -100,6 +100,47 @@ ANIMATION_CONFIG = {
     #         'va': 'bottom'          # Vertical alignment ('top', 'center', 'bottom')
     #     },
 
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/caucasus_500m_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.65,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.25,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.75,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.03
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.1,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.35,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 0.85,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.92,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'right',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'bottom'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
 
     # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/alps_500m_full_calibration_ensemble_threshold_0.50/',
     # 'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
@@ -312,8 +353,8 @@ ANIMATION_CONFIG = {
     #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
     #     },
 
-    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/bale_mountains_500m_full_calibration_ensemble_threshold_0.50/',
-    # 'simulation_ensemble_path': '~/external/saga_results/bale_mountains_500m_full_calibration_ensemble/',
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/full_bale_mountains_500_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/full_bale_mountains_500_full_calibration_ensemble/',
     # 'validation_data_path': '../../validation/bale_mountains_500m_full_calibration_rankings/bale_mountains_500m_full_calibration_parameters_ranked.csv',
     #
     # # Panel layout 
@@ -396,28 +437,244 @@ ANIMATION_CONFIG = {
     #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
     #     },
 
-    'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/ecuadorian_cordilleras_500m_full_calibration_ensemble_threshold_0.50/',
-    'simulation_ensemble_path': '~/external/saga_results/ecuadorian_cordilleras_500m_full_calibration_ensemble/',
-    'validation_data_path': '../../validation/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_rankings/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_parameters_ranked.csv',
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/ecuadorian_cordilleras_500m_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/ecuadorian_cordilleras_500m_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_rankings/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.65,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.25,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.55,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.325,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 1.14,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.45,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+
+
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/full_arsi_mountains_500_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/full_arsi_mountains_500_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/ahmar_mountains_expanded_bounding_500m_full_calibration_rankings/ahmar_mountains_expanded_bounding_500m_full_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.65,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.25,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.75,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.11,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.35,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 0.02,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.97,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/north_central_andes_500m_v2_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/north_central_andes_500m_v2_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/north_central_andes_v2_full_ensemble_calibration_rankings/north_central_andes_v2_full_ensemble_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.65,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.25,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.50,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.70,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 0.021,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.97,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+
+
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/centre_central_andes_500m_v3_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/centre_central_andes_500m_v3_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/centre_central_andes_v3_full_ensemble_calibration_rankings/centre_central_andes_v3_full_ensemble_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.70,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.20,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.20,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.30,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 0.029,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.97,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+    #
+
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/south_central_andes_500m_v3_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/south_central_andes_500m_v3_full_calibration_2_fix_calibration_rankings/south_central_andes_500m_v3_full_calibration_2_fix_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.70,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.20,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.16,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.30,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 0.76,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.10,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+
+
+
+    # This one is a special case that needs to be split in two panels. Not sure how to do that programatically.
+    'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble_threshold_0.50/',
+    'simulation_ensemble_path': '~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/',
+    'validation_data_path': '../../validation/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_rankings/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_parameters_ranked.csv',
 
     # Panel layout 
     'layout': {
-        'map_height_ratio': 0.65,  # 65% of figure height for map
-        'extent_height_ratio': 0.25,  # 25% of figure height for extent plot
+        'map_height_ratio': 0.70,  # 65% of figure height for map
+        'extent_height_ratio': 0.20,  # 25% of figure height for extent plot
         'margin': 0.075,  # 5% margin between panels
         'bottom_margin': 0.05,  # Bottom margin for x-axis labels
         'top_margin': 0.05,  # Top margin for title
-        'extent_width_ratio': 0.65,  # Width of extent plot relative to map width (0.6 = 60%)
+        'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
         'center_extent_plot': True,  # Whether to center the extent plot horizontally
-        'horizontal_shift': 0.05
+        'horizontal_shift': 0.00
     },
 
     # Inset map settings
     'inset_map': {
         'enabled': True,  # Whether to show inset map
         'position': {
-            'left': 0.638,    # Left position (0-1, figure coordinates)
-            'bottom': 0.325,   # Bottom position (0-1, figure coordinates) 
+            'left': 0.16,    # Left position (0-1, figure coordinates)
+            'bottom': 0.30,   # Bottom position (0-1, figure coordinates) 
             'width': 0.25,   # Width (0-1, figure coordinates)
             'height': 0.25   # Height (0-1, figure coordinates)
         },
@@ -432,11 +689,99 @@ ANIMATION_CONFIG = {
     # Year label settings
     'year_label': {
         'position': {
-            'x': 0.85,           # Horizontal position (0-1, axes coordinates)
-            'y': 0.45,           # Vertical position (0-1, axes coordinates)
+            'x': 0.76,           # Horizontal position (0-1, axes coordinates)
+            'y': 0.10,           # Vertical position (0-1, axes coordinates)
             'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
             'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
         },
+
+
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/eastern_cord_and_merida_500m_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/eastern_cord_and_merida_500m_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/east_and_merida_500m_full_calibration_rankings/east_and_merida_500m_full_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.70,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.20,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.50,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.30,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 0.73,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.50,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+
+
+
+    # 'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/west_central_cordilleras_500m_full_calibration_ensemble_threshold_0.50/',
+    # 'simulation_ensemble_path': '~/external/saga_results/west_central_cordilleras_500m_full_calibration_ensemble/',
+    # 'validation_data_path': '../../validation/northern_andes_wc_cordillera_calibration_rankings/northern_andes_wc_cordillera_calibration_parameters_ranked.csv',
+    #
+    # # Panel layout 
+    # 'layout': {
+    #     'map_height_ratio': 0.70,  # 65% of figure height for map
+    #     'extent_height_ratio': 0.20,  # 25% of figure height for extent plot
+    #     'margin': 0.075,  # 5% margin between panels
+    #     'bottom_margin': 0.05,  # Bottom margin for x-axis labels
+    #     'top_margin': 0.05,  # Top margin for title
+    #     'extent_width_ratio': 0.55,  # Width of extent plot relative to map width (0.6 = 60%)
+    #     'center_extent_plot': True,  # Whether to center the extent plot horizontally
+    #     'horizontal_shift': 0.00
+    # },
+    #
+    # # Inset map settings
+    # 'inset_map': {
+    #     'enabled': True,  # Whether to show inset map
+    #     'position': {
+    #         'left': 0.55,    # Left position (0-1, figure coordinates)
+    #         'bottom': 0.30,   # Bottom position (0-1, figure coordinates) 
+    #         'width': 0.25,   # Width (0-1, figure coordinates)
+    #         'height': 0.25   # Height (0-1, figure coordinates)
+    #     },
+    #     'style': {
+    #         'show_title': False,  # Whether to show region title
+    #         'border_width': 1,    # Border thickness around inset
+    #         'study_area_color': 'red',  # Color of study area highlight
+    #         'study_area_alpha': 0.3     # Transparency of study area highlight
+    #     }
+    # },
+    #
+    # # Year label settings
+    # 'year_label': {
+    #     'position': {
+    #         'x': 1.15,           # Horizontal position (0-1, axes coordinates)
+    #         'y': 0.50,           # Vertical position (0-1, axes coordinates)
+    #         'ha': 'left',        # Horizontal alignment ('left', 'center', 'right')
+    #         'va': 'top'          # Vertical alignment ('top', 'center', 'bottom')
+    #     },
+
 ###########
 
 ###########
@@ -488,6 +833,7 @@ def timestep_to_year(timestep):
     years_ago = timestep * 10
     year = present_year - years_ago
     return int(year)
+
 
 def add_north_arrow(ax, x=0.95, y=0.85, arrow_length=0.05, arrow_width=0.02):
     """
@@ -996,6 +1342,7 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
     ax_map.set_xticks([])
     ax_map.set_yticks([])
     
+    
     # Add title with location name
     #location_name = ANIMATION_CONFIG['plot_title']
 
@@ -1080,6 +1427,8 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
             if gdf.crs is None:
                 gdf = gdf.set_crs('EPSG:4326')  # Assume WGS84 if no CRS
             
+            
+            
             # Use fixed bounds in Web Mercator
             if fixed_bounds_wm is not None:
                 ax_map.set_xlim(fixed_bounds_wm[0], fixed_bounds_wm[2])
@@ -1146,6 +1495,8 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
                        fontsize=12, color='red')
         
         ax_map.set_aspect('equal')
+        
+        
         # Don't use tight_layout with manual axes positioning
     
     # Create animation
