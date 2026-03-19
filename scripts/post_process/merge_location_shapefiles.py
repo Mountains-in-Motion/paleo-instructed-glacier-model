@@ -13,7 +13,7 @@ import pandas as pd
 from collections import defaultdict
 
 # Configuration
-OUTPUT_DIR = "~/external/merged_median_extents/central_andes_merged/"
+OUTPUT_DIR = "~/external/merged_median_extents/fixed_bale_and_ahmar_merged_median_extent/"
 
 def get_shapefile_names(folder_path):
     """Extract unique shapefile names from a folder (without extensions)."""

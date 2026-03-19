@@ -12,47 +12,53 @@ import pandas as pd
 import seaborn as sns
 from pathlib import Path
 import matplotlib.pyplot as plt
+from matplotlib.font_manager import FontProperties
 
 # CONFIG = {
-#     'validation_data_path': '../../validation/south_central_andes_500m_v3_full_calibration_1_calibration_rankings/south_central_andes_500m_v3_full_calibration_1_calibration_parameters_ranked.csv',
-#     'simulation_ensemble_path': '~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/',
-#     'location_name': 'South Central Andes',
-#     'output_filename': 'south_central_andes_top_extent_and_volume_quartile_colors.png',
-#     'figure_size': (15, 10),
-#     'dpi': 300,
-#     'font_size': 12, 
-#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-#     'start_year': -120_000,
-#     'end_year': 2_000,
-#     'validation': {
-#         'lgm_year': -27200,  # LGM time (adjustable)
-#         'pd_year': 2000,     # Present day time
-#         'lgm_area': 4045.85,    # Validation LGM area in km²
-#         'pd_area': 329.55 ,     # Validation PD area in km²
-#         'pd_volume': 47.29,   # Validation PD volume in km³
+#    'validation_data_path': '../../validation/south_central_andes_500m_v3_full_calibration_2_fix_calibration_rankings/south_central_andes_500m_v3_full_calibration_2_fix_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/south_central_andes_500m_v3_full_calibration_ensemble/',
+#    'location_name': 'South Central Andes',
+#    'output_filename': 'south_central_andes_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 4045.8,    # Validation LGM area in km²
+#          'pd_area': 329.5 ,     # Validation PD area in km²
+#          'pd_volume': 47.3,   # Validation PD volume in km³
 #         'marker_style': {
 #             'marker': '+',
-#             'size': 200,
-#             'color': 'grey',
-#             'linewidth': 2
-#         },
-#         'annotation_offsets': {
-#             'lgm_area': {'x': 8, 'y': -45, 'ha': 'left'},  # Horizontal and vertical offset in points
-#             'pd_area': {'x': -10, 'y': -12, 'ha': 'right'},
-#             'pd_volume': {'x': -10, 'y': -20, 'ha': 'right'}
-#         }
-#     },
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 15, 'y': 10, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': -5, 'ha': 'right'},
+#            'pd_volume': {'x': -5, 'y': 15, 'ha': 'right'}
+#        }
+#    },
+#
+
 # CONFIG = {
 #    'validation_data_path': '../../validation/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_rankings/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_parameters_ranked.csv',
 #    'simulation_ensemble_path': '~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/',
 #    'location_name': 'Mount Kenya and Kilimanjaro',
 #    'output_filename': 'kenya_kilimanjaro_4panel_extent_volume_climate.png',
 #    'panel_orientation': 'vertical',  # 'normal' or 'vertical'
-#    'figure_size': (10, 10), #15, 8 for vertical
+#    'figure_size': (7, 10.5), #7, 10.5 for vertical
 #    'dpi': 300,
 #    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
 #    'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-#    'start_year': -120_000,
+#    'start_year': -130_000,
 #    'end_year': 2_000,
 #    'validation': {
 #        'lgm_year': -22400,  # LGM time (adjustable)
@@ -63,47 +69,112 @@ import matplotlib.pyplot as plt
 #        'marker_style': {
 #            'marker': '+',
 #            'size': 600,
-#            'color': 'black',
+#            'color': '#cb3737',
 #            'linewidth': 3
 #        },
 #        'annotation_offsets': {
 #            'lgm_area': {'x': 15, 'y': -4, 'ha': 'left'},  # Horizontal and vertical offset in points
 #            'pd_area': {'x': -5, 'y': -23, 'ha': 'right'},
-#            'pd_volume': {'x': -5, 'y': -30, 'ha': 'right'}
+#            'pd_volume': {'x': -5, 'y': -20, 'ha': 'right'}
 #        }
 #    },
-   
-CONFIG = {
-   'validation_data_path': '../../validation/sierra_nevada_500m_calibration_rankings/sierra_nevada_500m_calibration_parameters_ranked.csv',
-   'simulation_ensemble_path': '~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/',
-   'location_name': 'Sierra Nevada (USA)',
-   'output_filename': 'sierra_nevada_4_panel_extent_volume_climate.png',
-   'panel_orientation': 'vertical',  # 'normal' or 'vertical'
-   'figure_size': (10, 10), #15, 8 for vertical
-   'dpi': 300,
-   'font_size': 12, 
-   'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-   'start_year': -120_000,
-   'end_year': 2_000,
-   'validation': {
-       'lgm_year': -24200,  # LGM time (adjustable)
-       'pd_year': 2000,     # Present day time
-       'lgm_area': 15579.0,    # Validation LGM area in km²
-       'pd_area': 329.5,     # Validation PD area in km²
-       'pd_volume': 0.43,   # Validation PD volume in km³
-       'marker_style': {
-           'marker': '+',
-           'size': 600,
-           'color': 'black',
-           'linewidth': 3
-       },
-       'annotation_offsets': {
-           'lgm_area': {'x': 23, 'y': -4, 'ha': 'left'},  # Horizontal and vertical offset in points
-           'pd_area': {'x': -5, 'y': -23, 'ha': 'right'},
-           'pd_volume': {'x': -5, 'y': -30, 'ha': 'right'}
-       }
-   },
 
+
+# CONFIG = {
+#    'validation_data_path': '../../validation/pyrenees_500m_expanded_2_calibration_rankings/pyrenees_500m_expanded_2_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/pyrenees_500m_full_calibration_ensemble/',
+#    'location_name': 'Pyrenees',
+#    'output_filename': 'pyrenees_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'normal',  # 'normal' or 'vertical'
+#    'figure_size': (15,5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': 'Ubuntu Sans',
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#        'lgm_year': -27200,  # LGM time (adjustable)
+#        'pd_year': 2000,     # Present day time
+#        'lgm_area': 8302.2,    # Validation LGM area in km²
+#        'pd_area': 3.0,     # Validation PD area in km²
+#        'pd_volume': 0.06,   # Validation PD volume in km³
+#        'marker_style': {
+#            'marker': '+',
+#            'size': 600,
+#            'color': '#cb3737',
+#            'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 8, 'y': 15, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -12, 'y': 12, 'ha': 'right'},
+#            'pd_volume': {'x': -12, 'y': 12, 'ha': 'right'}
+#        }
+#    },
+#
+# CONFIG = {
+#    'validation_data_path': '../../validation/albertine_rift_ruwenzori_500m_full_calibration_rankings/albertine_rift_ruwenzori_500m_full_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/ruwenzori_500m_full_calibration_ensemble/',
+#    'location_name': 'Sierra Nevada (USA)',
+#    'output_filename': 'ruwenzori_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': 'Ubuntu Sans',
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#        'lgm_year': -27200,  # LGM time (adjustable)
+#        'pd_year': 2000,     # Present day time
+#        'lgm_area': 378.3,    # Validation LGM area in km²
+#        'pd_area': 1.1,     # Validation PD area in km²
+#        'pd_volume': 0.02,   # Validation PD volume in km³
+#        'marker_style': {
+#            'marker': '+',
+#            'size': 600,
+#            'color': '#cb3737',
+#            'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 30, 'y': -4, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': -5, 'ha': 'right'},
+#            'pd_volume': {'x': -15, 'y': -10, 'ha': 'right'}
+#        }
+#    },
+
+# CONFIG = {
+#    'validation_data_path': '../../validation/sierra_nevada_500m_calibration_rankings/sierra_nevada_500m_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/',
+#    'location_name': 'Sierra Nevada (USA)',
+#    'output_filename': 'sierra_nevada_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': 'Ubuntu Sans',
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#        'lgm_year': -27200,  # LGM time (adjustable)
+#        'pd_year': 2000,     # Present day time
+#        'lgm_area': 15579.0,    # Validation LGM area in km²
+#        'pd_area': 35.2,     # Validation PD area in km²
+#        'pd_volume': 0.43,   # Validation PD volume in km³
+#        'marker_style': {
+#            'marker': '+',
+#            'size': 600,
+#            'color': '#cb3737',
+#            'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 23, 'y': -4, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -5, 'y': 5, 'ha': 'right'},
+#            'pd_volume': {'x': -5, 'y': 5, 'ha': 'right'}
+#        }
+#    },
 
 
 
@@ -111,73 +182,409 @@ CONFIG = {
 #     'validation_data_path': '../../validation/caucasus_500m_full_test_expanded_2_calibration_rankings/caucasus_500m_full_test_expanded_2_calibration_parameters_ranked.csv',
 #     'simulation_ensemble_path': '~/external/saga_results/caucasus_500_full_calibration/caucasus_500m_full_calibration_ensemble/caucasus_500m_full_calibration_ensemble/',
 #     'location_name': 'The Greater Caucasus',
-#     'output_filename': 'caucasus_top_extent_and_volume_quartile_colors.png',
-#     'figure_size': (15, 10),
+#     'output_filename': 'caucasus_4_panel_extent_volume_climate.png',
+#     'panel_orientation': 'normal',  # 'normal' or 'vertical'
+#     'figure_size': (15, 5), #15, 8 for vertical
 #     'dpi': 300,
 #     'font_size': 12, 
-#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-#     'start_year': -35_000,
+#     'font_type': 'Ubuntu Sans',
+#     'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#     'start_year': -130_000,
 #     'end_year': 2000,
 #     'validation': {
 #         'lgm_year': -27200,  # LGM time (adjustable)
 #         'pd_year': 2000,     # Present day time
-#         'lgm_area': 11190.6607,    # Validation LGM area in km²
-#         'pd_area': 1255.6721,     # Validation PD area in km²
-#         'pd_volume': 50.728,   # Validation PD volume in km³
+#         'lgm_area': 11190.7,    # Validation LGM area in km²
+#         'pd_area': 1255.7,     # Validation PD area in km²
+#         'pd_volume': 50.73,   # Validation PD volume in km³
 #         'marker_style': {
 #             'marker': '+',
-#             'size': 200,
-#             'color': 'black',
-#             'linewidth': 2
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
 #         },
 #         'annotation_offsets': {
-#             'lgm_area': {'x': 8, 'y': -30, 'ha': 'left'},  # Horizontal and vertical offset in points
-#             'pd_area': {'x': -10, 'y': -12, 'ha': 'right'},
-#             'pd_volume': {'x': -10, 'y': -20, 'ha': 'right'}
+#             'lgm_area': {'x': 45, 'y': -5, 'ha': 'left'},  # Horizontal and vertical offset in points
+#             'pd_area': {'x': -12, 'y': -12, 'ha': 'right'},
+#             'pd_volume': {'x': -12, 'y': -10, 'ha': 'right'}
 #         }
 #     },
+
+
 # CONFIG = {
 #     'validation_data_path': '../../validation/alps_500m_full_added_sims_calibration_rankings/alps_500m_full_added_sims_calibration_parameters_ranked.csv',
 #     'simulation_ensemble_path': '~/external/saga_results/alps_500m_full_calibration_ensemble/',
 #     'location_name': 'The European Alps',
-#     'output_filename': 'alps_top_extent_and_volume_quartile_colors.png',
-#     'figure_size': (15, 10),
+#     'output_filename': 'alps_4_panel_extent_volume_climate.png',
+#     'panel_orientation': 'normal',  # 'normal' or 'vertical'
+#     'figure_size': (15, 5), #15, 8 for vertical
 #     'dpi': 300,
 #     'font_size': 12, 
-#     'top_N': 20, # number of top ranked sims to include (should match the heatmap figure)
-#     'start_year': -35_000,
+#     'font_type': 'Ubuntu Sans',
+#     'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#     'start_year': -130_000,
 #     'end_year': 2000,
 #     'validation': {
 #         'lgm_year': -26500,  # LGM time (adjustable)
-#         'lgm_area': 129790.51,    # Validation LGM area in km²
+#         'lgm_area': 129790.5,    # Validation LGM area in km²
 #         'pd_year': 2000,     # Present day time
 #         'pd_area': 2088.2,     # Validation PD area in km²
 #         'pd_volume': 102.96,   # Validation PD volume in km³
 #         'marker_style': {
 #             'marker': '+',
-#             'size': 200,
-#             'color': 'black',
-#             'linewidth': 2
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
 #         },
 #         'annotation_offsets': {
-#             'lgm_area': {'x': 8, 'y': 12, 'ha': 'left'},  # Horizontal and vertical offset in points
-#             'pd_area': {'x': -10, 'y': -25, 'ha': 'right'},
-#             'pd_volume': {'x': -10, 'y': -25, 'ha': 'right'}
+#             'lgm_area': {'x': 8, 'y': 11, 'ha': 'left'},  # Horizontal and vertical offset in points
+#             'pd_area': {'x': -5, 'y': 11, 'ha': 'right'},
+#             'pd_volume': {'x': -5, 'y': 11, 'ha': 'right'}
 #         }
-   # },
+#    },
+
+# CONFIG = {
+#    'validation_data_path': '../../validation/east_and_merida_500m_full_calibration_rankings/east_and_merida_500m_full_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/eastern_cord_and_merida_500m_full_calibration_ensemble/',
+#    'location_name': 'Eastern Cordillera and Cordillera Merida',
+#    'output_filename': 'east_and_merida_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 19769.5,    # Validation LGM area in km²
+#          'pd_area': 30.5 ,     # Validation PD area in km²
+#          'pd_volume': 2.03,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 15, 'y': 1, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': 7, 'ha': 'right'},
+#            'pd_volume': {'x': -5, 'y': 10, 'ha': 'right'}
+#        }
+#    },
+
+
+# CONFIG = {
+#    'validation_data_path': '../../validation/northern_andes_santa_marta_calibration_rankings/northern_andes_santa_marta_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/santa_marta_500m_full_calibration_ensemble/',
+#    'location_name': 'Santa Marta',
+#    'output_filename': 'santa_marta_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 1226.0,    # Validation LGM area in km²
+#          'pd_area': 166.0 ,     # Validation PD area in km²
+#          'pd_volume': 14.83,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 30, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': -15, 'ha': 'right'},
+#            'pd_volume': {'x': -10, 'y': -13, 'ha': 'right'}
+#        }
+#    },
+
+
+CONFIG = {
+    'validation_data_path': '../../validation/northern_andes_wc_cordillera_calibration_rankings/northern_andes_wc_cordillera_calibration_parameters_ranked.csv',
+   'simulation_ensemble_path': '~/external/saga_results/west_central_cordilleras_500m_full_calibration_ensemble/',
+   'location_name': 'West and Central Cordillera',
+   'output_filename': 'west_and_central_4_panel_extent_volume_climate.png',
+   'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+   'figure_size': (7, 10.5), #15, 8 for vertical
+   'dpi': 300,
+   'font_size': 12, 
+   'font_type': "Ubuntu Sans", 
+   'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+   'start_year': -130_000,
+   'end_year': 2_000,
+   'validation': {
+         'lgm_year': -27200,  # LGM time (adjustable)
+         'pd_year': 2000,     # Present day time
+         'lgm_area': 7867.7,    # Validation LGM area in km²
+         'pd_area': 24.2 ,     # Validation PD area in km²
+         'pd_volume': 2.21,   # Validation PD volume in km³
+        'marker_style': {
+            'marker': '+',
+            'size': 600,
+            'color': '#cb3737',
+            'linewidth': 3
+       },
+       'annotation_offsets': {
+           'lgm_area': {'x': 30, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+           'pd_area': {'x': -15, 'y': -10.5, 'ha': 'right'},
+           'pd_volume': {'x': -10, 'y': -10.5, 'ha': 'right'}
+       }
+   },
+
+
+# CONFIG = { 
+#    'validation_data_path': '../../validation/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_rankings/northern_andes_ecuadorian_cordilleras_new_validation_method_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/ecuadorian_cordilleras_500m_full_calibration_ensemble/',
+#    'location_name': 'Ecuadorian Cordillera',
+#    'output_filename': 'ecuadorian_cordillera_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 9354.2,    # Validation LGM area in km²
+#          'pd_area': 92.0 ,     # Validation PD area in km²
+#          'pd_volume': 3.90,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 30, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': -11.5, 'ha': 'right'},
+#            'pd_volume': {'x': -10, 'y': 5, 'ha': 'right'}
+#        }
+#    },
+
+
+# CONFIG = { 
+#    'validation_data_path': '../../validation/north_central_andes_v2_full_ensemble_calibration_rankings/north_central_andes_v2_full_ensemble_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/north_central_andes_500m_v2_full_calibration_ensemble/',
+#    'location_name': 'North Central Andes',
+#    'output_filename': 'north_central_andes_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 34810.0,    # Validation LGM area in km²
+#          'pd_area': 931.0 ,     # Validation PD area in km²
+#          'pd_volume': 101.22,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 30, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': -11.5, 'ha': 'right'},
+#            'pd_volume': {'x': -8, 'y': 10, 'ha': 'right'}
+#        }
+#    },
+
+# CONFIG = { 
+#    'validation_data_path': '../../validation/centre_central_andes_v3_full_ensemble_calibration_rankings/centre_central_andes_v3_full_ensemble_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/centre_central_andes_500m_v3_full_calibration_ensemble/',
+#    'location_name': 'Centre Central Andes',
+#    'output_filename': 'centre_central_andes_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 50624.7,    # Validation LGM area in km²
+#          'pd_area': 4343.2 ,     # Validation PD area in km²
+#          'pd_volume': 461.71,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 30, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': -13.5, 'ha': 'right'},
+#            'pd_volume': {'x': -8, 'y': -13, 'ha': 'right'}
+#        }
+#    },
+
+# CONFIG = { 
+#    'validation_data_path': '../../validation/semien_mountains_500m_full_test_2_calibration_rankings/semien_mountains_500m_full_test_2_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/semien_mountains_500m_full_calibration_ensemble',
+#    'location_name': 'Semien Mountains',
+#    'output_filename': 'semien_mountains_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 35.7,    # Validation LGM area in km²
+#          'pd_area': 0.0 ,     # Validation PD area in km²
+#          'pd_volume': 0.00,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 20, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': 4, 'ha': 'right'},
+#            'pd_volume': {'x': -15, 'y': 4, 'ha': 'right'}
+#        }
+#    },
+
+# CONFIG = { 
+#    'validation_data_path': '../../validation/bale_mountains_500m_full_calibration_rankings/bale_mountains_500m_full_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/bale_mountains_500m_full_calibration_ensemble/',
+#    'location_name': 'Bale Mountains',
+#    'output_filename': 'bale_mountains_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 365.7,    # Validation LGM area in km²
+#          'pd_area': 0.0 ,     # Validation PD area in km²
+#          'pd_volume': 0.00,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 20, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': 4, 'ha': 'right'},
+#            'pd_volume': {'x': -15, 'y': 4, 'ha': 'right'}
+#        }
+#    },
+
+# CONFIG = { 
+#     'validation_data_path': '../../validation/ahmar_mountains_expanded_bounding_500m_full_calibration_rankings/ahmar_mountains_expanded_bounding_500m_full_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/ahmar_mountains_expanded_500m_full_calibration_ensemble/',
+#    'location_name': 'Arsi Mountains',
+#    'output_filename': 'arsi_mountains_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## This one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "Ubuntu Sans", 
+#    'top_N': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # LGM time (adjustable)
+#          'pd_year': 2000,     # Present day time
+#          'lgm_area': 104.0,    # Validation LGM area in km²
+#          'pd_area': 0.0 ,     # Validation PD area in km²
+#          'pd_volume': 0.00,   # Validation PD volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 20, 'y': 0, 'ha': 'left'},  # Horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': 4, 'ha': 'right'},
+#            'pd_volume': {'x': -15, 'y': 4, 'ha': 'right'}
+#        }
+#    },
+
+# CONFIG = { 
+#     'validation_data_path': '../../validation/mount_elgon_500m_full_calibration_rankings/mount_elgon_500m_full_calibration_parameters_ranked.csv',
+#    'simulation_ensemble_path': '~/external/saga_results/mount_elgon_500m_full_calibration_ensemble/',
+#    'location_name': 'mount elgon',
+#    'output_filename': 'mount_elgon_4_panel_extent_volume_climate.png',
+#    'panel_orientation': 'vertical',  # 'normal' or 'vertical'  ## this one could also work as normal...
+#    'figure_size': (7, 10.5), #15, 8 for vertical
+#    'dpi': 300,
+#    'font_size': 12, 
+#    'font_type': "ubuntu sans", 
+#    'top_n': 8, # number of top ranked sims to include (should match the heatmap figure)
+#    'start_year': -130_000,
+#    'end_year': 2_000,
+#    'validation': {
+#          'lgm_year': -27200,  # lgm time (adjustable)
+#          'pd_year': 2000,     # present day time
+#          'lgm_area': 116.0,    # validation lgm area in km²
+#          'pd_area': 0.0 ,     # validation pd area in km²
+#          'pd_volume': 0.00,   # validation pd volume in km³
+#         'marker_style': {
+#             'marker': '+',
+#             'size': 600,
+#             'color': '#cb3737',
+#             'linewidth': 3
+#        },
+#        'annotation_offsets': {
+#            'lgm_area': {'x': 20, 'y': 0, 'ha': 'left'},  # horizontal and vertical offset in points
+#            'pd_area': {'x': -15, 'y': 4, 'ha': 'right'},
+#            'pd_volume': {'x': -15, 'y': 4, 'ha': 'right'}
+#        }
+#    },
+
    'quartile_colors': {
        'extent': {
            # 'outer_range': '#00a8c1',    # Q1 to Q3 (inner quartile range)
-           'outer_range': '#b616c7',    # Q1 to Q3 (inner quartile range)
+           # 'outer_range': '#b616c7',    # Q1 to Q3 (inner quartile range)
+           'outer_range': 'lightgrey',    # Q1 to Q3 (inner quartile range)
+           # 'outer_range': '#48a683',
            'median_line': '#000000'     # median line
        },
        'volume': {
            # 'outer_range': '#93003a',    # Min-Q1 and Q3-Max (outer ranges)
             'outer_range': '#1fb819',    # Min-Q1 and Q3-Max (outer ranges)
+           'outer_range': 'lightgrey',    # Q1 to Q3 (inner quartile range)
+           # 'outer_range': '#48a683',
            'median_line': '#000000'     # median line
        },
        'precipitation': {
-           'outer_range': '#ff8c00',    # Min-Max range for precipitation
+           # 'outer_range': '#ff8c00',    # Min-Max range for precipitation
+           'outer_range': '#931a9b',    # Min-Max range for precipitation
        }
    },
    'transparency': {
@@ -225,11 +632,11 @@ CONFIG = {
            },
            'Delta_Temp_C': {
                'plot': 'temperature', 
-               'color': 'black',
+               'color': '#cb3737',
                'linewidth': 2, 
                'linestyle': '-', 
                'alpha': 1,
-               'label': 'Regional Δ$_T$ (°C)'
+               'label': 'Δ$T$ (°C)'
            }
        },
        'simulation_to_use': 'first'  # Use 'first' to use the top-ranked simulation, or specify a simulation number
@@ -241,7 +648,7 @@ SHOW_GRIDS = False
 
 # Tick configuration
 TICK_CONFIG = {
-    'x_axis_ticks': 12,  # Number of ticks on x-axis for all panels
+    'x_axis_ticks': 8,  # Number of ticks on x-axis for all panels
     'y_axis_ticks': 4   # Number of ticks on y-axis for all panels
 }
 
@@ -255,9 +662,9 @@ VALIDATION_MARKER_CONFIG = {
 # LGM label configuration
 LGM_LABEL_CONFIG = {
     'show_labels': True,  # Set to False to disable LGM labels
-    'y_position': 0.513,  # Vertical position between panels (higher to avoid overlap)
+    'y_position': 0.522,  # Vertical position between panels (higher to avoid overlap)
     'background_color': 'white',  # Background color for label
-    'background_alpha': 0.8  # Transparency of label background
+    'background_alpha': 0  # Transparency of label background
 }
 
 def get_top_N_simulation_numbers_list(validation_path, N):
@@ -479,6 +886,7 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
     else:
         sns.set_style("white")
     plt.rcParams['font.size'] = CONFIG['font_size']
+    plt.rcParams['font.family'] = CONFIG['font_type']
     
     # Create subplots based on panel orientation
     if CONFIG['panel_orientation'] == 'vertical':
@@ -528,8 +936,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
         ax1.grid(True, alpha=0.3)
     
     # Add panel label
-    ax1.text(0.98, 0.95, 'b', transform=ax1.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
-             verticalalignment='top', horizontalalignment='right')
+    bold_font = FontProperties(family='Ubuntu Sans', weight='bold')
+    ax1.text(0.02, 0.95, 'b', transform=ax1.transAxes, fontsize=CONFIG['font_size'], 
+             fontproperties=bold_font, verticalalignment='top', horizontalalignment='left')
     
     # Plot volume (top-right, ax2) - without climate overlay
     volume_colors = CONFIG['quartile_colors']['volume']
@@ -574,8 +983,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
         ax2.grid(True, alpha=0.3)
     
     # Add panel label
-    ax2.text(0.98, 0.95, 'c', transform=ax2.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
-             verticalalignment='top', horizontalalignment='right')
+    bold_font = FontProperties(family='Ubuntu Sans', weight='bold')
+    ax2.text(0.02, 0.95, 'c', transform=ax2.transAxes, fontsize=CONFIG['font_size'], 
+             fontproperties=bold_font, verticalalignment='top', horizontalalignment='left')
     
     # Plot climate parameters in bottom panels if enabled
     if CONFIG['climate_parameters']['enabled']:
@@ -616,8 +1026,8 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
             # Always use Delta_Temp_C for y-axis labeling if available
             if temp_params_plotted > 0 and delta_temp_config is not None:
                 temp_y_label = delta_temp_config.get('label', 'Delta_Temp_C')
-                ax3.set_ylabel(temp_y_label, color=delta_temp_config['color'])
-                ax3.tick_params(axis='y', labelcolor=delta_temp_config['color'])
+                ax3.set_ylabel(temp_y_label, color="black")
+                ax3.tick_params(axis='y', labelcolor="black")
                 if CONFIG['panel_orientation'] == 'vertical':
                     ax3.yaxis.tick_right()
                     ax3.yaxis.set_label_position("right")
@@ -631,8 +1041,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                     ax3.legend(loc='upper left', fontsize=8)
                 
                 # Add panel label
-                ax3.text(0.98, 0.95, 'd', transform=ax3.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
-                         verticalalignment='top', horizontalalignment='right')
+                bold_font = FontProperties(family='Ubuntu Sans', weight='bold')
+                ax3.text(0.02, 0.95, 'd', transform=ax3.transAxes, fontsize=CONFIG['font_size'], 
+                         fontproperties=bold_font, verticalalignment='top', horizontalalignment='left')
         
         # Plot precipitation data (min-max range like other panels)
         if precipitation_data is not None:
@@ -652,10 +1063,21 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                 precip_colors = CONFIG['quartile_colors']['precipitation']
                 precip_alpha = CONFIG['transparency']['precipitation']
                 
-                # Fill min-max range
-                ax4.fill_between(precip_time_filtered, precip_min, precip_max, 
-                               alpha=precip_alpha['outer_range'], color=precip_colors['outer_range'], 
-                               edgecolor='none', label='Range (Min-Max)')
+                # Check if all values are identical (min == max for all time steps)
+                import numpy as np
+                all_identical = np.allclose(precip_min, precip_max, rtol=1e-10)
+                
+                if all_identical:
+                    # Plot single line when all simulations have identical values
+                    ax4.plot(precip_time_filtered, precip_min, 
+                            color=precip_colors['outer_range'], linewidth=2, 
+                            label='Precipitation (constant)', alpha=1)
+                    print(f"All {len(precip_df_filtered.columns)} simulations have identical precipitation values - plotting single line")
+                else:
+                    # Fill min-max range when there's variation
+                    ax4.fill_between(precip_time_filtered, precip_min, precip_max, 
+                                   alpha=precip_alpha['outer_range'], color=precip_colors['outer_range'], 
+                                   edgecolor='none', label='Range (Min-Max)')
                 
                 # Find the precipitation parameter configuration for labeling
                 precipitation_config = None
@@ -685,8 +1107,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                     ax4.legend(loc='upper right', fontsize=8)
                 
                 # Add panel label
-                ax4.text(0.98, 0.95, 'e', transform=ax4.transAxes, fontsize=CONFIG['font_size'], fontweight='bold',
-                         verticalalignment='top', horizontalalignment='right')
+                bold_font = FontProperties(family='Ubuntu Sans', weight='bold')
+                ax4.text(0.02, 0.95, 'e', transform=ax4.transAxes, fontsize=CONFIG['font_size'], 
+                         fontproperties=bold_font, verticalalignment='top', horizontalalignment='left')
                 
                 print(f"Added precipitation min-max range with {len(precip_df_filtered)} time steps")
     
@@ -716,12 +1139,12 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        lgm_area_text = f"{validation['lgm_area']} $\\mathbf{{km^2}}$"
+        lgm_area_text = f"{validation['lgm_area']}"
         lgm_offset = validation['annotation_offsets']['lgm_area']
         ax1.annotate(lgm_area_text, 
                     xy=(validation['lgm_year'], validation['lgm_area']),
                     xytext=(lgm_offset['x'], lgm_offset['y']), textcoords='offset points',
-                    fontsize=CONFIG['font_size'], fontweight='bold', ha=lgm_offset['ha'])
+                    fontsize=CONFIG['font_size'], fontweight='bold', color=marker_style['color'], ha=lgm_offset['ha'])
     
     # Add PD area validation marker with annotation (extent panel only)
     if (validation['pd_area'] is not None and 
@@ -737,12 +1160,12 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        pd_area_text = f"{validation['pd_area']} $\\mathbf{{km^2}}$"
+        pd_area_text = f"{validation['pd_area']}"
         pd_area_offset = validation['annotation_offsets']['pd_area']
         ax1.annotate(pd_area_text, 
                     xy=(validation['pd_year'], validation['pd_area']),
                     xytext=(pd_area_offset['x'], pd_area_offset['y']), textcoords='offset points',
-                    fontsize=CONFIG['font_size'], fontweight='bold', ha=pd_area_offset['ha'])
+                    fontsize=CONFIG['font_size'], fontweight='bold', color=marker_style['color'], ha=pd_area_offset['ha'])
     
     # Add PD volume validation marker with annotation (volume panel only)
     if (validation['pd_volume'] is not None and 
@@ -758,12 +1181,12 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                    marker=marker_style['marker'], s=marker_style['size'], 
                    c=marker_style['color'], linewidths=marker_style['linewidth'],
                    zorder=10)
-        pd_volume_text = f"{validation['pd_volume']} $\\mathbf{{km^3}}$"
+        pd_volume_text = f"{validation['pd_volume']}"
         pd_volume_offset = validation['annotation_offsets']['pd_volume']
         ax2.annotate(pd_volume_text, 
                     xy=(validation['pd_year'], validation['pd_volume']),
                     xytext=(pd_volume_offset['x'], pd_volume_offset['y']), textcoords='offset points',
-                    fontsize=CONFIG['font_size'], fontweight='bold', ha=pd_volume_offset['ha'])
+                    fontsize=CONFIG['font_size'], fontweight='bold', color=marker_style['color'], ha=pd_volume_offset['ha'])
     
     
     # Set x-axis limits to the configured range with padding
@@ -786,9 +1209,9 @@ def create_ensemble_plots(extent_stats, volume_stats, climate_data=None, precipi
                     return f'{int(x)} CE'
             else:  # x < 0
                 if x <= -1000:
-                    return f'{int(-x/1000)}k BP'
+                    return f'{int(-x/1000)} ka'
                 else:
-                    return f'{int(-x)} BP'
+                    return f'{int(-x)} ka'
         
         ax.xaxis.set_major_formatter(FuncFormatter(format_year_labels))
         

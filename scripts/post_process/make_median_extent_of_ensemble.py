@@ -32,8 +32,8 @@ import rasterio
 from rasterio.features import rasterize, shapes
 from rasterio.transform import from_bounds
 
-TOP_N_SIMULATIONS = 16
-OUTPUT_PATH = os.path.expanduser("~/external/median_extent_ensembles/")
+TOP_N_SIMULATIONS = 8
+OUTPUT_PATH = os.path.expanduser("~/internal/median_extent_ensembles_top8/")
 
 def main():
     if len(sys.argv) < 2 or len(sys.argv) > 3:

@@ -41,7 +41,7 @@ from utils import convert_year_to_timestep, set_name_with_timestep_format
 # ================================
 ANIMATION_CONFIG = {
     # Mount Kenya and Kilimanjaro specific configuration
-    'shapefile_input_folder': '~/internal/median_extent_ensembles_top16/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble_threshold_0.50/',
+    'shapefile_input_folder': '~/internal/median_extent_ensembles_top8/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble_threshold_0.50/',
     'simulation_ensemble_path': '~/external/saga_results/mount_kenya_and_kilimanjaro_500m_full_calibration_ensemble/',
     'validation_data_path': '../../validation/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_rankings/mount_kenya_and_kilimanjaro_500m_with_original_paf_calibration_parameters_ranked.csv',
 
@@ -67,8 +67,13 @@ ANIMATION_CONFIG = {
             'show_title': False,
             'border_width': 1,
             'study_area_color': 'red',
-            'study_area_alpha': 0.3
-        }
+            'study_area_alpha': 0.3,
+            'panel_1_color': 'blue',     # Color for Mount Kenya panel box
+            'panel_2_color': 'orange',   # Color for Kilimanjaro panel box
+            'panel_alpha': 0.4,          # Transparency for panel boxes
+            'panel_linewidth': 2         # Line width for panel boxes
+        },
+        'zoom_scale': 2.0,  # Zoom level for overview map (>1 = zoomed out, <1 = zoomed in)
     },
 
     # Dual-panel settings for Mount Kenya and Kilimanjaro
@@ -189,8 +194,8 @@ def determine_region_from_bounds(bounds):
         'center': [center_lon, center_lat]
     }
 
-def add_inset_map(fig, main_ax, bounds_wgs84):
-    """Add an inset map showing regional context."""
+def add_inset_map(fig, main_ax, bounds_wgs84, panel_bounds_list=None):
+    """Add an inset map showing regional context with configurable zoom and dual panel boxes."""
     inset_config = ANIMATION_CONFIG['inset_map']
     if not inset_config['enabled']:
         return None
@@ -200,11 +205,27 @@ def add_inset_map(fig, main_ax, bounds_wgs84):
                 pos_config['width'], pos_config['height'])
     
     style_config = inset_config['style']
+    zoom_scale = inset_config.get('zoom_scale', 1.0)
+    
     try:
         region_info = determine_region_from_bounds(bounds_wgs84)
         inset_ax = fig.add_axes(position)
         
-        extent = region_info['extent']
+        # Apply zoom to the extent
+        base_extent = region_info['extent']
+        center_lon = (base_extent[0] + base_extent[1]) / 2
+        center_lat = (base_extent[2] + base_extent[3]) / 2
+        
+        width = (base_extent[1] - base_extent[0]) * zoom_scale
+        height = (base_extent[3] - base_extent[2]) * zoom_scale
+        
+        extent = [
+            center_lon - width/2,   # west
+            center_lon + width/2,   # east  
+            center_lat - height/2,  # south
+            center_lat + height/2   # north
+        ]
+        
         inset_ax.set_xlim(extent[0], extent[1])
         inset_ax.set_ylim(extent[2], extent[3])
         
@@ -225,29 +246,71 @@ def add_inset_map(fig, main_ax, bounds_wgs84):
                                source=ctx.providers.OpenStreetMap.Mapnik, 
                                alpha=0.7, attribution='')
             
-            study_geom = box(bounds_wgs84[0], bounds_wgs84[1], 
-                           bounds_wgs84[2], bounds_wgs84[3])
-            study_gdf = gpd.GeoDataFrame(geometry=[study_geom], crs='EPSG:4326')
-            study_wm = study_gdf.to_crs(epsg=3857)
-            
-            study_color = style_config['study_area_color']
-            study_alpha = style_config['study_area_alpha']
-            study_wm.boundary.plot(ax=inset_ax, color=study_color, linewidth=2, zorder=1000)
-            study_wm.plot(ax=inset_ax, color=study_color, alpha=study_alpha, zorder=999)
+            # Show panel boxes if dual-panel mode, otherwise show single study area
+            dual_panel_config = ANIMATION_CONFIG.get('dual_panel', {})
+            if dual_panel_config.get('enabled', False) and panel_bounds_list:
+                # Show two separate panel boxes
+                panel_colors = [style_config.get('panel_1_color', 'blue'), 
+                               style_config.get('panel_2_color', 'orange')]
+                panel_alpha = style_config.get('panel_alpha', 0.4)
+                panel_linewidth = style_config.get('panel_linewidth', 2)
+                
+                for i, panel_bounds in enumerate(panel_bounds_list):
+                    panel_geom = box(panel_bounds[0], panel_bounds[1], 
+                                   panel_bounds[2], panel_bounds[3])
+                    panel_gdf = gpd.GeoDataFrame(geometry=[panel_geom], crs='EPSG:4326')
+                    panel_wm = panel_gdf.to_crs(epsg=3857)
+                    
+                    color = panel_colors[i % len(panel_colors)]
+                    panel_wm.boundary.plot(ax=inset_ax, color=color, 
+                                         linewidth=panel_linewidth, zorder=1000)
+                    panel_wm.plot(ax=inset_ax, color=color, alpha=panel_alpha, zorder=999)
+            else:
+                # Show single study area box (fallback)
+                study_geom = box(bounds_wgs84[0], bounds_wgs84[1], 
+                               bounds_wgs84[2], bounds_wgs84[3])
+                study_gdf = gpd.GeoDataFrame(geometry=[study_geom], crs='EPSG:4326')
+                study_wm = study_gdf.to_crs(epsg=3857)
+                
+                study_color = style_config['study_area_color']
+                study_alpha = style_config['study_area_alpha']
+                study_wm.boundary.plot(ax=inset_ax, color=study_color, linewidth=2, zorder=1000)
+                study_wm.plot(ax=inset_ax, color=study_color, alpha=study_alpha, zorder=999)
             
         except Exception as e:
             inset_ax.set_xlim(extent[0], extent[1])
             inset_ax.set_ylim(extent[2], extent[3])
             
-            study_color = style_config['study_area_color']
-            study_alpha = style_config['study_area_alpha']
-            study_rect = mpatches.Rectangle(
-                (bounds_wgs84[0], bounds_wgs84[1]),
-                bounds_wgs84[2] - bounds_wgs84[0],
-                bounds_wgs84[3] - bounds_wgs84[1],
-                linewidth=2, edgecolor=study_color, facecolor=study_color, alpha=study_alpha
-            )
-            inset_ax.add_patch(study_rect)
+            # Fallback to simple rectangles
+            dual_panel_config = ANIMATION_CONFIG.get('dual_panel', {})
+            if dual_panel_config.get('enabled', False) and panel_bounds_list:
+                # Show two separate panel rectangles
+                panel_colors = [style_config.get('panel_1_color', 'blue'), 
+                               style_config.get('panel_2_color', 'orange')]
+                panel_alpha = style_config.get('panel_alpha', 0.4)
+                panel_linewidth = style_config.get('panel_linewidth', 2)
+                
+                for i, panel_bounds in enumerate(panel_bounds_list):
+                    color = panel_colors[i % len(panel_colors)]
+                    panel_rect = mpatches.Rectangle(
+                        (panel_bounds[0], panel_bounds[1]),
+                        panel_bounds[2] - panel_bounds[0],
+                        panel_bounds[3] - panel_bounds[1],
+                        linewidth=panel_linewidth, edgecolor=color, 
+                        facecolor=color, alpha=panel_alpha
+                    )
+                    inset_ax.add_patch(panel_rect)
+            else:
+                # Show single study area rectangle (fallback)
+                study_color = style_config['study_area_color']
+                study_alpha = style_config['study_area_alpha']
+                study_rect = mpatches.Rectangle(
+                    (bounds_wgs84[0], bounds_wgs84[1]),
+                    bounds_wgs84[2] - bounds_wgs84[0],
+                    bounds_wgs84[3] - bounds_wgs84[1],
+                    linewidth=2, edgecolor=study_color, facecolor=study_color, alpha=study_alpha
+                )
+                inset_ax.add_patch(study_rect)
         
         inset_ax.set_xticks([])
         inset_ax.set_yticks([])
@@ -524,11 +587,26 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
     # Store both axes for animation function
     ax_map = [ax_map1, ax_map2]
     
-    # Add panel titles
+    # Add panel titles and colored borders
     title_fontsize = dual_panel_config['title_fontsize']
     title_position = dual_panel_config['title_position']
     title_color = dual_panel_config['title_color']
     title_background = dual_panel_config['title_background']
+    
+    # Get panel border colors from inset map config
+    inset_config = ANIMATION_CONFIG['inset_map']
+    style_config = inset_config['style']
+    panel_colors = [style_config.get('panel_1_color', 'blue'), 
+                   style_config.get('panel_2_color', 'orange')]
+    panel_linewidth = style_config.get('panel_linewidth', 2)
+    
+    # Add colored borders to each panel
+    for i, ax in enumerate([ax_map1, ax_map2]):
+        color = panel_colors[i % len(panel_colors)]
+        for spine in ax.spines.values():
+            spine.set_edgecolor(color)
+            spine.set_linewidth(panel_linewidth)
+            spine.set_visible(True)
     
     # Get title positioning settings
     title_padding = dual_panel_config.get('title_padding', 0.05)
@@ -633,8 +711,36 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
         bounds_gdf = gpd.GeoDataFrame(geometry=[bounds_geom], crs='EPSG:4326')
         fixed_bounds_wm = bounds_gdf.to_crs(epsg=3857).total_bounds
         
-        # Create inset map showing regional context
-        inset_ax = add_inset_map(fig, ax_map[0], map_bounds)
+        # Calculate initial panel bounds for inset map display
+        total_bounds = map_bounds
+        x_range = total_bounds[2] - total_bounds[0]
+        y_range = total_bounds[3] - total_bounds[1]
+        
+        # Use same mountain centers as in animation
+        kenya_center_lat = -0.15
+        kenya_center_lon = 37.1
+        kilimanjaro_center_lat = -3.1
+        kilimanjaro_center_lon = 37.3
+        
+        square_size = min(x_range, y_range) * 0.6
+        mountain_centers = [(kenya_center_lon, kenya_center_lat), (kilimanjaro_center_lon, kilimanjaro_center_lat)]
+        initial_panel_bounds = []
+        
+        for center_lon, center_lat in mountain_centers:
+            zoom_scale = 0.8  # Default zoom scale
+            actual_square_size = square_size * zoom_scale
+            half_size = actual_square_size / 2
+            
+            panel_bounds = [
+                center_lon - half_size,  # west
+                center_lat - half_size,  # south  
+                center_lon + half_size,  # east
+                center_lat + half_size   # north
+            ]
+            initial_panel_bounds.append(panel_bounds)
+        
+        # Create inset map showing regional context with dual panel boxes
+        inset_ax = add_inset_map(fig, ax_map[0], map_bounds, initial_panel_bounds)
     else:
         fixed_bounds_wm = None
         inset_ax = None
@@ -743,6 +849,19 @@ def create_animation(input_folder, output_file, fps=25, resolution='1024x576', a
                 ax_panel.set_xticks([])
                 ax_panel.set_yticks([])
                 ax_panel.set_aspect('equal', adjustable='box')  # Maintain square aspect
+                
+                # Re-apply colored border (gets cleared with ax.clear())
+                inset_config = ANIMATION_CONFIG['inset_map']
+                style_config = inset_config['style']
+                panel_colors = [style_config.get('panel_1_color', 'blue'), 
+                               style_config.get('panel_2_color', 'orange')]
+                panel_linewidth = style_config.get('panel_linewidth', 2)
+                color = panel_colors[panel_idx % len(panel_colors)]
+                
+                for spine in ax_panel.spines.values():
+                    spine.set_edgecolor(color)
+                    spine.set_linewidth(panel_linewidth)
+                    spine.set_visible(True)
                 
                 # Add north arrow to each panel using configurable position
                 panel_config = panel_configs[panel_idx]

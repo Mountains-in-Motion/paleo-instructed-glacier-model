@@ -121,10 +121,10 @@ ANIMATION_CONFIG = {
     'inset_map': {
         'enabled': True,  # Whether to show inset map
         'position': {
-            'left': 0.1,    # Left position (0-1, figure coordinates)
+            'left': 0.05,   # Left position (0-1, figure coordinates) - moved closer to edge
             'bottom': 0.35,   # Bottom position (0-1, figure coordinates) 
-            'width': 0.25,   # Width (0-1, figure coordinates) - back to original width
-            'height': 0.18   # Height (0-1, figure coordinates) - slightly taller than before
+            'width': 0.32,   # Width (0-1, figure coordinates) - wider for elongated region
+            'height': 0.12   # Height (0-1, figure coordinates) - much shorter for elongated shape
         },
         'style': {
             'show_title': False,  # Whether to show region title
@@ -132,7 +132,7 @@ ANIMATION_CONFIG = {
             'study_area_color': 'red',  # Color of study area highlight
             'study_area_alpha': 0.3     # Transparency of study area highlight
         },
-        'zoom_level': 3.0  # Overview map zoom level (smaller value = less zoomed out to show background)
+        'zoom_level': 0.5  # Overview map zoom level (smaller value = less zoomed out to show background)
     },
 
     # Year label settings
@@ -901,6 +901,13 @@ def determine_region_from_bounds(bounds, zoom_level=5.0):
         return {
             'name': 'Pyrenees',
             'extent': [-10, 10, 35, 50],
+            'center': [center_lon, center_lat]
+        }
+    elif 35 < center_lon < 55 and 38 < center_lat < 48:
+        # Greater Caucasus region
+        return {
+            'name': 'Greater Caucasus',
+            'extent': [35, 55, 38, 48],
             'center': [center_lon, center_lat]
         }
     else:

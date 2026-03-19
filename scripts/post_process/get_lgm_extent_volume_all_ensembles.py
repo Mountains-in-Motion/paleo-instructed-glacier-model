@@ -30,7 +30,7 @@ def extract_location_name(name):
     # Remove common suffixes to get just the location name
     suffixes_to_remove = [
         "_ensemble", "_full_calibration", "_500m", "_rankings", 
-        "_calibration", "_full", "_expanded", "_bounding",
+        "_calibration", "_full", "_expanded", "_bounding", "_not_full",
         "_precal", "_pre_calibration", "_new_paf", "_with_original_paf",
         "_newpaf", "_masked", "_unmasked", "_test", "_1", "_2", "_3", "_4", "_5"
     ]
@@ -50,9 +50,15 @@ def fuzzy_match_validation_folder(ensemble_name, validation_folders):
     # Known location aliases - maps ensemble location to validation location patterns
     LOCATION_ALIASES = {
         'santa_marta': ['northern_andes_santa_marta', 'santa_marta'],
-        'ecuadorian_cordilleras': ['northern_andes_ecuadorian_cordilleras'],
+        'ecuadorian_cordilleras': ['northern_andes_ecuadorian_cordilleras_new_validation_method', 'ecuadorian_cordilleras_500m_full_calibration_ensemble', 'ecuadorian_cordilleras_500m'],
         'west_central_cordilleras': ['northern_andes_wc_cordillera', 'northern_andes_ws'],
         'eastern_cord_and_merida': ['east_and_merida'],
+        'albertine_rift_ruwenzori': ['ruwenzori'],
+        'albertine_rift': ['ruwenzori'],
+        'ruwenzori': ['albertine_rift', 'albertine_rift_ruwenzori'],
+        'north_central_andes': ['north_central_andes_v2', 'north_central_andes_v2_full_ensemble_calibration'],
+        'caucasus_500_full_calibration': ['caucasus_500m_full_calibration_ensemble'],
+        
         # Add more aliases as needed
     }
     

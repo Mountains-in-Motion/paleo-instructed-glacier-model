@@ -11,7 +11,7 @@ import shutil
 import glob
 from pathlib import Path
 
-DEFAULT_DESTINATION = os.path.expanduser("~/one_drive/Eline Sterre Rentier's files - Sjur- glacier reconstructions/median_extents_mountain_range_results/")
+DEFAULT_DESTINATION = os.path.expanduser("~/one_drive/Eline Sterre Rentier's files - Sjur- glacier reconstructions/median_extents_mountain_range_results/ethiopian_highlands/")
 
 def parse_arguments():
     """Parse command line arguments."""

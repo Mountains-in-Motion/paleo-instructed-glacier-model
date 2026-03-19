@@ -20,15 +20,17 @@ from pyproj import CRS
 
 # CHANGE THESE PER VALIDATION:
 
-# OUTPUT_NAME="sierra_nevada_500m"
-# VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
-# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
-#
-# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/"
-# CURRENT_ENSEMBLE_NAME="sierra_nevada_500m_full_calibration" # the folder name used in the `igm_run/` directory 
-#
-# RESULT_LINK_FOLDER="/results/"
-# NUMBER_OF_SIMS = 27_
+OUTPUT_NAME="sierra_nevada_500m"
+VALIDATION_BASE_PATH="../../data/validation/6_sierra_nevada/"
+BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/6_sierra_nevada/north_america_sierra_nevada_bb.shp" # full path to the bounding box
+
+CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/sierra_nevada_500m_full_calibration_ensemble/"
+CURRENT_ENSEMBLE_NAME="sierra_nevada_500m_full_calibration" # the folder name used in the `igm_run/` directory 
+
+RESULT_LINK_FOLDER="/results/"
+NUMBER_OF_SIMS = 27
+SKIP_SIM_NUMBERS = []
+use_validation_mask=False
 
 # OUTPUT_NAME="albertine_rift_ruwenzori_new_paf"
 # VALIDATION_BASE_PATH="../../data/validation/8_albertine_rift/"
@@ -166,17 +168,17 @@ from pyproj import CRS
 # use_validation_mask=False
 
 
-OUTPUT_NAME="centre_central_andes_v3_full_ensemble"
-VALIDATION_BASE_PATH="../../data/validation/2_central_andes/centre_central_andes_v3/"
-BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/centre_central_andes_v3/centre_central_andes_bb.shp" # full path to the bounding box
-
-CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/centre_central_andes_500m_v3_full_calibration_ensemble/"
-CURRENT_ENSEMBLE_NAME="centre_central_andes_500m_v3_full_calibration" # the folder name inside directory above, sans _# 
-
-RESULT_LINK_FOLDER="/results/"
-NUMBER_OF_SIMS = 27
-SKIP_SIM_NUMBERS = []
-use_validation_mask=False
+# OUTPUT_NAME="centre_central_andes_v3_full_ensemble"
+# VALIDATION_BASE_PATH="../../data/validation/2_central_andes/centre_central_andes_v3/"
+# BOUNDING_BOX_PATH= "../../data/raw/location_boundaries/2_central_andes/centre_central_andes_v3/centre_central_andes_bb.shp" # full path to the bounding box
+#
+# CALIBRATION_ENSEMBLE_BASE_PATH="~/external/saga_results/centre_central_andes_500m_v3_full_calibration_ensemble/"
+# CURRENT_ENSEMBLE_NAME="centre_central_andes_500m_v3_full_calibration" # the folder name inside directory above, sans _# 
+#
+# RESULT_LINK_FOLDER="/results/"
+# NUMBER_OF_SIMS = 27
+# SKIP_SIM_NUMBERS = []
+# use_validation_mask=False
 
 # OUTPUT_NAME="mount_elgon_500m_full"
 # VALIDATION_BASE_PATH="../../data/validation/4_east_african_rift/mount_elgon/"
