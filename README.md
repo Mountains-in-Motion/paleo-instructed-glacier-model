@@ -1,6 +1,6 @@
 # IGM Paleo Glacier Model
 This repo support the following manuscript:
-Sjur Barndon, Augusto Lima, David M. Chandler, Abe T. Wiersma, Tancrède P.M. Leger, Raúl Pérez Prats, Eline S. Rentier, and Suzette G.A. Flantua (2026
+Sjur Barndon, Augusto Lima, David M. Chandler, Abe T. Wiersma, Tancrède P.M. Leger, Raúl Pérez Prats, Eline S. Rentier, and Suzette G.A. Flantua (2026)
 Mountain glacier evolution since the last interglacial. Under consideration at ESSD Discussion
 
 
