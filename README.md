@@ -1,5 +1,8 @@
 # IGM Paleo Glacier Model
-Publication (Preprint): https://doi.org/10.5281/zenodo.18195704 
+This repo support the following manuscript:
+Sjur Barndon, Augusto Lima, David M. Chandler, Abe T. Wiersma, Tancrède P.M. Leger, Raúl Pérez Prats, Eline S. Rentier, and Suzette G.A. Flantua (2026
+Mountain glacier evolution since the last interglacial. Under consideration at ESSD Discussion
+
 
 ## 1. Overview
 This repository contains the resources necessary for running the "Paleo IGM" glacier model (PIGM). The [Instructed Glacier Model (IGM)](https://github.com/jouvetg/igm) is a machine learning glacier model that run fast on GPU's. Here we use a set of custom modules to download and use paleo-climate data with the IGM model. Required knowledge, hardware, dependencies and installation steps are described in detail below. An example step-by-step guide of how to use these modules to simulate a mountain region at paleo time scales are also included. 
